@@ -104,7 +104,7 @@ function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function speciesValue(){return $('species').value==='Otra'? $('otherSpecies').value.trim():$('species').value}function priceSpeciesValue(){return $('priceSpecies').value==='Otra'? $('priceOther').value.trim():$('priceSpecies').value}
 function buyerById(id){return state.buyers.find(b=>b.id===id)}function priceKey(buyerId,species){return buyerId+'|'+species}
 function suggestedPrice(){let k=priceKey($('saleBuyer').value,speciesValue());return state.prices[k]??''}
-function refreshSelects(){let opts=state.buyers.map(b=>`<option value="${b.id}">${escapeHTML(b.name)}</option>`).join('');$('saleBuyer').innerHTML=opts||'<option value="">Primero registra un comprador</option>';$('priceBuyer').innerHTML=opts||'<option value="">Primero registra un comprador</option>';}
+function refreshSelects(){let opts=state.buyers.map(b=>`<option value="${b.id}">${escapeHTML(b.name)}</option>`).join('');$('saleBuyer').innerHTML=opts||'<option value="">Primero registra un comprador</option>';}
 function updateSpecies(){let isOther=$('species').value==='Otra';$('otherSpeciesWrap').classList.toggle('hidden',!isOther);}
 function smalian(d1,d2,l){let v=Math.PI*(d1*d1+d2*d2)*l/80000;return {volume:v,pt:v*270}}
 function doyle(dSmallCm,lM){let d=dSmallCm/2.54,L=lM*3.280839895;let net=Math.max(0,d-4);return net*net*L/16}
