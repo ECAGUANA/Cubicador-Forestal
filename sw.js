@@ -1,4 +1,4 @@
-const CACHE='cubicador-forestal-v2.0.7';
+const CACHE='cubicador-forestal-v2.0.8';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 
 self.addEventListener('install', event => {
