@@ -8,7 +8,7 @@ CONTENIDO
 
 REGLAS DE CUBICACIÓN
 1) Troncas - Smalian: V = pi * (D1^2 + D2^2) * L / 80000; PT = V * 270. Diámetros en cm, largo en m.
-2) Troncas - Doyle: PT = (D - 4)^2 * L / 16. Se usa el diámetro menor sin corteza. La app convierte cm a pulgadas y m a pies.
+2) Troncas - Doyle: PT = max(0, D - 4)^2 * L / 16. Se usa el diámetro menor sin corteza; si D <= 4 pulgadas, el resultado es 0 PT. La app convierte cm a pulgadas y m a pies.
 3) Cuartones - UNODC: PT = E * A * L / 12. E y A en pulgadas; L en pies. Si se ingresa cm/cm/m, convierte automáticamente.
 
 OPERACIÓN
