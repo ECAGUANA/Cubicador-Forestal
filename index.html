@@ -126,26 +126,48 @@ function allLines(){return state.sales.flatMap(s=>s.lines.map(x=>({...x,saleId:s
 function renderHistory(){let lines=allLines(),tr=lines.filter(x=>x.type==='tronca'),boards=lines.filter(x=>x.type==='cuarton');let total=lines.reduce((s,x)=>s+x.amount,0);$('summary').innerHTML=[['Ventas',state.sales.length],['Piezas',lines.length],['Troncas',tr.length],['Cuartones',boards.length],['Volumen Smalian',fmt(tr.filter(x=>x.method==='smalian').reduce((s,x)=>s+(x.volume||0),0))+' m³'],['Total vendido',money(total)]].map(x=>`<div class="metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');let groups=[['Inventario Smalian',lines.filter(x=>x.type==='tronca'&&x.method==='smalian')],['Inventario Doyle',lines.filter(x=>x.type==='tronca'&&x.method==='doyle')],['Inventario cuartones UNODC',lines.filter(x=>x.type==='cuarton'&&x.method==='unodc')]];$('inventoryTables').innerHTML=groups.map(([title,arr])=>`<div class="panel"><h2>${title}</h2><div class="metrics"><div class="metric"><small>Piezas</small><b>${arr.length}</b></div><div class="metric"><small>Total PT</small><b>${fmt(arr.reduce((a,x)=>a+x.pt,0))}</b></div><div class="metric"><small>Importe</small><b>${money(arr.reduce((a,x)=>a+x.amount,0))}</b></div></div><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Comprador</th><th>Especie</th><th>Referencia</th><th>Medidas</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${escapeHTML(x.buyerName)}</td><td>${escapeHTML(x.species)}</td><td>${escapeHTML(x.ref||x.lot||'—')}</td><td>${escapeHTML(x.description)}</td><td>${fmt(x.pt)}</td><td>${money(x.price)}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="8">Sin registros</td></tr>'}</tbody></table></div></div>`).join('');$('saleHistory').innerHTML=state.sales.map(s=>`<div class="panel"><div class="row"><div><h3>${escapeHTML(s.buyerName)}</h3><div class="hint">${escapeHTML(s.date)} · ${escapeHTML(s.lot||'Sin lote')} · ${s.lines.length} piezas</div></div><div class="right"><b>${money(s.total)}</b><br><button class="secondary small" onclick="printSale('${s.id}')">PDF / imprimir</button> <button class="danger small" onclick="deleteSale('${s.id}')">Eliminar</button></div></div><div class="tablewrap"><table><thead><tr><th>Producto</th><th>Especie</th><th>Método</th><th>Descripción</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead><tbody>${s.lines.map(x=>`<tr><td>${x.type==='tronca'?'Tronca':'Cuartón'}</td><td>${escapeHTML(x.species)}</td><td>${x.methodLabel}</td><td>${escapeHTML(x.description)}</td><td>${fmt(x.pt)}</td><td>${money(x.price)}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table></div>${s.note?`<p class="hint">Observación: ${escapeHTML(s.note)}</p>`:''}</div>`).join('')||'<div class="panel"><p class="muted">Todavía no hay ventas registradas.</p></div>'}
 window.printSale=id=>{let s=state.sales.find(x=>x.id===id);if(!s)return;let html=reportHTML('Comprobante de venta', [s]);printHTML(html)};
 function reportHTML(title,sales){
- let rows=sales.flatMap(s=>s.lines.map(x=>`<tr>
- <td>${escapeHTML(s.date)}</td><td>${escapeHTML(s.buyerName)}</td>
- <td>${x.type==='tronca'?'Tronca':'Cuartón'}</td><td>${escapeHTML(x.species)}</td>
- <td>${escapeHTML(x.methodLabel)}</td><td>${escapeHTML(x.description)}</td>
- <td class="numeric">${fmt(x.pt)}</td><td class="numeric">${money(x.price)}</td>
- <td class="numeric">${money(x.amount)}</td></tr>`)).join('');
- let total=sales.reduce((a,s)=>a+s.lines.reduce((sum,x)=>sum+x.amount,0),0);
- return `<div class="report-shell">
- <div class="report-toolbar no-print">
- <button class="primary" type="button" onclick="printCurrentReport()">Imprimir / Guardar PDF</button>
- <button class="secondary" type="button" onclick="closeReport()">Volver a la aplicación</button>
- </div>
- <h1 class="report-title">${escapeHTML(title)}</h1>
- <p class="report-date">Generado: ${today()}</p>
- <div class="report-table-wrap"><table class="report-table">
- <thead><tr><th>Fecha</th><th>Comprador</th><th>Tipo</th><th>Especie</th><th>Método</th><th>Medidas</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead>
- <tbody>${rows||'<tr><td colspan="9" class="report-empty">Sin registros para esta fórmula.</td></tr>'}</tbody>
- </table></div>
- <div class="report-total">Total: ${money(total)}</div>
- </div>`;
+ const methodNames={smalian:'Smalian × 270 PT/m³',doyle:'Doyle',unodc:'Cuartones UNODC'};
+ const methodKey=x=>x.method||'sin_metodo';
+ const all=sales.flatMap(s=>s.lines.map(x=>({...x,_date:s.date,_buyer:s.buyerName,_saleId:s.id,_lot:s.lot||''})));
+ const keys=[...new Set(all.map(methodKey))].sort((a,b)=>({smalian:1,doyle:2,unodc:3}[a]||9)-({smalian:1,doyle:2,unodc:3}[b]||9));
+ const isGeneral=/general/i.test(title);
+ const fmtMeasure=v=>fmt(v);
+ function illustration(x){
+   let graphic='',calc='';
+   if(x.type==='tronca'){
+     graphic='<svg viewBox="0 0 520 132" role="img" aria-label="Esquema de tronca con diámetros y longitud"><rect x="62" y="24" width="365" height="74" rx="36" fill="#d8b58a" stroke="#795638" stroke-width="3"/><ellipse cx="62" cy="61" rx="19" ry="37" fill="#c99b68" stroke="#795638" stroke-width="3"/><ellipse cx="427" cy="61" rx="19" ry="37" fill="#c99b68" stroke="#795638" stroke-width="3"/><path d="M62 12V3M427 12V3M62 8H427" stroke="#285b38" stroke-width="2"/><path d="M62 8l10 -5v10zM427 8l-10 -5v10z" fill="#285b38"/><text x="245" y="19" text-anchor="middle" font-size="13" fill="#285b38">Longitud L</text><text x="18" y="66" font-size="12" fill="#202820">D1</text><text x="445" y="66" font-size="12" fill="#202820">D2</text><text x="62" y="120" font-size="12" fill="#202820">Extremo mayor</text><text x="427" y="120" text-anchor="end" font-size="12" fill="#202820">Extremo menor</text></svg>';
+     if(x.method==='smalian') calc='V = π × (D1² + D2²) × L ÷ 80.000; PT = V × 270. Datos: D1 '+fmtMeasure(x.d1)+' cm; D2 '+fmtMeasure(x.d2)+' cm; L '+fmtMeasure(x.length)+' m. Volumen: '+fmtMeasure(x.volume)+' m³. Resultado: '+fmtMeasure(x.pt)+' PT.';
+     else calc='PT = (D − 4)² × L ÷ 16. Se utiliza el diámetro menor sin corteza. Datos: D = '+fmtMeasure((x.d2||0)/2.54)+' pulgadas; L = '+fmtMeasure((x.length||0)*3.280839895)+' pies. Resultado: '+fmtMeasure(x.pt)+' PT.';
+   }else{
+     graphic='<svg viewBox="0 0 520 132" role="img" aria-label="Esquema de cuartón rectangular"><polygon points="92,42 370,42 430,18 152,18" fill="#e5c69d" stroke="#795638" stroke-width="2"/><polygon points="92,42 152,18 152,82 92,106" fill="#c99b68" stroke="#795638" stroke-width="2"/><polygon points="92,42 370,42 430,18 430,82 370,106 92,106" fill="#d8b58a" stroke="#795638" stroke-width="2"/><text x="235" y="66" text-anchor="middle" font-size="14" fill="#513a24">Ancho</text><text x="120" y="14" font-size="12" fill="#285b38">Espesor</text><path d="M92 116H430" stroke="#285b38" stroke-width="2"/><text x="260" y="130" text-anchor="middle" font-size="12" fill="#285b38">Longitud</text></svg>';
+     let e=x.unit==='metric'?x.thickness/2.54:x.thickness, a=x.unit==='metric'?x.width/2.54:x.width, l=x.unit==='metric'?x.length*3.280839895:x.length;
+     calc='PT = Espesor × Ancho × Largo ÷ 12. Medidas convertidas: '+fmtMeasure(e)+' in × '+fmtMeasure(a)+' in × '+fmtMeasure(l)+' ft. Resultado: '+fmtMeasure(x.pt)+' PT.';
+   }
+   return '<div class="calc-card"><div class="calc-graphic">'+graphic+'</div><div class="calc-text"><b>Cómo se calculó esta pieza</b><p>'+escapeHTML(calc)+'</p><small>Precio aplicado: '+money(x.price)+'/PT · Importe: '+money(x.amount)+'</small></div></div>';
+ }
+ function lineTable(lines){
+   return '<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Especie</th><th>Referencia</th><th>Medidas</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead><tbody>'+
+   lines.map(x=>'<tr><td>'+escapeHTML(x._date)+'</td><td>'+(x.type==='tronca'?'Tronca':'Cuartón')+'</td><td>'+escapeHTML(x.species)+'</td><td>'+escapeHTML(x.ref||x._lot||'—')+'</td><td>'+escapeHTML(x.description)+'</td><td class="numeric">'+fmt(x.pt)+'</td><td class="numeric">'+money(x.price)+'</td><td class="numeric">'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>';
+ }
+ let sections='',summary='';
+ keys.forEach(k=>{
+   const methodLines=all.filter(x=>methodKey(x)===k);
+   const methodTotal=methodLines.reduce((a,x)=>a+x.amount,0);
+   summary+='<tr><td>'+escapeHTML(methodNames[k]||k)+'</td><td class="numeric">'+methodLines.length+'</td><td class="numeric">'+fmt(methodLines.reduce((a,x)=>a+x.pt,0))+'</td><td class="numeric">'+money(methodTotal)+'</td></tr>';
+   sections+='<section class="method-section"><h2 class="method-heading">'+escapeHTML(methodNames[k]||k)+'</h2><p class="method-subtotal">Subtotal de este método: '+money(methodTotal)+' · '+fmt(methodLines.reduce((a,x)=>a+x.pt,0))+' PT</p>';
+   const buyers=[...new Set(methodLines.map(x=>x._buyer))];
+   buyers.forEach(buyer=>{
+     const buyerLines=methodLines.filter(x=>x._buyer===buyer);
+     const buyerTotal=buyerLines.reduce((a,x)=>a+x.amount,0);
+     sections+='<div class="buyer-section"><h3>Cliente: '+escapeHTML(buyer)+'</h3>'+lineTable(buyerLines)+'<div class="buyer-total">Subtotal cliente: '+money(buyerTotal)+'</div>'+buyerLines.map(illustration).join('')+'</div>';
+   });
+   sections+='</section>';
+ });
+ const empty='<p class="report-empty">Sin registros para este reporte.</p>';
+ return '<div class="report-shell"><div class="report-toolbar no-print"><button class="primary" type="button" onclick="printCurrentReport()">Imprimir / Guardar PDF</button><button class="secondary" type="button" onclick="closeReport()">Volver a la aplicación</button></div>'+
+ '<h1 class="report-title">'+escapeHTML(title)+'</h1><p class="report-date">Generado: '+today()+'</p>'+
+ (isGeneral?'<h2>Resumen por método (no se suman entre sí)</h2><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Método</th><th>Piezas</th><th>Total PT</th><th>Subtotal Bs</th></tr></thead><tbody>'+(summary||'<tr><td colspan="4">Sin registros</td></tr>')+'</tbody></table></div><p class="report-note">Smalian y Doyle son métodos alternativos de cubicación para una misma tronca. Sus subtotales se presentan separados; no se calcula un total combinado para evitar duplicar el valor de la misma madera.</p>':'')+
+ (sections||empty)+'</div>';
 }
 function printHTML(html){
  const overlay=$('reportOverlay');
