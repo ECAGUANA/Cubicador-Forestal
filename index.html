@@ -135,9 +135,25 @@ function reportHTML(title,sales){
  function illustration(x){
    let graphic='',calc='';
    if(x.type==='tronca'){
-     graphic='<svg viewBox="0 0 520 132" role="img" aria-label="Esquema de tronca con diámetros y longitud"><rect x="62" y="24" width="365" height="74" rx="36" fill="#d8b58a" stroke="#795638" stroke-width="3"/><ellipse cx="62" cy="61" rx="19" ry="37" fill="#c99b68" stroke="#795638" stroke-width="3"/><ellipse cx="427" cy="61" rx="19" ry="37" fill="#c99b68" stroke="#795638" stroke-width="3"/><path d="M62 12V3M427 12V3M62 8H427" stroke="#285b38" stroke-width="2"/><path d="M62 8l10 -5v10zM427 8l-10 -5v10z" fill="#285b38"/><text x="245" y="19" text-anchor="middle" font-size="13" fill="#285b38">Longitud L</text><text x="18" y="66" font-size="12" fill="#202820">D1</text><text x="445" y="66" font-size="12" fill="#202820">D2</text><text x="62" y="120" font-size="12" fill="#202820">Extremo mayor</text><text x="427" y="120" text-anchor="end" font-size="12" fill="#202820">Extremo menor</text></svg>';
-     if(x.method==='smalian') calc='V = π × (D1² + D2²) × L ÷ 80.000; PT = V × 270. Datos: D1 '+fmtMeasure(x.d1)+' cm; D2 '+fmtMeasure(x.d2)+' cm; L '+fmtMeasure(x.length)+' m. Volumen: '+fmtMeasure(x.volume)+' m³. Resultado: '+fmtMeasure(x.pt)+' PT.';
-     else calc='PT = (D − 4)² × L ÷ 16. Se utiliza el diámetro menor sin corteza. Datos: D = '+fmtMeasure((x.d2||0)/2.54)+' pulgadas; L = '+fmtMeasure((x.length||0)*3.280839895)+' pies. Resultado: '+fmtMeasure(x.pt)+' PT.';
+     const d1=Math.max(Number(x.d1)||1,1), d2=Math.max(Number(x.d2)||1,1);
+     const ratio=Math.max(.35,Math.min(.95,d2/d1));
+     const r1=40, r2=Math.round(r1*ratio), cy=96, left=120, right=480;
+     const top1=cy-r1, bottom1=cy+r1, top2=cy-r2, bottom2=cy+r2;
+     graphic='<svg viewBox="0 0 600 190" role="img" aria-label="Tronca cónica: D1 diámetro mayor en el extremo izquierdo y D2 diámetro menor en el extremo derecho, con longitud L entre ambos extremos">'+
+       '<defs><marker id="dimArrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7" fill="#285b38"/></marker></defs>'+
+       '<path d="M'+left+' '+top1+' L'+right+' '+top2+' L'+right+' '+bottom2+' L'+left+' '+bottom1+' Z" fill="#d8b58a" stroke="#795638" stroke-width="3"/>'+
+       '<ellipse cx="'+left+'" cy="'+cy+'" rx="17" ry="'+r1+'" fill="#c99b68" stroke="#795638" stroke-width="3"/>'+
+       '<ellipse cx="'+right+'" cy="'+cy+'" rx="17" ry="'+r2+'" fill="#bd8955" stroke="#795638" stroke-width="3"/>'+
+       '<path d="M'+left+' 23H'+right+'" stroke="#285b38" stroke-width="2.5" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>'+
+       '<text x="300" y="16" text-anchor="middle" font-size="15" font-weight="bold" fill="#285b38">LONGITUD L</text>'+
+       '<path d="M75 '+top1+'V'+bottom1+'" stroke="#b45f20" stroke-width="3" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>'+
+       '<path d="M525 '+top2+'V'+bottom2+'" stroke="#285b38" stroke-width="3" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>'+
+       '<text x="120" y="158" text-anchor="middle" font-size="15" font-weight="bold" fill="#9a4e16">D1 · DIÁMETRO MAYOR</text>'+
+       '<text x="480" y="158" text-anchor="middle" font-size="15" font-weight="bold" fill="#285b38">D2 · DIÁMETRO MENOR</text>'+
+       '<text x="120" y="178" text-anchor="middle" font-size="13" fill="#513a24">'+fmtMeasure(d1)+' cm</text>'+
+       '<text x="480" y="178" text-anchor="middle" font-size="13" fill="#513a24">'+fmtMeasure(d2)+' cm</text></svg>';
+     if(x.method==='smalian') calc='V = π × (D1² + D2²) × L ÷ 80.000; PT = V × 270. Datos: D1 '+fmtMeasure(x.d1)+' cm (diámetro mayor); D2 '+fmtMeasure(x.d2)+' cm (diámetro menor); L '+fmtMeasure(x.length)+' m. Volumen: '+fmtMeasure(x.volume)+' m³. Resultado: '+fmtMeasure(x.pt)+' PT.';
+     else calc='PT = (D − 4)² × L ÷ 16. Se utiliza D2, el diámetro menor sin corteza. Datos: D2 = '+fmtMeasure((x.d2||0)/2.54)+' pulgadas; L = '+fmtMeasure((x.length||0)*3.280839895)+' pies. Resultado: '+fmtMeasure(x.pt)+' PT.';
    }else{
      graphic='<svg viewBox="0 0 520 132" role="img" aria-label="Esquema de cuartón rectangular"><polygon points="92,42 370,42 430,18 152,18" fill="#e5c69d" stroke="#795638" stroke-width="2"/><polygon points="92,42 152,18 152,82 92,106" fill="#c99b68" stroke="#795638" stroke-width="2"/><polygon points="92,42 370,42 430,18 430,82 370,106 92,106" fill="#d8b58a" stroke="#795638" stroke-width="2"/><text x="235" y="66" text-anchor="middle" font-size="14" fill="#513a24">Ancho</text><text x="120" y="14" font-size="12" fill="#285b38">Espesor</text><path d="M92 116H430" stroke="#285b38" stroke-width="2"/><text x="260" y="130" text-anchor="middle" font-size="12" fill="#285b38">Longitud</text></svg>';
      let e=x.unit==='metric'?x.thickness/2.54:x.thickness, a=x.unit==='metric'?x.width/2.54:x.width, l=x.unit==='metric'?x.length*3.280839895:x.length;
