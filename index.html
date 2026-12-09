@@ -84,7 +84,7 @@
  
 </section>
 <section id="history" class="view hidden">
- <div class="panel no-print"><h2>Ventas registradas</h2><div class="actions"><button class="primary" id="pdfAll">Reporte general / PDF</button><button class="secondary" id="pdfSmalian">PDF Smalian</button><button class="secondary" id="pdfDoyle">PDF Doyle</button><button class="secondary" id="pdfUnodc">PDF cuartones UNODC</button><button class="secondary" id="csvAll">Exportar CSV</button></div><p class="hint">Los inventarios se agrupan por tipo de madera y método aplicado. Una tronca comparada no se duplica: solo se registra el método seleccionado.</p></div>
+ <div class="panel no-print"><h2>Ventas registradas</h2><div class="actions"><button class="primary" id="pdfAll">Reporte general / PDF</button><button class="secondary" id="pdfSmalian">PDF Smalian</button><button class="secondary" id="pdfDoyle">PDF Doyle</button><button class="secondary" id="pdfUnodc">PDF cuartones UNODC</button><button class="secondary" id="csvAll">Exportar CSV</button><button class="danger" id="clearHistory">Borrar historial de ventas</button></div><p class="hint">Este botón elimina todas las ventas y piezas guardadas, pero conserva compradores y precios configurados. Exporta un respaldo antes de usarlo.</p><p class="hint">Los inventarios se agrupan por tipo de madera y método aplicado. Una tronca comparada no se duplica: solo se registra el método seleccionado.</p></div>
  <div class="panel"><h2>Resumen acumulado</h2><div class="metrics" id="summary"></div></div><div id="inventoryTables"></div><div id="saleHistory"></div>
 </section>
 <section id="backup" class="view hidden">
@@ -201,6 +201,7 @@ function printFiltered(title,method){let selected=state.sales.map(s=>({...s,line
 $('pdfSmalian').onclick=()=>printFiltered('Inventario Smalian','smalian');
 $('pdfDoyle').onclick=()=>printFiltered('Inventario Doyle','doyle');
 $('pdfUnodc').onclick=()=>printFiltered('Inventario de cuartones UNODC','unodc');
+$('clearHistory').onclick=async()=>{if(!state.sales.length){toast('El historial ya está vacío.');return}if(!confirm('ATENCIÓN: se eliminarán todas las ventas y todas sus piezas de este teléfono. Esta acción no se puede deshacer. ¿Ya exportaste un respaldo y deseas continuar?'))return;if(!confirm('CONFIRMACIÓN FINAL: borrar '+state.sales.length+' ventas y sus registros. ¿Eliminar definitivamente?'))return;state.sales=[];await persist();renderHistory();toast('Historial de ventas eliminado. Compradores y precios se conservaron.')};
 $('csvAll').onclick=()=>{let rows=[['Fecha','Comprador','Lote','Tipo','Especie','Método','Descripción','PT','Bs/PT','Importe']];state.sales.forEach(s=>s.lines.forEach(x=>rows.push([s.date,s.buyerName,s.lot,x.type,x.species,x.methodLabel,x.description,x.pt,x.price,x.amount])));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'ventas_cubicador_'+today()+'.csv')};
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 $('exportBackup').onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'respaldo_cubicador_'+today()+'.json');
