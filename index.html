@@ -6,7 +6,30 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Cubicador Forestal</title>
 <style>
-:root{--g:#285b38;--g2:#eaf2eb;--o:#d97732;--ink:#202820;--muted:#657166;--line:#d9e1d9;--bg:#f4f7f3;--red:#a33a2d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{background:var(--g);color:#fff;padding:18px 15px}header,main{max-width:1100px;margin:auto}header h1{font-size:23px;margin:0}header p{margin:3px 0 0;color:#e1ede3;font-size:13px}main{padding:14px}.nav{display:flex;gap:7px;overflow:auto;margin:0 0 12px;padding-bottom:3px}.nav button{white-space:nowrap}.tab,button{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer}.tab{background:#e3eae3;color:#29402f}.tab.active,button.primary{background:var(--g);color:white}button.secondary{background:#e7ece7;color:#263a2b}button.orange{background:var(--o);color:white}button.danger{background:#f8e8e5;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #17261708}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.muted,.hint{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:4px}.field label{font-size:13px;font-weight:650;color:#465348}input,select{width:100%;padding:10px;border:1px solid #cbd5cb;border-radius:8px;font:inherit;background:#fff;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #a8c8ad;border-color:var(--g)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{background:var(--g2);border-radius:10px;padding:12px;margin-top:10px}.result strong{font-size:21px;color:var(--g)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:#f2f6f1;border-radius:9px;padding:10px}.metric small{display:block;color:var(--muted)}.metric b{font-size:18px}.hidden{display:none!important}.note{border-left:4px solid var(--o);background:#fff7ef;padding:9px 11px;border-radius:5px;font-size:13px;margin-top:10px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#f1f5f0;color:#465348}.pill{display:inline-block;padding:3px 8px;background:#edf2ed;border-radius:20px;font-size:12px}.cardline{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.total{font-size:22px;font-weight:750;color:var(--g)}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#202820;color:#fff;padding:10px 15px;border-radius:9px;z-index:10;max-width:90%;box-shadow:0 4px 18px #0003}.small{font-size:12px}.right{text-align:right}.hidden-print{display:block}@media(max-width:620px){main{padding:9px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.panel{padding:12px}.nav button{padding:9px 11px}}@media print{body{background:#fff}header,.nav,.no-print,footer{display:none!important}main{padding:0}.panel{box-shadow:none;border:0;padding:0}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:4px 3px;white-space:normal}.pagebreak{page-break-after:always}}
+:root{--g:#285b38;--g2:#eaf2eb;--o:#d97732;--ink:#202820;--muted:#657166;--line:#d9e1d9;--bg:#f4f7f3;--red:#a33a2d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{background:var(--g);color:#fff;padding:18px 15px}header,main{max-width:1100px;margin:auto}header h1{font-size:23px;margin:0}header p{margin:3px 0 0;color:#e1ede3;font-size:13px}main{padding:14px}.nav{display:flex;gap:7px;overflow:auto;margin:0 0 12px;padding-bottom:3px}.nav button{white-space:nowrap}.tab,button{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer}.tab{background:#e3eae3;color:#29402f}.tab.active,button.primary{background:var(--g);color:white}button.secondary{background:#e7ece7;color:#263a2b}button.orange{background:var(--o);color:white}button.danger{background:#f8e8e5;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #17261708}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.muted,.hint{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:4px}.field label{font-size:13px;font-weight:650;color:#465348}input,select{width:100%;padding:10px;border:1px solid #cbd5cb;border-radius:8px;font:inherit;background:#fff;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #a8c8ad;border-color:var(--g)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{background:var(--g2);border-radius:10px;padding:12px;margin-top:10px}.result strong{font-size:21px;color:var(--g)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:#f2f6f1;border-radius:9px;padding:10px}.metric small{display:block;color:var(--muted)}.metric b{font-size:18px}.hidden{display:none!important}.note{border-left:4px solid var(--o);background:#fff7ef;padding:9px 11px;border-radius:5px;font-size:13px;margin-top:10px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#f1f5f0;color:#465348}.pill{display:inline-block;padding:3px 8px;background:#edf2ed;border-radius:20px;font-size:12px}.cardline{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.total{font-size:22px;font-weight:750;color:var(--g)}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#202820;color:#fff;padding:10px 15px;border-radius:9px;z-index:10;max-width:90%;box-shadow:0 4px 18px #0003}.small{font-size:12px}.right{text-align:right}#reportOverlay{position:fixed;inset:0;z-index:1000;background:#f4f7f3;overflow:auto;padding:10px}
+.report-shell{max-width:1100px;min-height:100%;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.report-toolbar{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0 12px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+.report-toolbar button{flex:1}
+.report-title{color:var(--g);font-size:22px;margin:0 0 4px}
+.report-date{font-size:12px;color:var(--muted);margin:0 0 14px}
+.report-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.report-table{border-collapse:collapse;width:100%;min-width:820px;font-size:12px}
+.report-table th,.report-table td{border:1px solid #cbd5cb;padding:7px 6px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.report-table th{background:#edf2ed}
+.report-table td.numeric{text-align:right;white-space:nowrap}
+.report-total{text-align:right;margin-top:14px;font-size:21px;font-weight:750;color:var(--g)}
+.report-empty{text-align:center;padding:16px;color:var(--muted)}
+.hidden-print{display:block}@media(max-width:620px){main{padding:9px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.panel{padding:12px}.nav button{padding:9px 11px}}@media print{
+ body.printing>header,body.printing>main,body.printing>footer,body.printing>#toast{display:none!important}
+ body.printing>#reportOverlay{display:block!important;position:static;inset:auto;overflow:visible;padding:0;background:#fff}
+ body.printing #reportOverlay .report-shell{max-width:none;min-height:0;border:0;border-radius:0;padding:0}
+ body.printing #reportOverlay .report-toolbar{display:none!important}
+ body.printing #reportOverlay .report-table-wrap{overflow:visible}
+ body.printing #reportOverlay .report-table{min-width:0;width:100%;font-size:8pt;table-layout:auto}
+ body.printing #reportOverlay .report-table th,body.printing #reportOverlay .report-table td{padding:4px 3px;border:1px solid #999}
+ body.printing #reportOverlay .report-total{font-size:14pt}
+ @page{size:A4 landscape;margin:10mm}
+ body{background:#fff}header,.nav,.no-print,footer{display:none!important}main{padding:0}.panel{box-shadow:none;border:0;padding:0}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:4px 3px;white-space:normal}.pagebreak{page-break-after:always}}
 </style>
 </head>
 <body>
@@ -69,7 +92,7 @@
  <div class="panel"><h2>Reglas de cubicación configuradas</h2><p><b>Troncas — Smalian:</b> V = π × (D₁² + D₂²) × L / 80.000; PT = V × 270. D1/D2 en cm y L en m.</p><p><b>Troncas — Doyle:</b> PT = (D − 4)² × L / 16. D es diámetro menor en pulgadas y L en pies; conversión automática desde cm/m. Si D es igual o menor a 4 pulgadas, el resultado se limita a 0 PT.</p><p><b>Cuartones — UNODC:</b> PT = E × A × L / 12. E y A en pulgadas; L en pies. Si ingresas cm y m, la aplicación convierte antes de calcular.</p><div class="note">Las fórmulas son excluyentes según el producto: Smalian/Doyle solo para troncas; UNODC solo para cuartones. La equivalencia de 270 PT/m³ en Smalian es el parámetro comercial acordado, no una equivalencia universal.</div></div>
  <div class="panel"><h2>Instalación y funcionamiento</h2><ol><li>Publicar los archivos de esta carpeta en un alojamiento HTTPS.</li><li>Abrir la dirección en Chrome para Android.</li><li>Elegir “Instalar aplicación” o “Añadir a pantalla principal”.</li><li>Abrirla una vez con Internet para que el navegador descargue los archivos de funcionamiento offline.</li><li>Después podrás registrar ventas sin conexión. Mantén respaldos periódicos.</li></ol><p class="hint">Este paquete contiene la aplicación PWA; no es un APK. La instalación PWA requiere HTTPS y el primer acceso online.</p></div>
 </section>
-</main><footer>© Cubicador Forestal · Datos almacenados localmente en este dispositivo</footer><div id="toast" class="toast hidden"></div>
+</main><footer>© Cubicador Forestal · Datos almacenados localmente en este dispositivo</footer><div id="toast" class="toast hidden"></div><div id="reportOverlay" class="hidden" aria-live="polite"></div>
 <script>
 const DB_NAME='CubicadorForestalDB',DB_VERSION=1,STORE='state';let state={buyers:[],prices:{},sales:[],species:['Tajibo','Roble'],version:2};let draft=[];let db=null;
 const $=id=>document.getElementById(id);const num=id=>Number($(id).value);const fmt=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});const money=n=>'Bs '+fmt(n);const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -104,73 +127,41 @@ function renderHistory(){let lines=allLines(),tr=lines.filter(x=>x.type==='tronc
 window.printSale=id=>{let s=state.sales.find(x=>x.id===id);if(!s)return;let html=reportHTML('Comprobante de venta', [s]);printHTML(html)};
 function reportHTML(title,sales){
  let rows=sales.flatMap(s=>s.lines.map(x=>`<tr>
- <td data-label="Fecha">${escapeHTML(s.date)}</td>
- <td data-label="Comprador">${escapeHTML(s.buyerName)}</td>
- <td data-label="Tipo">${x.type==='tronca'?'Tronca':'Cuartón'}</td>
- <td data-label="Especie">${escapeHTML(x.species)}</td>
- <td data-label="Método">${x.methodLabel}</td>
- <td data-label="Medidas">${escapeHTML(x.description)}</td>
- <td data-label="PT" class="numeric">${fmt(x.pt)}</td>
- <td data-label="Bs/PT" class="numeric">${money(x.price)}</td>
- <td data-label="Importe" class="numeric">${money(x.amount)}</td>
- </tr>`)).join('');
+ <td>${escapeHTML(s.date)}</td><td>${escapeHTML(s.buyerName)}</td>
+ <td>${x.type==='tronca'?'Tronca':'Cuartón'}</td><td>${escapeHTML(x.species)}</td>
+ <td>${escapeHTML(x.methodLabel)}</td><td>${escapeHTML(x.description)}</td>
+ <td class="numeric">${fmt(x.pt)}</td><td class="numeric">${money(x.price)}</td>
+ <td class="numeric">${money(x.amount)}</td></tr>`)).join('');
  let total=sales.reduce((a,s)=>a+s.lines.reduce((sum,x)=>sum+x.amount,0),0);
- return `<!doctype html><html lang="es"><head>
- <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="color-scheme" content="light"><title>${escapeHTML(title)}</title>
- <style>
- *{box-sizing:border-box}
- body{font:15px/1.45 Arial,Helvetica,sans-serif;padding:18px;margin:0 auto;max-width:1100px;color:#202820;background:#fff}
- h1{color:#285b38;font-size:24px;margin:0 0 5px}
- .generated{color:#657166;margin:0 0 18px;font-size:13px}
- .table-wrap{width:100%;overflow-x:auto}
- table{border-collapse:collapse;width:100%;table-layout:auto;font-size:12px}
- th,td{border:1px solid #cbd5cb;padding:8px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
- th{background:#edf2ed;color:#263a2b}
- td.numeric{text-align:right;white-space:nowrap}
- .total{margin-top:16px;text-align:right;font-size:21px;color:#285b38;font-weight:700}
- .btn{margin:18px 0 0;padding:12px 18px;border:0;border-radius:8px;background:#285b38;color:#fff;font-size:15px;font-weight:700}
- .empty{padding:18px;text-align:center;color:#657166}
- @media(max-width:650px){
-  body{padding:14px;font-size:14px}
-  h1{font-size:21px}
-  table,tbody,tr,td{display:block;width:100%}
-  thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  tr{border:1px solid #cbd5cb;border-radius:9px;margin:0 0 12px;padding:7px;background:#fff}
-  td{display:grid;grid-template-columns:minmax(86px,32%) 1fr;gap:8px;border:0;border-bottom:1px solid #edf1ed;padding:6px 3px;text-align:left!important;white-space:normal!important}
-  td:last-child{border-bottom:0}
-  td:before{content:attr(data-label);font-weight:700;color:#526052}
-  td.numeric{text-align:left}
-  .total{text-align:left}
-  .btn{width:100%}
- }
- @page{size:A4 landscape;margin:12mm}
- @media print{
-  body{max-width:none;padding:0;font-size:10pt}
-  h1{font-size:18pt}
-  .generated{font-size:9pt}
-  .table-wrap{overflow:visible}
-  table{display:table;width:100%;font-size:8.5pt;table-layout:auto}
-  thead{display:table-header-group;position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
-  tbody{display:table-row-group}
-  tr{display:table-row;border:0;margin:0;padding:0;break-inside:avoid}
-  th,td{display:table-cell;border:1px solid #999;padding:5px 4px;overflow-wrap:anywhere}
-  td:before{content:none}
-  .btn{display:none}
-  .total{text-align:right;font-size:14pt;break-inside:avoid}
- }
- </style></head><body>
- <h1>${escapeHTML(title)}</h1><p class="generated">Generado: ${today()}</p>
- <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Comprador</th><th>Tipo</th><th>Especie</th><th>Método</th><th>Medidas</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead>
- <tbody>${rows||'<tr><td colspan="9" class="empty">Sin registros para esta fórmula.</td></tr>'}</tbody></table></div>
- <div class="total">Total: ${money(total)}</div>
- <button class="btn" onclick="window.print()">Imprimir / Guardar como PDF</button>
- </body></html>`;
+ return `<div class="report-shell">
+ <div class="report-toolbar no-print">
+ <button class="primary" type="button" onclick="printCurrentReport()">Imprimir / Guardar PDF</button>
+ <button class="secondary" type="button" onclick="closeReport()">Volver a la aplicación</button>
+ </div>
+ <h1 class="report-title">${escapeHTML(title)}</h1>
+ <p class="report-date">Generado: ${today()}</p>
+ <div class="report-table-wrap"><table class="report-table">
+ <thead><tr><th>Fecha</th><th>Comprador</th><th>Tipo</th><th>Especie</th><th>Método</th><th>Medidas</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead>
+ <tbody>${rows||'<tr><td colspan="9" class="report-empty">Sin registros para esta fórmula.</td></tr>'}</tbody>
+ </table></div>
+ <div class="report-total">Total: ${money(total)}</div>
+ </div>`;
 }
-function printHTML(html){let w=window.open('','_blank');if(!w){toast('Permite ventanas emergentes para generar el PDF.');return}w.document.open();w.document.write(html);w.document.close()}
+function printHTML(html){
+ const overlay=$('reportOverlay');
+ overlay.innerHTML=html;
+ overlay.classList.remove('hidden');
+ window.scrollTo(0,0);
+}
+window.closeReport=()=>{$('reportOverlay').classList.add('hidden');$('reportOverlay').innerHTML='';document.body.classList.remove('printing')};
+window.printCurrentReport=()=>{document.body.classList.add('printing');setTimeout(()=>window.print(),150)};
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
+window.printSale=id=>{let s=state.sales.find(x=>x.id===id);if(!s)return;printHTML(reportHTML('Comprobante de venta',[s]))};
 $('pdfAll').onclick=()=>printHTML(reportHTML('Reporte general de ventas',state.sales));
 function printFiltered(title,method){let selected=state.sales.map(s=>({...s,lines:s.lines.filter(x=>x.method===method)})).filter(s=>s.lines.length);printHTML(reportHTML(title,selected))}
-$('pdfSmalian').onclick=()=>printFiltered('Inventario Smalian','smalian');$('pdfDoyle').onclick=()=>printFiltered('Inventario Doyle','doyle');$('pdfUnodc').onclick=()=>printFiltered('Inventario de cuartones UNODC','unodc');
+$('pdfSmalian').onclick=()=>printFiltered('Inventario Smalian','smalian');
+$('pdfDoyle').onclick=()=>printFiltered('Inventario Doyle','doyle');
+$('pdfUnodc').onclick=()=>printFiltered('Inventario de cuartones UNODC','unodc');
 $('csvAll').onclick=()=>{let rows=[['Fecha','Comprador','Lote','Tipo','Especie','Método','Descripción','PT','Bs/PT','Importe']];state.sales.forEach(s=>s.lines.forEach(x=>rows.push([s.date,s.buyerName,s.lot,x.type,x.species,x.methodLabel,x.description,x.pt,x.price,x.amount])));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'ventas_cubicador_'+today()+'.csv')};
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 $('exportBackup').onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'respaldo_cubicador_'+today()+'.json');
