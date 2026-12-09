@@ -1,0 +1,29 @@
+CUBICADOR FORESTAL PWA v2.0
+
+CONTENIDO
+- index.html: aplicación completa.
+- manifest.webmanifest: configuración instalable.
+- sw.js: caché offline (service worker).
+- icon.svg: icono de la aplicación.
+
+REGLAS DE CUBICACIÓN
+1) Troncas - Smalian: V = pi * (D1^2 + D2^2) * L / 80000; PT = V * 270. Diámetros en cm, largo en m.
+2) Troncas - Doyle: PT = (D - 4)^2 * L / 16. Se usa el diámetro menor sin corteza. La app convierte cm a pulgadas y m a pies.
+3) Cuartones - UNODC: PT = E * A * L / 12. E y A en pulgadas; L en pies. Si se ingresa cm/cm/m, convierte automáticamente.
+
+OPERACIÓN
+- Crear comprador en Compradores y precios.
+- Registrar precio para cada comprador y especie.
+- Crear una venta, agregar troncas y/o cuartones de diferentes especies.
+- Para cada tronca se comparan Smalian y Doyle, pero se registra únicamente el método seleccionado.
+- El precio aplicado se conserva en cada pieza histórica.
+- Exportar PDF desde historial (ventana de impresión del navegador), CSV y respaldo JSON.
+
+INSTALACIÓN PWA
+La PWA necesita alojarse en un servidor HTTPS. Subir todos los archivos conservando su estructura, abrir index.html desde la dirección HTTPS con Chrome Android y seleccionar Instalar/Añadir a pantalla principal. Abrir una vez con Internet para almacenar los archivos en caché; después puede trabajar offline.
+
+IMPORTANTE
+- Este paquete NO es un APK.
+- Los datos se guardan en IndexedDB del navegador/dispositivo. Exporta respaldos periódicos. Borrar los datos del sitio puede eliminar los registros.
+- La fórmula de Doyle se calcula usando el diámetro menor. Confirmar el criterio local de compra antes de usar la app como base de liquidaciones.
+- 270 PT/m3 es el factor comercial acordado para Smalian, no un estándar universal.
