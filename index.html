@@ -133,12 +133,12 @@ function rationalText(pair){if(!Array.isArray(pair)||pair.length!==2)return '—
 function mathDisplay(method){
  const M={
   smalian:'<mrow><mi>V</mi><mo>=</mo><mn>0,7854</mn><mo>×</mo><mfrac><mrow><msup><mi>DM</mi><mn>2</mn></msup><mo>+</mo><msup><mi>Dm</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>×</mo><mi>L</mi></mrow>',
-  doyle:'<mrow><mi>PT</mi><mo>=</mo><mfrac><mrow><msup><mo>(</mo><mi>D</mi><mo>−</mo><mn>4</mn><mo>)</mo><mn>2</mn></msup><mo>×</mo><mi>L</mi></mrow><mn>16</mn></mfrac></mrow>',
+  doyle:'<mrow><mi>PT</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo>(</mo><mi>D</mi><mo>−</mo><mn>4</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>×</mo><mi>L</mi></mrow><mn>16</mn></mfrac></mrow>',
   unodc:'<mrow><mi>V</mi><mo>=</mo><mfrac><mi>π</mi><mn>4</mn></mfrac><mo>×</mo><msup><mi>DAP</mi><mn>2</mn></msup><mo>×</mo><msub><mi>H</mi><mi>c</mi></msub><mo>×</mo><mi>f</mi></mrow>',
   a:'<mrow><mi>PT</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mo>×</mo><mi>A</mi><mo>×</mo><mi>L</mi></mrow><mn>12</mn></mfrac></mrow>',
   b:'<mrow><mi>V</mi><mo>=</mo><mi>E</mi><mo>×</mo><mi>A</mi><mo>×</mo><mi>L</mi></mrow>'
  };
- const key=/smalian/i.test(method)?'smalian':/doyle/i.test(method)?'doyle':/unodc/i.test(method)?'unodc':/método a/i.test(method)?'a':'b';
+ const key=/smalian/i.test(method)?'smalian':/doyle/i.test(method)?'doyle':/unodc/i.test(method)?'unodc':/(método a|sawn_method_a|method_a)/i.test(method)?'a':'b';
  return '<math class="display-equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML">'+M[key]+'</math>';
 }
 function calculationDetails(title,formula,lines){const rendered=mathDisplay(title);return `<details class="calc-details"><summary>Ver desarrollo matemático · ${escapeHTML(title)}</summary><div class="calc-body"><p class="calc-method">Fórmula matemática</p><div class="math-development">${rendered}<div class="math-original">${formula}</div></div><ol>${lines.map(x=>'<li>'+x+'</li>').join('')}</ol><p class="hint">Cálculo interno con fracciones exactas; los valores se muestran en decimales legibles y el redondeo se aplica únicamente a la presentación final.</p></div></details>`;}
