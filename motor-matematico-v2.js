@@ -34,7 +34,7 @@
   const units = {
     lengthToM: { mm: Q(1n,1000n), cm: Q(1n,100n), m: Q(1n), in: Q(127n,5000n), ft: Q(381n,1250n) },
     diameterToM: { mm: Q(1n,1000n), cm: Q(1n,100n), m: Q(1n), in: Q(127n,5000n), ft: Q(381n,1250n) },
-    toIn: { mm: Q(50n,127n), cm: Q(5000n,127n), m: Q(500000n,127n), in: Q(1n), ft: Q(12n) },
+    toIn: { mm: Q(5n,127n), cm: Q(50n,127n), m: Q(5000n,127n), in: Q(1n), ft: Q(12n) },
     toFt: { mm: Q(1n,3048n), cm: Q(25n,762n), m: Q(1250n,381n), in: Q(1n,12n), ft: Q(1n) }
   };
   const PI_OVER_4 = decimal("0.78539816339744830961566084581987572104929234984378");
