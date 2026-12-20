@@ -93,6 +93,7 @@
  <div class="panel"><h2>Instalación y funcionamiento</h2><ol><li>Publicar los archivos de esta carpeta en un alojamiento HTTPS.</li><li>Abrir la dirección en Chrome para Android.</li><li>Elegir “Instalar aplicación” o “Añadir a pantalla principal”.</li><li>Abrirla una vez con Internet para que el navegador descargue los archivos de funcionamiento offline.</li><li>Después podrás registrar ventas sin conexión. Mantén respaldos periódicos.</li></ol><p class="hint">Este paquete contiene la aplicación PWA; no es un APK. La instalación PWA requiere HTTPS y el primer acceso online.</p></div>
 </section>
 </main><footer>© Cubicador Forestal · Datos almacenados localmente en este dispositivo</footer><div id="toast" class="toast hidden"></div><div id="reportOverlay" class="hidden" aria-live="polite"></div>
+<script src="./motor-matematico-v2.js"></script>
 <script>
 const DB_NAME='CubicadorForestalDB',DB_VERSION=1,STORE='state';let state={buyers:[],prices:{},sales:[],species:['Tajibo','Roble'],version:2};let draft=[];let db=null;
 const $=id=>document.getElementById(id);const num=id=>Number($(id).value);const fmt=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});const money=n=>'Bs '+fmt(n);const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
