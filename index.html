@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Cubicador Forestal</title>
 <style>
-:root{--g:#285b38;--g2:#eaf2eb;--o:#d97732;--ink:#202820;--muted:#657166;--line:#d9e1d9;--bg:#f4f7f3;--red:#a33a2d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{background:var(--g);color:#fff;padding:18px 15px}header,main{max-width:1100px;margin:auto}header h1{font-size:23px;margin:0}header p{margin:3px 0 0;color:#e1ede3;font-size:13px}main{padding:14px}.nav{display:flex;gap:7px;overflow:auto;margin:0 0 12px;padding-bottom:3px}.nav button{white-space:nowrap}.tab,button{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer}.tab{background:#e3eae3;color:#29402f}.tab.active,button.primary{background:var(--g);color:white}button.secondary{background:#e7ece7;color:#263a2b}button.orange{background:var(--o);color:white}button.danger{background:#f8e8e5;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #17261708}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.muted,.hint{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.measurement-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.reading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reading-row{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:5px;align-items:center}.reading-row input,.reading-row select{padding:9px 6px}.reading-row .remove-reading{grid-column:1/-1;justify-self:end;padding:3px 7px}.field{display:flex;flex-direction:column;gap:4px}.field label{font-size:13px;font-weight:650;color:#465348}input,select{width:100%;padding:10px;border:1px solid #cbd5cb;border-radius:8px;font:inherit;background:#fff;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #a8c8ad;border-color:var(--g)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{background:var(--g2);border-radius:10px;padding:12px;margin-top:10px}.result strong{font-size:21px;color:var(--g)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:#f2f6f1;border-radius:9px;padding:10px}.metric small{display:block;color:var(--muted)}.metric b{font-size:18px}.hidden{display:none!important}.note{border-left:4px solid var(--o);background:#fff7ef;padding:9px 11px;border-radius:5px;font-size:13px;margin-top:10px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#f1f5f0;color:#465348}.pill{display:inline-block;padding:3px 8px;background:#edf2ed;border-radius:20px;font-size:12px}.cardline{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.total{font-size:22px;font-weight:750;color:var(--g)}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#202820;color:#fff;padding:10px 15px;border-radius:9px;z-index:10;max-width:90%;box-shadow:0 4px 18px #0003}.small{font-size:12px}.right{text-align:right}#reportOverlay{position:fixed;inset:0;z-index:1000;background:#f4f7f3;overflow:auto;padding:10px}
+:root{--g:#285b38;--g2:#eaf2eb;--o:#d97732;--ink:#202820;--muted:#657166;--line:#d9e1d9;--bg:#f4f7f3;--red:#a33a2d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{background:var(--g);color:#fff;padding:18px 15px}header,main{max-width:1100px;margin:auto}header h1{font-size:23px;margin:0}header p{margin:3px 0 0;color:#e1ede3;font-size:13px}main{padding:14px}.nav{display:flex;gap:7px;overflow:auto;margin:0 0 12px;padding-bottom:3px}.nav button{white-space:nowrap}.tab,button{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer}.tab{background:#e3eae3;color:#29402f}.tab.active,button.primary{background:var(--g);color:white}button.secondary{background:#e7ece7;color:#263a2b}button.orange{background:var(--o);color:white}button.danger{background:#f8e8e5;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #17261708}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.muted,.hint{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.measurement-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.reading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reading-row{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:5px;align-items:center}.reading-row input,.reading-row select{padding:9px 6px}.reading-row .remove-reading{grid-column:1/-1;justify-self:end;padding:3px 7px}.field{display:flex;flex-direction:column;gap:4px}.field label{font-size:13px;font-weight:650;color:#465348}input,select{width:100%;padding:10px;border:1px solid #cbd5cb;border-radius:8px;font:inherit;background:#fff;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #a8c8ad;border-color:var(--g)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{background:var(--g2);border-radius:10px;padding:12px;margin-top:10px}.calc-details{margin-top:10px;border:1px solid #cbd8ca;border-radius:9px;background:#fff;overflow:hidden}.calc-details summary{cursor:pointer;padding:10px 12px;color:var(--g);font-weight:700;list-style:none}.calc-details summary::-webkit-details-marker{display:none}.calc-details summary:before{content:"＋";display:inline-block;margin-right:7px}.calc-details[open] summary:before{content:"−"}.calc-body{padding:0 12px 12px;font-size:13px;line-height:1.5}.calc-body p{margin:7px 0}.calc-body code{white-space:normal;overflow-wrap:anywhere;background:#f1f5f0;padding:2px 4px;border-radius:4px}.calc-body ol{padding-left:20px;margin:6px 0}.calc-body li{margin:4px 0}.calc-method{font-weight:700;color:#285b38}.result strong{font-size:21px;color:var(--g)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:#f2f6f1;border-radius:9px;padding:10px}.metric small{display:block;color:var(--muted)}.metric b{font-size:18px}.hidden{display:none!important}.note{border-left:4px solid var(--o);background:#fff7ef;padding:9px 11px;border-radius:5px;font-size:13px;margin-top:10px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{background:#f1f5f0;color:#465348}.pill{display:inline-block;padding:3px 8px;background:#edf2ed;border-radius:20px;font-size:12px}.cardline{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.total{font-size:22px;font-weight:750;color:var(--g)}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#202820;color:#fff;padding:10px 15px;border-radius:9px;z-index:10;max-width:90%;box-shadow:0 4px 18px #0003}.small{font-size:12px}.right{text-align:right}#reportOverlay{position:fixed;inset:0;z-index:1000;background:#f4f7f3;overflow:auto;padding:10px}
 .report-shell{max-width:1100px;min-height:100%;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
 .report-toolbar{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0 12px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
 .report-toolbar button{flex:1}
@@ -128,6 +128,16 @@ function buyerById(id){return state.buyers.find(b=>b.id===id)}function priceKey(
 function suggestedPrice(){let k=priceKey($('saleBuyer').value,speciesValue());return state.prices[k]??''}
 function refreshSelects(){let opts=state.buyers.map(b=>`<option value="${b.id}">${escapeHTML(b.name)}</option>`).join('');$('saleBuyer').innerHTML=opts||'<option value="">Primero registra un comprador</option>';}
 function updateSpecies(){let isOther=$('species').value==='Otra';$('otherSpeciesWrap').classList.toggle('hidden',!isOther);}
+function rationalText(pair){
+ if(!Array.isArray(pair)||pair.length!==2)return '—';
+ return pair[1]==='1'?pair[0]:pair[0]+'/'+pair[1];
+}
+function calculationDetails(title,formula,lines){
+ return `<details class="calc-details"><summary>Ver desarrollo matemático · ${escapeHTML(title)}</summary><div class="calc-body"><p class="calc-method">Fórmula</p><p><code>${escapeHTML(formula)}</code></p><ol>${lines.map(x=>'<li>'+x+'</li>').join('')}</ol><p class="hint">Cálculo interno con fracciones exactas; el redondeo se aplica únicamente a la presentación final.</p></div></details>`;
+}
+function readingDetail(readings,label){
+ return readings.map((r,i)=>`Lectura ${i+1}: ${escapeHTML(r.value)} ${escapeHTML(r.unit)}`).join('; ');
+}
 function getReadingValues(containerId){
  return [...$(containerId).querySelectorAll('.reading-row')].map(row=>({
   value:row.querySelector('[data-reading-value]').value.trim(),
@@ -163,15 +173,37 @@ function calculateTrunk(){
   if(!(commercialFactor>0)) throw new Error('El factor comercial debe ser mayor que cero.');
   const input={largeEndReadings:major,smallEndReadings:minor,length:String(l),lengthUnit,commercialFactor:String(commercialFactor)};
   const sm=CubicadorMotorV2.methods.SMALIAN_LOG(input);
-  const dw=CubicadorMotorV2.methods.DOYLE_LOG({smallDiameterReadings:minor,length:String(l),lengthUnit});
+  // Doyle uses exactly two crossed readings; additional readings remain part of Smalian's average.
+  const doyleReadings=minor.filter(x=>Number(x.value)>0).slice(0,2);
+  const dw=CubicadorMotorV2.methods.DOYLE_LOG({smallDiameterReadings:doyleReadings,length:String(l),lengthUnit});
   const s={volume:exactNumber(sm.exactValue),pt:exactNumber(sm.commercial.exactValue)};
   const d=exactNumber(dw.exactValue);
   const DM=exactNumber({numerator:sm.normalized.majorMeanM[0],denominator:sm.normalized.majorMeanM[1]})*100;
   const dm=exactNumber({numerator:sm.normalized.minorMeanM[0],denominator:sm.normalized.minorMeanM[1]})*100;
-  $('comparison').innerHTML=`<div class="metrics"><div class="metric"><small>Smalian · factor ${fmt(commercialFactor)}</small><b>${fmt(s.pt)} PT</b><small>${fmt(s.volume)} m³r</small></div><div class="metric"><small>Doyle</small><b>${fmt(d)} PT</b><small>Diámetro menor promedio: ${fmt(dm/2.54)} in</small></div><div class="metric"><small>Diámetros promedio</small><b>${fmt(DM)} / ${fmt(dm)} cm</b><small>Mayor / menor</small></div></div>`;
+  const smLines=[
+   'Lecturas extremo mayor: '+escapeHTML(readingDetail(major,'mayor'))+'.',
+   'Lecturas extremo menor: '+escapeHTML(readingDetail(minor,'menor'))+'.',
+   'Promedio mayor normalizado: <code>'+escapeHTML(rationalText(sm.normalized.majorMeanM))+' m</code>.',
+   'Promedio menor normalizado: <code>'+escapeHTML(rationalText(sm.normalized.minorMeanM))+' m</code>.',
+   'Longitud normalizada: <code>'+escapeHTML(rationalText(sm.normalized.lengthM))+' m</code>.',
+   'Sustitución: <code>0,7854 × (('+escapeHTML(rationalText(sm.normalized.majorMeanM))+'² + '+escapeHTML(rationalText(sm.normalized.minorMeanM))+'²) / 2) × '+escapeHTML(rationalText(sm.normalized.lengthM))+'</code>.',
+   'Volumen: <strong>'+fmt(s.volume)+' m³r</strong>.',
+   'Conversión comercial: <code>'+fmt(s.volume)+' × '+fmt(commercialFactor)+' = '+fmt(s.pt)+' PT</code>.'
+  ];
+  const doyleLines=[
+   'Doyle utiliza las dos primeras lecturas válidas del extremo menor: '+escapeHTML(readingDetail(doyleReadings,'menor'))+'.',
+   'Diámetro menor promedio convertido: <code>'+escapeHTML(rationalText(dw.normalized.smallDiameterIn))+' pulgadas</code>.',
+   'Longitud convertida: <code>'+escapeHTML(rationalText(dw.normalized.lengthFt))+' pies</code>.',
+   'Sustitución: <code>(('+escapeHTML(rationalText(dw.normalized.smallDiameterIn))+' − 4)² × '+escapeHTML(rationalText(dw.normalized.lengthFt))+') / 16</code>.',
+   'Resultado: <strong>'+fmt(d)+' PT estimados</strong>.'
+  ];
+  $('comparison').innerHTML=`<div class="metrics"><div class="metric"><small>Smalian · factor ${fmt(commercialFactor)}</small><b>${fmt(s.pt)} PT</b><small>${fmt(s.volume)} m³r</small></div><div class="metric"><small>Doyle</small><b>${fmt(d)} PT</b><small>Diámetro menor promedio: ${fmt(dm/2.54)} in</small></div><div class="metric"><small>Diámetros promedio</small><b>${fmt(DM)} / ${fmt(dm)} cm</b><small>Mayor / menor</small></div></div>
+  ${calculationDetails('Smalian', 'V = 0,7854 × ((DM² + Dm²) / 2) × L',smLines)}
+  ${calculationDetails('Doyle', 'PT = ((D − 4)² × L) / 16',doyleLines)}`;
   return {s,d,majorMean:DM,minorMean:dm,majorReadings:major,minorReadings:minor,length:l,lengthUnit,commercialFactor,smalian:sm,doyle:dw};
  }catch(e){$('comparison').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
 }
+
 function exactNumber(v){return Number(v.numerator)/Number(v.denominator)}
 function calculateBoard(){
  let e=num('thickness'),a=num('width'),l=num('boardLength');
@@ -180,123 +212,47 @@ function calculateBoard(){
   const metric=$('cuartonUnit').value==='metric',method=$('sawnMethod').value;
   const dimUnit=metric?'cm':'in',lengthUnit=metric?'m':'ft';
   const input={thickness:String(e),width:String(a),length:String(l),dimensionUnit:dimUnit,lengthUnit};
-  let calc,pt,volume=null;
-  if(method==='A'){calc=CubicadorMotorV2.methods.SAWN_METHOD_A(input);pt=exactNumber(calc.exactValue);}
-  else{calc=CubicadorMotorV2.methods.SAWN_METHOD_B({thickness:String(e),thicknessUnit:dimUnit,width:String(a),widthUnit:dimUnit,length:String(l),lengthUnit,commercialFactor:'423.84'});volume=exactNumber(calc.exactValue);pt=exactNumber(calc.commercial.exactValue);}
-  $('boardResult').innerHTML='<strong>'+fmt(pt)+' PT</strong><div class="hint">'+(method==='A'?'Método A · PT directo':'Método B · '+fmt(volume)+' m³ × 423,84 PT/m³')+'</div>';
+  let calc,pt,volume=null,details='';
+  if(method==='A'){
+   calc=CubicadorMotorV2.methods.SAWN_METHOD_A(input);pt=exactNumber(calc.exactValue);
+   details=calculationDetails('Método A','PT = (E × A × L) / 12',[
+    'Espesor ingresado: '+fmt(e)+' '+dimUnit+'. Ancho: '+fmt(a)+' '+dimUnit+'. Largo: '+fmt(l)+' '+lengthUnit+'.',
+    'Conversión a pulgadas y pies: E = '+rationalText(calc.normalized.thicknessIn)+' in; A = '+rationalText(calc.normalized.widthIn)+' in; L = '+rationalText(calc.normalized.lengthFt)+' ft.',
+    'Sustitución: <code>('+rationalText(calc.normalized.thicknessIn)+' × '+rationalText(calc.normalized.widthIn)+' × '+rationalText(calc.normalized.lengthFt)+') / 12</code>.',
+    'Resultado: <strong>'+fmt(pt)+' PT</strong>.'
+   ]);
+  }else{
+   calc=CubicadorMotorV2.methods.SAWN_METHOD_B({thickness:String(e),thicknessUnit:dimUnit,width:String(a),widthUnit:dimUnit,length:String(l),lengthUnit,commercialFactor:'423.84'});
+   volume=exactNumber(calc.exactValue);pt=exactNumber(calc.commercial.exactValue);
+   details=calculationDetails('Método B','V = E × A × L; PT = V × 423,84',[
+    'Dimensiones normalizadas: E = '+rationalText(calc.normalized.thicknessM)+' m; A = '+rationalText(calc.normalized.widthM)+' m; L = '+rationalText(calc.normalized.lengthM)+' m.',
+    'Sustitución: <code>'+rationalText(calc.normalized.thicknessM)+' × '+rationalText(calc.normalized.widthM)+' × '+rationalText(calc.normalized.lengthM)+'</code>.',
+    'Volumen: <strong>'+fmt(volume)+' m³</strong>.',
+    'Conversión comercial: <code>'+fmt(volume)+' × 423,84 = '+fmt(pt)+' PT</code>.'
+   ]);
+  }
+  $('boardResult').innerHTML='<strong>'+fmt(pt)+' PT</strong><div class="hint">'+(method==='A'?'Método A · PT directo':'Método B · '+fmt(volume)+' m³ × 423,84 PT/m³')+'</div>'+details;
   return {pt,volume,calc,method,unit:$('cuartonUnit').value,thickness:e,width:a,length:l};
  }catch(e){$('boardResult').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
 }
+
 function calculateTree(){
  const dap=num('treeDap'),height=num('treeHeight'),factor=num('treeFormFactor'),commercial=num('treeCommercialFactor');
  if(!(dap>0&&height>0&&factor>0&&commercial>0)){$('treeResult').innerHTML='<span class="muted">Introduce valores positivos para DAP, altura, factor de forma y factor comercial.</span>';return null}
  try{
   const calc=CubicadorMotorV2.methods.UNODC_STANDING_TREE({dap:String(dap),dapUnit:'cm',commercialHeight:String(height),heightUnit:'m',formFactor:String(factor)});
   const volume=exactNumber(calc.exactValue),pt=volume*commercial;
-  $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">'+fmt(volume)+' × '+fmt(commercial)+' PT/m³ = '+fmt(pt)+' PT</div>';
+  const details=calculationDetails('UNODC · Árbol en pie','V = (π/4) × DAP² × Hc × f',[
+   'DAP ingresado: '+fmt(dap)+' cm; convertido: <code>'+rationalText(calc.normalized.dapM)+' m</code>.',
+   'Altura comercial: '+fmt(height)+' m; convertida: <code>'+rationalText(calc.normalized.commercialHeightM)+' m</code>.',
+   'Factor de forma: '+fmt(factor)+'.',
+   'Coeficiente π/4: <code>'+rationalText(calc.normalized.piOver4)+'</code>.',
+   'Sustitución: <code>('+rationalText(calc.normalized.piOver4)+') × ('+rationalText(calc.normalized.dapM)+')² × '+rationalText(calc.normalized.commercialHeightM)+' × '+rationalText(calc.normalized.formFactor)+'</code>.',
+   'Volumen: <strong>'+fmt(volume)+' m³</strong>.',
+   'Conversión comercial: <code>'+fmt(volume)+' × '+fmt(commercial)+' = '+fmt(pt)+' PT</code>.'
+  ]);
+  $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">'+fmt(volume)+' × '+fmt(commercial)+' PT/m³ = '+fmt(pt)+' PT</div>'+details;
   return {calc,volume,pt,dap,height,formFactor:factor,commercialFactor:commercial};
  }catch(e){$('treeResult').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
 }
-function refreshCalc(){const type=$('productType').value;if(type==='tronca')calculateTrunk();else if(type==='cuarton')calculateBoard();else calculateTree()}
-function setUnitLabels(){let m=$('cuartonUnit').value==='metric';$('thickLabel').textContent='Espesor ('+(m?'cm':'pulgadas')+')';$('widthLabel').textContent='Ancho ('+(m?'cm':'pulgadas')+')';$('boardLengthLabel').textContent='Largo ('+(m?'metros':'pies')+')';$('thickness').placeholder=m?'5':'2';$('width').placeholder=m?'15':'6';$('boardLength').placeholder=m?'4':'15';calculateBoard()}
-function renderDraft(){if(!draft.length){$('draftLines').innerHTML='<p class="muted">Todavía no agregaste piezas.</p>';$('draftTotal').textContent=money(0);return}let total=draft.reduce((s,x)=>s+x.amount,0);$('draftLines').innerHTML=draft.map((x,i)=>`<div class="cardline"><div class="row"><div><b>${escapeHTML(x.species)} · ${x.type==='tronca'?'Tronca':'Cuartón'}</b><div class="hint">${escapeHTML(x.description)} · ${x.methodLabel}</div><div class="hint">${fmt(x.pt)} PT × ${money(x.price)}/PT</div></div><div class="right"><b>${money(x.amount)}</b><br><button class="danger small" onclick="removeDraft(${i})">Quitar</button></div></div></div>`).join('');$('draftTotal').textContent=money(total)}
-window.removeDraft=i=>{draft.splice(i,1);renderDraft()};
-function addPiece(){let buyerId=$('saleBuyer').value;if(!buyerId){toast('Registra y selecciona un comprador primero.');return}let type=$('productType').value,species=speciesValue();if(!species){toast('Indica el nombre de la especie.');return}let price=num('unitPrice');if(!Number.isFinite(price)||price<=0){toast('Ingresa el precio acordado por PT para esta pieza.');return}let item={id:uid(),type,species,price,amount:0,pt:0,ref:$('pieceRef').value.trim()};if(type==='tronca'){let c=calculateTrunk();if(!c)return;let method=$('method').value;item.method=method;item.methodLabel=method==='smalian'?'Smalian · factor '+fmt(c.commercialFactor)+' PT/m³r':'Doyle';item.pt=method==='smalian'?c.s.pt:c.d;item.volume=c.s.volume;item.commercialFactor=c.commercialFactor;item.majorReadings=c.majorReadings;item.minorReadings=c.minorReadings;item.majorMean=c.majorMean;item.minorMean=c.minorMean;item.length=c.length;item.lengthUnit=c.lengthUnit;item.description=`DM ${fmt(item.majorMean)} cm · Dm ${fmt(item.minorMean)} cm · L ${fmt(item.length)} ${item.lengthUnit}`}else if(type==='cuarton'){let c=calculateBoard();if(!c)return;item.method=c.method==='A'?'SAWN_METHOD_A':'SAWN_METHOD_B';item.methodLabel='Método '+c.method;item.pt=c.pt;item.volume=c.volume;item.calculation=c.calc;item.unit=c.unit;item.thickness=c.thickness;item.width=c.width;item.length=c.length;item.description=`${fmt(item.thickness)} × ${fmt(item.width)} × ${fmt(item.length)} ${item.unit==='metric'?'cm/cm/m':'in/in/ft'}`}else{let c=calculateTree();if(!c)return;item.method='UNODC_STANDING_TREE';item.methodLabel='UNODC · Árbol en pie';item.pt=c.pt;item.volume=c.volume;item.calculation=c.calc;item.dap=c.dap;item.height=c.height;item.formFactor=c.formFactor;item.commercialFactor=c.commercialFactor;item.description=`DAP ${fmt(c.dap)} cm · Hc ${fmt(c.height)} m · f ${fmt(c.formFactor)}`}item.amount=item.pt*price;draft.push(item);renderDraft();$('pieceRef').value='';toast('Pieza agregada a la venta.')}
-async function saveSale(){let buyerId=$('saleBuyer').value;if(!buyerId){toast('Selecciona un comprador.');return}if(!draft.length){toast('Agrega al menos una pieza.');return}let sale={id:uid(),buyerId,buyerName:buyerById(buyerId)?.name||'Comprador',date:$('saleDate').value||today(),lot:$('saleLot').value.trim(),note:$('saleNote').value.trim(),lines:draft.map(x=>({...x})),total:draft.reduce((s,x)=>s+x.amount,0),createdAt:new Date().toISOString()};state.sales.unshift(sale);await persist();draft=[];$('saleLot').value='';$('saleNote').value='';renderDraft();renderHistory();toast('Venta guardada correctamente.');}
-function clearPiece(){['logLength','thickness','width','boardLength','treeDap','treeHeight','treeFormFactor','pieceRef','unitPrice'].forEach(id=>$(id).value='');$('logCommercialFactor').value='423.84';$('logLengthUnit').value='m';renderReadingRows('majorReadings',[{value:'',unit:'cm'},{value:'',unit:'cm'}]);renderReadingRows('minorReadings',[{value:'',unit:'cm'},{value:'',unit:'cm'}]);refreshCalc()}
-function renderBuyers(){refreshSelects();$('buyerList').innerHTML=state.buyers.map(b=>`<div class="cardline row"><div><b>${escapeHTML(b.name)}</b><div class="hint">${escapeHTML(b.contact||'Sin contacto')}</div></div><button class="danger small" onclick="deleteBuyer('${b.id}')">Eliminar</button></div>`).join('')||'<p class="muted">Aún no hay compradores.</p>'}
-window.deleteBuyer=async id=>{if(!confirm('¿Eliminar este comprador? Las ventas históricas se conservarán.'))return;state.buyers=state.buyers.filter(x=>x.id!==id);Object.keys(state.prices).forEach(k=>{if(k.startsWith(id+'|'))delete state.prices[k]});await persist();renderBuyers()};window.deletePrice=async k=>{delete state.prices[decodeURIComponent(k)];await persist();renderBuyers()};
-async function addBuyer(){let name=$('buyerName').value.trim();if(!name){toast('Escribe el nombre del comprador.');return}state.buyers.push({id:uid(),name,contact:$('buyerContact').value.trim()});$('buyerName').value='';$('buyerContact').value='';await persist();renderBuyers();toast('Comprador guardado.')}
-window.deleteSale=async id=>{if(!confirm('¿Eliminar esta venta y todas sus piezas?'))return;state.sales=state.sales.filter(x=>x.id!==id);await persist();renderHistory();toast('Venta eliminada.')};
-function allLines(){return state.sales.flatMap(s=>s.lines.map(x=>({...x,saleId:s.id,buyerName:s.buyerName,date:s.date,lot:s.lot})))}
-function renderHistory(){let lines=allLines(),tr=lines.filter(x=>x.type==='tronca'),boards=lines.filter(x=>x.type==='cuarton');let total=lines.reduce((s,x)=>s+x.amount,0);$('summary').innerHTML=[['Ventas',state.sales.length],['Piezas',lines.length],['Troncas',tr.length],['Cuartones',boards.length],['Volumen Smalian',fmt(tr.filter(x=>x.method==='smalian').reduce((s,x)=>s+(x.volume||0),0))+' m³'],['Total vendido',money(total)]].map(x=>`<div class="metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');let groups=[['Inventario Smalian',lines.filter(x=>x.type==='tronca'&&x.method==='smalian')],['Inventario Doyle',lines.filter(x=>x.type==='tronca'&&x.method==='doyle')],['Inventario cuartones UNODC',lines.filter(x=>x.type==='cuarton'&&x.method==='unodc')]];$('inventoryTables').innerHTML=groups.map(([title,arr])=>`<div class="panel"><h2>${title}</h2><div class="metrics"><div class="metric"><small>Piezas</small><b>${arr.length}</b></div><div class="metric"><small>Total PT</small><b>${fmt(arr.reduce((a,x)=>a+x.pt,0))}</b></div><div class="metric"><small>Importe</small><b>${money(arr.reduce((a,x)=>a+x.amount,0))}</b></div></div><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Comprador</th><th>Especie</th><th>Referencia</th><th>Medidas</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${escapeHTML(x.buyerName)}</td><td>${escapeHTML(x.species)}</td><td>${escapeHTML(x.ref||x.lot||'—')}</td><td>${escapeHTML(x.description)}</td><td>${fmt(x.pt)}</td><td>${money(x.price)}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="8">Sin registros</td></tr>'}</tbody></table></div></div>`).join('');$('saleHistory').innerHTML=state.sales.map(s=>`<div class="panel"><div class="row"><div><h3>${escapeHTML(s.buyerName)}</h3><div class="hint">${escapeHTML(s.date)} · ${escapeHTML(s.lot||'Sin lote')} · ${s.lines.length} piezas</div></div><div class="right"><b>${money(s.total)}</b><br><button class="secondary small" onclick="printSale('${s.id}')">PDF venta completa</button> <button class="danger small" onclick="deleteSale('${s.id}')">Eliminar</button></div></div><div class="tablewrap"><table><thead><tr><th>Producto</th><th>Especie</th><th>Método</th><th>Descripción</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead><tbody>${s.lines.map(x=>`<tr><td>${x.type==='tronca'?'Tronca':'Cuartón'}</td><td>${escapeHTML(x.species)}</td><td>${x.methodLabel}</td><td>${escapeHTML(x.description)}</td><td>${fmt(x.pt)}</td><td>${money(x.price)}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table></div>${s.note?`<p class="hint">Observación: ${escapeHTML(s.note)}</p>`:''}</div>`).join('')||'<div class="panel"><p class="muted">Todavía no hay ventas registradas.</p></div>'}
-window.printSale=id=>{let s=state.sales.find(x=>x.id===id);if(!s)return;let html=reportHTML('Comprobante de venta', [s]);printHTML(html)};
-function reportHTML(title,sales){
- const methodNames={smalian:'Smalian · 423,84 PT/m³',doyle:'Doyle',unodc:'Cuartones UNODC'};
- const methodKey=x=>x.method||'sin_metodo';
- const all=sales.flatMap(s=>s.lines.map(x=>({...x,_date:s.date,_buyer:s.buyerName,_saleId:s.id,_lot:s.lot||''})));
- const keys=[...new Set(all.map(methodKey))].sort((a,b)=>({smalian:1,doyle:2,unodc:3}[a]||9)-({smalian:1,doyle:2,unodc:3}[b]||9));
- const isGeneral=/general/i.test(title);
- const fmtMeasure=v=>fmt(v);
- function illustration(x){
-   let graphic='',calc='',formula='';
-   if(x.type==='tronca'){
-     const d1=Math.max(Number(x.d1)||1,1), d2=Math.max(Number(x.d2)||1,1);
-     const ratio=Math.max(.35,Math.min(.95,d2/d1));
-     const r1=40, r2=Math.round(r1*ratio), cy=96, left=120, right=480;
-     const top1=cy-r1, bottom1=cy+r1, top2=cy-r2, bottom2=cy+r2;
-     graphic='<svg viewBox="0 0 600 190" role="img" aria-label="Tronca cónica: D1 diámetro mayor en el extremo izquierdo y D2 diámetro menor en el extremo derecho, con longitud L entre ambos extremos">'+
-       '<defs><marker id="dimArrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7" fill="#285b38"/></marker></defs>'+
-       '<path d="M'+left+' '+top1+' L'+right+' '+top2+' L'+right+' '+bottom2+' L'+left+' '+bottom1+' Z" fill="#d8b58a" stroke="#795638" stroke-width="3"/>'+
-       '<ellipse cx="'+left+'" cy="'+cy+'" rx="17" ry="'+r1+'" fill="#c99b68" stroke="#795638" stroke-width="3"/>'+
-       '<ellipse cx="'+right+'" cy="'+cy+'" rx="17" ry="'+r2+'" fill="#bd8955" stroke="#795638" stroke-width="3"/>'+
-       '<path d="M'+left+' 43H'+right+'" stroke="#285b38" stroke-width="2.5" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>'+
-       '<text x="300" y="12" text-anchor="middle" font-size="13" font-weight="bold" fill="#285b38">LONGITUD: '+fmtMeasure(x.length)+' m</text>'+'<text x="300" y="29" text-anchor="middle" font-size="11" fill="#285b38">'+(x.method==='doyle'?'EQUIVALE A '+fmtMeasure(x.length*3.280839895)+' ft PARA DOYLE':'UNIDAD UTILIZADA EN SMALIAN: METROS')+'</text>'+
-       '<path d="M75 '+top1+'V'+bottom1+'" stroke="#b45f20" stroke-width="3" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>'+
-       '<path d="M525 '+top2+'V'+bottom2+'" stroke="#285b38" stroke-width="3" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>'+
-       '<text x="120" y="158" text-anchor="middle" font-size="15" font-weight="bold" fill="#9a4e16">D1 · DIÁMETRO MAYOR</text>'+
-       '<text x="480" y="158" text-anchor="middle" font-size="15" font-weight="bold" fill="#285b38">D2 · DIÁMETRO MENOR</text>'+
-       '<text x="120" y="178" text-anchor="middle" font-size="13" fill="#513a24">'+fmtMeasure(d1)+' cm</text>'+
-       '<text x="480" y="178" text-anchor="middle" font-size="13" fill="#513a24">'+fmtMeasure(d2)+' cm</text></svg>';
-     if(x.method==='smalian'){ formula='<div class="math-equation"><i>V</i> = 0,7854 × ((DM² + Dm²) / 2) × L</div><div class="math-equation"><i>PT</i> = V × 423,84</div><div class="math-legend"><b>Qué significa:</b> D<sub>1</sub> = diámetro mayor; D<sub>2</sub> = diámetro menor; L = longitud; V = volumen en m&sup3;; PT = pies tablares.</div>'; calc='Medidas: D1 '+fmtMeasure(x.d1)+' cm (diámetro mayor); D2 '+fmtMeasure(x.d2)+' cm (diámetro menor); L '+fmtMeasure(x.length)+' m. El resultado del volumen es '+fmtMeasure(x.volume)+' m³. Aplicando el factor comercial configurado se obtienen '+fmtMeasure(x.pt)+' PT.'; }
-     else { formula='<div class="math-equation"><i>PT</i> = <span class="fraction"><span class="numerator">(D &minus; 4)<sup>2</sup> &times; L</span><span class="denominator">16</span></span></div><div class="math-caption">Para esta aplicación, D se expresa en pulgadas (in) y L en pies (ft).</div><div class="math-equation"><i>PT</i> = <span class="fraction"><span class="numerator">(D<sub>2</sub> &divide; 2,54 &minus; 4)<sup>2</sup> &times; (L &times; 3,28084)</span><span class="denominator">16</span></span></div><div class="math-legend"><b>Qué significa:</b> D<sub>2</sub> = diámetro menor sin corteza; L = longitud; PT = pies tablares. 2,54 convierte cm a pulgadas; 3,28084 convierte metros a pies.<br><b>¿Por qué se resta 4 y no 5?</b> El 4 es una constante propia de la regla Doyle: representa una deducción convencional por la madera que se pierde al aserrar y escuadrar la tronca, principalmente en los costados. No es una medida física exacta de cada tronca ni un dato que se ingrese. Se usa 4 —y no 5— porque así está definida esta fórmula; otras reglas de cubicación pueden aplicar deducciones diferentes.</div>'; calc='Se utiliza D2, el diámetro menor sin corteza. Diámetro: '+fmtMeasure(x.d2)+' cm ÷ 2,54 = '+fmtMeasure((x.d2||0)/2.54)+' pulgadas. Longitud: '+fmtMeasure(x.length)+' m × 3,28084 = '+fmtMeasure((x.length||0)*3.280839895)+' pies. Resultado: '+fmtMeasure(x.pt)+' PT.'; }
-   }else{
-     const e=x.unit==='metric'?x.thickness/2.54:x.thickness, a=x.unit==='metric'?x.width/2.54:x.width, l=x.unit==='metric'?x.length*3.280839895:x.length;
-     graphic='<svg viewBox="0 0 620 230" role="img" aria-label="Cuartón de madera aserrada de sección rectangular, con longitud, ancho y espesor señalados"><defs><marker id="boardArrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7" fill="#285b38"/></marker></defs><polygon points="105,78 465,78 525,48 165,48" fill="#e8c99f" stroke="#795638" stroke-width="3"/><polygon points="105,78 165,48 165,128 105,158" fill="#bd8955" stroke="#795638" stroke-width="3"/><polygon points="105,78 465,78 465,158 105,158" fill="#d8b58a" stroke="#795638" stroke-width="3"/><polygon points="465,78 525,48 525,128 465,158" fill="#c99b68" stroke="#795638" stroke-width="3"/><path d="M105 190H465" stroke="#285b38" stroke-width="2.5"/><text x="285" y="211" text-anchor="middle" font-size="15" font-weight="bold" fill="#285b38">LONGITUD: '+fmtMeasure(x.length)+' '+(x.unit==='metric'?'m':'ft')+'</text><path d="M78 78V158" stroke="#b45f20" stroke-width="2.5"/><text x="68" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a4e16">ESPESOR</text><text x="68" y="51" text-anchor="middle" font-size="12" fill="#513a24">'+fmtMeasure(x.thickness)+' '+(x.unit==='metric'?'cm':'in')+'</text><path d="M165 34L525 34" stroke="#285b38" stroke-width="2.5"/><text x="345" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#285b38">ANCHO: '+fmtMeasure(x.width)+' '+(x.unit==='metric'?'cm':'in')+'</text><text x="285" y="226" text-anchor="middle" font-size="10" fill="#647268">PIEZA ASERRADA · SECCIÓN RECTANGULAR</text></svg>';
-     const conversion=x.unit==='metric'?'<div class="math-caption">Medidas métricas: convertir cm a pulgadas y m a pies.</div><div class="math-equation"><i>PT</i> = <span class="fraction"><span class="numerator">(E &divide; 2,54) &times; (A &divide; 2,54) &times; (L &times; 3,28084)</span><span class="denominator">12</span></span></div>':'<div class="math-caption">E y A en pulgadas (in); L en pies (ft).</div>';
-     formula='<div class="math-equation"><i>PT</i> = <span class="fraction"><span class="numerator">E &times; A &times; L</span><span class="denominator">12</span></span></div>'+conversion+'<div class="math-legend"><b>Qué significa:</b> E = espesor; A = ancho; L = longitud; PT = pies tablares. El espesor y el ancho deben expresarse en pulgadas, y la longitud en pies. El 12 es el divisor de conversión para obtener pies tablares.</div>';
-     calc='Medidas originales: espesor '+fmtMeasure(x.thickness)+' '+(x.unit==='metric'?'cm':'pulgadas')+'; ancho '+fmtMeasure(x.width)+' '+(x.unit==='metric'?'cm':'pulgadas')+'; longitud '+fmtMeasure(x.length)+' '+(x.unit==='metric'?'m':'pies')+'. Equivalencias: '+fmtMeasure(e)+' pulgadas × '+fmtMeasure(a)+' pulgadas × '+fmtMeasure(l)+' pies. Resultado: '+fmtMeasure(x.pt)+' PT.';
-   }
-   return '<div class="calc-card"><div class="calc-graphic">'+graphic+'</div><div class="calc-text"><b>Fórmula matemática</b><div class="formula-display">'+formula+'</div><b>Cómo se calculó esta pieza</b><p>'+escapeHTML(calc)+'</p><small>Precio aplicado: '+money(x.price)+'/PT · Importe: '+money(x.amount)+'</small></div></div>';
- }
- function lineTable(lines){
-   return '<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Especie</th><th>Referencia</th><th>Medidas</th><th>PT</th><th>Bs/PT</th><th>Importe</th></tr></thead><tbody>'+
-   lines.map(x=>'<tr><td>'+escapeHTML(x._date)+'</td><td>'+(x.type==='tronca'?'Tronca':'Cuartón')+'</td><td>'+escapeHTML(x.species)+'</td><td>'+escapeHTML(x.ref||x._lot||'—')+'</td><td>'+escapeHTML(x.description)+'</td><td class="numeric">'+fmt(x.pt)+'</td><td class="numeric">'+money(x.price)+'</td><td class="numeric">'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>';
- }
- let sections='',summary='';
- keys.forEach(k=>{
-   const methodLines=all.filter(x=>methodKey(x)===k);
-   const methodTotal=methodLines.reduce((a,x)=>a+x.amount,0);
-   summary+='<tr><td>'+escapeHTML(methodNames[k]||k)+'</td><td class="numeric">'+methodLines.length+'</td><td class="numeric">'+fmt(methodLines.reduce((a,x)=>a+x.pt,0))+'</td><td class="numeric">'+money(methodTotal)+'</td></tr>';
-   sections+='<section class="method-section"><h2 class="method-heading">'+escapeHTML(methodNames[k]||k)+'</h2><p class="method-subtotal">Subtotal de este método: '+money(methodTotal)+' · '+fmt(methodLines.reduce((a,x)=>a+x.pt,0))+' PT</p>';
-   const buyers=[...new Set(methodLines.map(x=>x._buyer))];
-   buyers.forEach(buyer=>{
-     const buyerLines=methodLines.filter(x=>x._buyer===buyer);
-     const buyerTotal=buyerLines.reduce((a,x)=>a+x.amount,0);
-     sections+='<div class="buyer-section"><h3>Cliente: '+escapeHTML(buyer)+'</h3>'+lineTable(buyerLines)+'<div class="buyer-total">Subtotal cliente: '+money(buyerTotal)+'</div>'+buyerLines.map(illustration).join('')+'</div>';
-   });
-   sections+='</section>';
- });
- const empty='<p class="report-empty">Sin registros para este reporte.</p>';
- return '<div class="report-shell"><div class="report-toolbar no-print"><button class="primary" type="button" onclick="printCurrentReport()">Imprimir / Guardar PDF</button><button class="secondary" type="button" onclick="closeReport()">Volver a la aplicación</button></div>'+
- '<h1 class="report-title">'+escapeHTML(title)+'</h1><p class="report-date">Generado: '+today()+'</p>'+
- (isGeneral?'<h2>Resumen por método (no se suman entre sí)</h2><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Método</th><th>Piezas</th><th>Total PT</th><th>Subtotal Bs</th></tr></thead><tbody>'+(summary||'<tr><td colspan="4">Sin registros</td></tr>')+'</tbody></table></div><p class="report-note">Smalian y Doyle son métodos alternativos de cubicación para una misma tronca. Sus subtotales se presentan separados; no se calcula un total combinado para evitar duplicar el valor de la misma madera.</p>':'<h2>Resumen de esta venta</h2><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Concepto</th><th>Piezas</th><th>Subtotal</th></tr></thead><tbody>'+keys.map(k=>{const group=all.filter(x=>methodKey(x)===k);return '<tr><td>'+escapeHTML(methodNames[k]||k)+'</td><td class="numeric">'+group.length+'</td><td class="numeric">'+money(group.reduce((a,x)=>a+x.amount,0))+'</td></tr>'}).join('')+'<tr><th>TOTAL GENERAL DE LA VENTA</th><th class="numeric">'+all.length+'</th><th class="numeric">'+money(all.reduce((a,x)=>a+x.amount,0))+'</th></tr></tbody></table></div><p class="report-note">Este comprobante reúne todas las piezas guardadas en esta venta: troncas y cuartones. Cada método conserva su subtotal y el total general suma los importes de las piezas efectivamente registradas en esta operación.</p>')+
- (sections||empty)+'</div>';
-}
-function printHTML(html){
- const overlay=$('reportOverlay');
- overlay.innerHTML=html;
- overlay.classList.remove('hidden');
- window.scrollTo(0,0);
-}
-window.closeReport=()=>{$('reportOverlay').classList.add('hidden');$('reportOverlay').innerHTML='';document.body.classList.remove('printing')};
-window.printCurrentReport=()=>{document.body.classList.add('printing');setTimeout(()=>window.print(),150)};
-window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
-window.printSale=id=>{let s=state.sales.find(x=>x.id===id);if(!s)return;printHTML(reportHTML('Comprobante de venta',[s]))};
-$('pdfAll').onclick=()=>printHTML(reportHTML('Reporte general de ventas',state.sales));
-function printFiltered(title,method){let selected=state.sales.map(s=>({...s,lines:s.lines.filter(x=>x.method===method)})).filter(s=>s.lines.length);printHTML(reportHTML(title,selected))}
-$('pdfSmalian').onclick=()=>printFiltered('Inventario Smalian','smalian');
-$('pdfDoyle').onclick=()=>printFiltered('Inventario Doyle','doyle');
-$('pdfUnodc').onclick=()=>printFiltered('Inventario de cuartones UNODC','unodc');
-$('clearHistory').onclick=async()=>{if(!state.sales.length){toast('El historial ya está vacío.');return}if(!confirm('ATENCIÓN: se eliminarán todas las ventas y todas sus piezas de este teléfono. Esta acción no se puede deshacer. ¿Ya exportaste un respaldo y deseas continuar?'))return;if(!confirm('CONFIRMACIÓN FINAL: borrar '+state.sales.length+' ventas y sus registros. ¿Eliminar definitivamente?'))return;state.sales=[];await persist();renderHistory();toast('Historial de ventas eliminado. Compradores y precios se conservaron.')};
-$('csvAll').onclick=()=>{let rows=[['Fecha','Comprador','Lote','Tipo','Especie','Método','Descripción','PT','Bs/PT','Importe']];state.sales.forEach(s=>s.lines.forEach(x=>rows.push([s.date,s.buyerName,s.lot,x.type,x.species,x.methodLabel,x.description,x.pt,x.price,x.amount])));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'ventas_cubicador_'+today()+'.csv')};
-function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
-$('exportBackup').onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'respaldo_cubicador_'+today()+'.json');
-$('importBackup').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v.buyers)||!Array.isArray(v.sales)||typeof v.prices!=='object')throw Error('Formato inválido');if(!confirm('La restauración reemplazará los datos actuales. ¿Continuar?'))return;state=v;await persist();renderAll();toast('Respaldo restaurado.')}catch(err){toast('No se pudo restaurar: archivo inválido.')}e.target.value=''};
-function renderAll(){renderBuyers();renderHistory();updateSpecies();$('saleDate').value=today()}
-function showView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='history')renderHistory();if(id==='buyers')renderBuyers()}
-document.querySelectorAll('.tab[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-$('productType').onchange=()=>{let type=$('productType').value;$('troncaFields').classList.toggle('hidden',type!=='tronca');$('cuartonFields').classList.toggle('hidden',type!=='cuarton');$('treeFields').classList.toggle('hidden',type!=='arbol');refreshCalc()};$('species').onchange=updateSpecies;$('saleBuyer').onchange=()=>{};['logLength','logCommercialFactor','unitPrice'].forEach(id=>$(id).addEventListener('input',refreshCalc));$('logLengthUnit').addEventListener('change',refreshCalc);$('addMajorReading').onclick=()=>addReading('majorReadings');$('addMinorReading').onclick=()=>addReading('minorReadings');renderReadingRows('majorReadings',[{value:'',unit:'cm'},{value:'',unit:'cm'}]);renderReadingRows('minorReadings',[{value:'',unit:'cm'},{value:'',unit:'cm'}]);['thickness','width','boardLength'].forEach(id=>$(id).addEventListener('input',calculateBoard));['treeDap','treeHeight','treeFormFactor','treeCommercialFactor'].forEach(id=>$(id).addEventListener('input',calculateTree));$('sawnMethod').onchange=calculateBoard;$('cuartonUnit').onchange=setUnitLabels;$('addLine').onclick=addPiece;$('clearPiece').onclick=clearPiece;$('saveSale').onclick=saveSale;$('clearDraft').onclick=()=>{if(confirm('¿Vaciar las piezas de la venta actual?')){draft=[];renderDraft()}};$('addBuyer').onclick=addBuyer;
-(async()=>{await load();renderAll();renderDraft();setUnitLabels();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(e=>console.warn('SW',e))})();
-</script>
-</body></html>
+
