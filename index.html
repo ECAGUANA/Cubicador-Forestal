@@ -51,7 +51,7 @@
  <div class="panel">
   <h2>2. Agregar madera a la venta</h2>
   <div class="grid">
-   <div class="field"><label>Tipo de madera</label><select id="productType"><option value="tronca">Tronca (madera rolliza)</option><option value="cuarton">Cuartón (madera aserrada)</option></select></div>
+   <div class="field"><label>Tipo de madera</label><select id="productType"><option value="tronca">Tronca (madera rolliza)</option><option value="cuarton">Cuartón (madera aserrada)</option><option value="arbol">Árbol en pie (UNODC)</option></select></div>
    <div class="field"><label>Especie</label><select id="species"><option>Tajibo</option><option>Roble</option><option>Otra</option></select></div>
    <div class="field hidden" id="otherSpeciesWrap"><label>Nombre de especie</label><input id="otherSpecies" placeholder="Nombre de la especie"></div>
   </div>
@@ -62,10 +62,20 @@
    <p class="hint">Doyle se calcula con el diámetro menor sin corteza. Las medidas se ingresan en cm y m; la conversión a pulgadas y pies es automática.</p>
   </div>
   <div id="cuartonFields" class="hidden">
-   <div class="field" style="margin-top:12px"><label>Unidad de medición</label><select id="cuartonUnit"><option value="imperial">Pulgadas (espesor/ancho) y pies (largo)</option><option value="metric">Centímetros (espesor/ancho) y metros (largo)</option></select></div>
+   <div class="field" style="margin-top:12px"><label>Método de cubicación</label><select id="sawnMethod"><option value="A">Método A · PT directo</option><option value="B">Método B · m³ × factor comercial</option></select></div>
+   <div class="field" style="margin-top:10px"><label>Unidad de medición</label><select id="cuartonUnit"><option value="imperial">Pulgadas (espesor/ancho) y pies (largo)</option><option value="metric">Centímetros (espesor/ancho) y metros (largo)</option></select></div>
    <div class="row" style="margin-top:10px"><div class="field"><label id="thickLabel">Espesor (pulgadas)</label><input id="thickness" type="number" min="0.01" step="0.01" placeholder="2"></div><div class="field"><label id="widthLabel">Ancho (pulgadas)</label><input id="width" type="number" min="0.01" step="0.01" placeholder="6"></div><div class="field"><label id="boardLengthLabel">Largo (pies)</label><input id="boardLength" type="number" min="0.01" step="0.01" placeholder="15"></div></div>
    <div id="boardResult" class="result"><span class="muted">Introduce las dimensiones del cuartón.</span></div>
-   <p class="hint">Fórmula UNODC: PT = espesor (in) × ancho (in) × largo (ft) ÷ 12. Se guardan las medidas originales y el resultado exacto.</p>
+   <p class="hint">Método A: PT = (E × A × L) / 12. Método B: V = E × A × L; PT = V × 423,84. Las conversiones se realizan sin redondear.</p>
+  </div>
+  <div id="treeFields" class="hidden">
+   <div class="grid" style="margin-top:12px">
+    <div class="field"><label>DAP (cm)</label><input id="treeDap" type="number" min="0.01" step="0.01" placeholder="40"></div>
+    <div class="field"><label>Altura comercial (m)</label><input id="treeHeight" type="number" min="0.01" step="0.01" placeholder="12"></div>
+    <div class="field"><label>Factor de forma (f)</label><input id="treeFormFactor" type="number" min="0.000001" step="0.000001" placeholder="0,7"></div>
+    <div class="field"><label>Factor comercial (PT/m³)</label><input id="treeCommercialFactor" type="number" min="0.000001" step="0.01" value="423.84"></div>
+   </div>
+   <div id="treeResult" class="result"><span class="muted">Introduce DAP, altura comercial y factor de forma.</span></div>
   </div>
   <div class="grid" style="margin-top:12px">
    <div class="field"><label>Precio acordado para esta pieza (Bs/PT)</label><input id="unitPrice" type="number" min="0.01" step="0.01" placeholder="Ingrese el precio de esta pieza"></div>
@@ -124,14 +134,38 @@ function calculateTrunk(){
   return {s,d,majorMean:DM,minorMean:dm,smalian:sm,doyle:dw};
  }catch(e){$('comparison').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
 }
-function calculateBoard(){let e=num('thickness'),a=num('width'),l=num('boardLength');if(!(e>0&&a>0&&l>0)){$('boardResult').innerHTML='<span class="muted">Introduce las dimensiones del cuartón.</span>';return null}let unit=$('cuartonUnit').value;let ei=unit==='metric'?e/2.54:e,ai=unit==='metric'?a/2.54:a,lf=unit==='metric'?l*3.280839895:l;let pt=ei*ai*lf/12;$('boardResult').innerHTML=`<strong>${fmt(pt)} PT</strong><div class="hint">Equivalente: ${fmt(ei)} in × ${fmt(ai)} in × ${fmt(lf)} ft · Fórmula UNODC</div>`;return {pt,ei,ai,lf}}
-function refreshCalc(){if($('productType').value==='tronca')calculateTrunk();else calculateBoard()}
+function exactNumber(v){return Number(v.numerator)/Number(v.denominator)}
+function calculateBoard(){
+ let e=num('thickness'),a=num('width'),l=num('boardLength');
+ if(!(e>0&&a>0&&l>0)){$('boardResult').innerHTML='<span class="muted">Introduce las dimensiones del cuartón.</span>';return null}
+ try{
+  const metric=$('cuartonUnit').value==='metric',method=$('sawnMethod').value;
+  const dimUnit=metric?'cm':'in',lengthUnit=metric?'m':'ft';
+  const input={thickness:String(e),width:String(a),length:String(l),dimensionUnit:dimUnit,lengthUnit};
+  let calc,pt,volume=null;
+  if(method==='A'){calc=CubicadorMotorV2.methods.SAWN_METHOD_A(input);pt=exactNumber(calc.exactValue);}
+  else{calc=CubicadorMotorV2.methods.SAWN_METHOD_B({thickness:String(e),thicknessUnit:dimUnit,width:String(a),widthUnit:dimUnit,length:String(l),lengthUnit,commercialFactor:'423.84'});volume=exactNumber(calc.exactValue);pt=exactNumber(calc.commercial.exactValue);}
+  $('boardResult').innerHTML='<strong>'+fmt(pt)+' PT</strong><div class="hint">'+(method==='A'?'Método A · PT directo':'Método B · '+fmt(volume)+' m³ × 423,84 PT/m³')+'</div>';
+  return {pt,volume,calc,method,unit:$('cuartonUnit').value,thickness:e,width:a,length:l};
+ }catch(e){$('boardResult').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
+}
+function calculateTree(){
+ const dap=num('treeDap'),height=num('treeHeight'),factor=num('treeFormFactor'),commercial=num('treeCommercialFactor');
+ if(!(dap>0&&height>0&&factor>0&&commercial>0)){$('treeResult').innerHTML='<span class="muted">Introduce valores positivos para DAP, altura, factor de forma y factor comercial.</span>';return null}
+ try{
+  const calc=CubicadorMotorV2.methods.UNODC_STANDING_TREE({dap:String(dap),dapUnit:'cm',commercialHeight:String(height),heightUnit:'m',formFactor:String(factor)});
+  const volume=exactNumber(calc.exactValue),pt=volume*commercial;
+  $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">'+fmt(volume)+' × '+fmt(commercial)+' PT/m³ = '+fmt(pt)+' PT</div>';
+  return {calc,volume,pt,dap,height,formFactor:factor,commercialFactor:commercial};
+ }catch(e){$('treeResult').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
+}
+function refreshCalc(){const type=$('productType').value;if(type==='tronca')calculateTrunk();else if(type==='cuarton')calculateBoard();else calculateTree()}
 function setUnitLabels(){let m=$('cuartonUnit').value==='metric';$('thickLabel').textContent='Espesor ('+(m?'cm':'pulgadas')+')';$('widthLabel').textContent='Ancho ('+(m?'cm':'pulgadas')+')';$('boardLengthLabel').textContent='Largo ('+(m?'metros':'pies')+')';$('thickness').placeholder=m?'5':'2';$('width').placeholder=m?'15':'6';$('boardLength').placeholder=m?'4':'15';calculateBoard()}
 function renderDraft(){if(!draft.length){$('draftLines').innerHTML='<p class="muted">Todavía no agregaste piezas.</p>';$('draftTotal').textContent=money(0);return}let total=draft.reduce((s,x)=>s+x.amount,0);$('draftLines').innerHTML=draft.map((x,i)=>`<div class="cardline"><div class="row"><div><b>${escapeHTML(x.species)} · ${x.type==='tronca'?'Tronca':'Cuartón'}</b><div class="hint">${escapeHTML(x.description)} · ${x.methodLabel}</div><div class="hint">${fmt(x.pt)} PT × ${money(x.price)}/PT</div></div><div class="right"><b>${money(x.amount)}</b><br><button class="danger small" onclick="removeDraft(${i})">Quitar</button></div></div></div>`).join('');$('draftTotal').textContent=money(total)}
 window.removeDraft=i=>{draft.splice(i,1);renderDraft()};
-function addPiece(){let buyerId=$('saleBuyer').value;if(!buyerId){toast('Registra y selecciona un comprador primero.');return}let type=$('productType').value,species=speciesValue();if(!species){toast('Indica el nombre de la especie.');return}let price=num('unitPrice');if(!Number.isFinite(price)||price<=0){toast('Ingresa el precio acordado por PT para esta pieza.');return}let item={id:uid(),type,species,price,amount:0,pt:0,ref:$('pieceRef').value.trim()};if(type==='tronca'){let c=calculateTrunk();if(!c)return;let method=$('method').value;item.method=method;item.methodLabel=method==='smalian'?'Smalian · 423,84 PT/m³':'Doyle';item.pt=method==='smalian'?c.s.pt:c.d;item.volume=c.s.volume;item.d1=num('d1');item.d1b=num('d1b');item.d2=num('d2');item.d2b=num('d2b');item.majorMean=c.majorMean;item.minorMean=c.minorMean;item.length=num('logLength');item.description=`DM ${fmt(item.majorMean)} cm · Dm ${fmt(item.minorMean)} cm · L ${fmt(item.length)} m`}else{let c=calculateBoard();if(!c)return;item.method='unodc';item.methodLabel='UNODC';item.pt=c.pt;item.unit=$('cuartonUnit').value;item.thickness=num('thickness');item.width=num('width');item.length=num('boardLength');item.description=`${fmt(item.thickness)} × ${fmt(item.width)} × ${fmt(item.length)} ${item.unit==='metric'?'cm/cm/m':'in/in/ft'}`}item.amount=item.pt*price;draft.push(item);renderDraft();$('pieceRef').value='';toast('Pieza agregada a la venta.')}
+function addPiece(){let buyerId=$('saleBuyer').value;if(!buyerId){toast('Registra y selecciona un comprador primero.');return}let type=$('productType').value,species=speciesValue();if(!species){toast('Indica el nombre de la especie.');return}let price=num('unitPrice');if(!Number.isFinite(price)||price<=0){toast('Ingresa el precio acordado por PT para esta pieza.');return}let item={id:uid(),type,species,price,amount:0,pt:0,ref:$('pieceRef').value.trim()};if(type==='tronca'){let c=calculateTrunk();if(!c)return;let method=$('method').value;item.method=method;item.methodLabel=method==='smalian'?'Smalian · 423,84 PT/m³':'Doyle';item.pt=method==='smalian'?c.s.pt:c.d;item.volume=c.s.volume;item.d1=num('d1');item.d1b=num('d1b');item.d2=num('d2');item.d2b=num('d2b');item.majorMean=c.majorMean;item.minorMean=c.minorMean;item.length=num('logLength');item.description=`DM ${fmt(item.majorMean)} cm · Dm ${fmt(item.minorMean)} cm · L ${fmt(item.length)} m`}else if(type==='cuarton'){let c=calculateBoard();if(!c)return;item.method=c.method==='A'?'SAWN_METHOD_A':'SAWN_METHOD_B';item.methodLabel='Método '+c.method;item.pt=c.pt;item.volume=c.volume;item.calculation=c.calc;item.unit=c.unit;item.thickness=c.thickness;item.width=c.width;item.length=c.length;item.description=`${fmt(item.thickness)} × ${fmt(item.width)} × ${fmt(item.length)} ${item.unit==='metric'?'cm/cm/m':'in/in/ft'}`}else{let c=calculateTree();if(!c)return;item.method='UNODC_STANDING_TREE';item.methodLabel='UNODC · Árbol en pie';item.pt=c.pt;item.volume=c.volume;item.calculation=c.calc;item.dap=c.dap;item.height=c.height;item.formFactor=c.formFactor;item.commercialFactor=c.commercialFactor;item.description=`DAP ${fmt(c.dap)} cm · Hc ${fmt(c.height)} m · f ${fmt(c.formFactor)}`}item.amount=item.pt*price;draft.push(item);renderDraft();$('pieceRef').value='';toast('Pieza agregada a la venta.')}
 async function saveSale(){let buyerId=$('saleBuyer').value;if(!buyerId){toast('Selecciona un comprador.');return}if(!draft.length){toast('Agrega al menos una pieza.');return}let sale={id:uid(),buyerId,buyerName:buyerById(buyerId)?.name||'Comprador',date:$('saleDate').value||today(),lot:$('saleLot').value.trim(),note:$('saleNote').value.trim(),lines:draft.map(x=>({...x})),total:draft.reduce((s,x)=>s+x.amount,0),createdAt:new Date().toISOString()};state.sales.unshift(sale);await persist();draft=[];$('saleLot').value='';$('saleNote').value='';renderDraft();renderHistory();toast('Venta guardada correctamente.');}
-function clearPiece(){['d1','d1b','d2','d2b','logLength','thickness','width','boardLength','pieceRef','unitPrice'].forEach(id=>$(id).value='');refreshCalc()}
+function clearPiece(){['d1','d1b','d2','d2b','logLength','thickness','width','boardLength','treeDap','treeHeight','treeFormFactor','pieceRef','unitPrice'].forEach(id=>$(id).value='');refreshCalc()}
 function renderBuyers(){refreshSelects();$('buyerList').innerHTML=state.buyers.map(b=>`<div class="cardline row"><div><b>${escapeHTML(b.name)}</b><div class="hint">${escapeHTML(b.contact||'Sin contacto')}</div></div><button class="danger small" onclick="deleteBuyer('${b.id}')">Eliminar</button></div>`).join('')||'<p class="muted">Aún no hay compradores.</p>'}
 window.deleteBuyer=async id=>{if(!confirm('¿Eliminar este comprador? Las ventas históricas se conservarán.'))return;state.buyers=state.buyers.filter(x=>x.id!==id);Object.keys(state.prices).forEach(k=>{if(k.startsWith(id+'|'))delete state.prices[k]});await persist();renderBuyers()};window.deletePrice=async k=>{delete state.prices[decodeURIComponent(k)];await persist();renderBuyers()};
 async function addBuyer(){let name=$('buyerName').value.trim();if(!name){toast('Escribe el nombre del comprador.');return}state.buyers.push({id:uid(),name,contact:$('buyerContact').value.trim()});$('buyerName').value='';$('buyerContact').value='';await persist();renderBuyers();toast('Comprador guardado.')}
@@ -224,7 +258,7 @@ $('importBackup').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{le
 function renderAll(){renderBuyers();renderHistory();updateSpecies();$('saleDate').value=today()}
 function showView(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='history')renderHistory();if(id==='buyers')renderBuyers()}
 document.querySelectorAll('.tab[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-$('productType').onchange=()=>{let trunk=$('productType').value==='tronca';$('troncaFields').classList.toggle('hidden',!trunk);$('cuartonFields').classList.toggle('hidden',trunk);refreshCalc()};$('species').onchange=updateSpecies;$('saleBuyer').onchange=()=>{};['d1','d1b','d2','d2b','logLength','unitPrice'].forEach(id=>$(id).addEventListener('input',refreshCalc));['thickness','width','boardLength'].forEach(id=>$(id).addEventListener('input',calculateBoard));$('cuartonUnit').onchange=setUnitLabels;$('addLine').onclick=addPiece;$('clearPiece').onclick=clearPiece;$('saveSale').onclick=saveSale;$('clearDraft').onclick=()=>{if(confirm('¿Vaciar las piezas de la venta actual?')){draft=[];renderDraft()}};$('addBuyer').onclick=addBuyer;
+$('productType').onchange=()=>{let type=$('productType').value;$('troncaFields').classList.toggle('hidden',type!=='tronca');$('cuartonFields').classList.toggle('hidden',type!=='cuarton');$('treeFields').classList.toggle('hidden',type!=='arbol');refreshCalc()};$('species').onchange=updateSpecies;$('saleBuyer').onchange=()=>{};['d1','d1b','d2','d2b','logLength','unitPrice'].forEach(id=>$(id).addEventListener('input',refreshCalc));['thickness','width','boardLength'].forEach(id=>$(id).addEventListener('input',calculateBoard));['treeDap','treeHeight','treeFormFactor','treeCommercialFactor'].forEach(id=>$(id).addEventListener('input',calculateTree));$('sawnMethod').onchange=calculateBoard;$('cuartonUnit').onchange=setUnitLabels;$('addLine').onclick=addPiece;$('clearPiece').onclick=clearPiece;$('saveSale').onclick=saveSale;$('clearDraft').onclick=()=>{if(confirm('¿Vaciar las piezas de la venta actual?')){draft=[];renderDraft()}};$('addBuyer').onclick=addBuyer;
 (async()=>{await load();renderAll();renderDraft();setUnitLabels();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(e=>console.warn('SW',e))})();
 </script>
 </body></html>
