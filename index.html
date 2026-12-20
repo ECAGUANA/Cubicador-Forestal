@@ -164,7 +164,7 @@ function calculateTrunk(){
   const commercialFactor=num('logCommercialFactor');if(!(commercialFactor>0))throw new Error('El factor comercial debe ser mayor que cero.');
   const input={largeEndReadings:major,smallEndReadings:minor,length:String(l),lengthUnit,commercialFactor:String(commercialFactor)};
   const sm=CubicadorMotorV2.methods.SMALIAN_LOG(input),doyleReadings=minor.filter(x=>Number(x.value)>0).slice(0,2),dw=CubicadorMotorV2.methods.DOYLE_LOG({smallDiameterReadings:doyleReadings,length:String(l),lengthUnit});
-  const exact=v=>Number(v.numerator)/Number(v.denominator),volume=exact(sm.exactValue),pt=exact(sm.commercial.exactValue),doylePT=exact(dw.exactValue);
+  const exact=v=>Array.isArray(v)?Number(v[0])/Number(v[1]):(v&&v.numerator!==undefined&&v.denominator!==undefined?Number(v.numerator)/Number(v.denominator):Number(v)),volume=exact(sm.exactValue),pt=exact(sm.commercial.exactValue),doylePT=exact(dw.exactValue);
   const DMm=exact(sm.normalized.majorMeanM),Dmm=exact(sm.normalized.minorMeanM),Lm=exact(sm.normalized.lengthM);
   const DMcm=DMm*100,Dmcm=Dmm*100,Din=exact(dw.normalized.smallDiameterIn),Lft=exact(dw.normalized.lengthFt);
   const smLines=[
