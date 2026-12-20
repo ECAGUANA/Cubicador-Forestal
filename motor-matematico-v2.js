@@ -74,13 +74,16 @@
     return Object.freeze({ ...result("SMALIAN_LOG",volume,"m³r",["V = 0,7854 × ((DM² + Dm²) / 2) × L"],input,{majorMeanM:[major.n.toString(),major.d.toString()],minorMeanM:[minor.n.toString(),minor.d.toString()],lengthM:[length.n.toString(),length.d.toString()]}), commercial:Object.freeze({ exactValue:{numerator:pt.n.toString(),denominator:pt.d.toString()},unit:"PT",factor:{numerator:factor.n.toString(),denominator:factor.d.toString()} }) });
   }
   function sawnMethodA(input) {
-    const e = positive(decimal(input.thicknessIn), "Espesor");
-    const a = positive(decimal(input.widthIn), "Ancho");
+    const eRaw = decimal(input.thickness);
+    const aRaw = decimal(input.width);
+    const e = positive(convert(eRaw,input.dimensionUnit,units.toIn,"espesor"),"Espesor");
+    const a = positive(convert(aRaw,input.dimensionUnit,units.toIn,"ancho"),"Ancho");
     const l = positive(convert(decimal(input.length),input.lengthUnit,units.toFt,"longitud"),"Longitud");
-    const approved = new Map([["6.25","6"],["6.5","6"],["6.75","7"]]);
-    const eText = String(input.thicknessIn).replace(",",".");
-    const eAdjusted = approved.has(eText) ? decimal(approved.get(eText)) : e;
-    if (eText.includes(".") && !approved.has(eText) && !Number.isInteger(Number(eText))) throw new Error("Fracción de espesor no aprobada en Método A; cálculo bloqueado.");
+    const approved = new Map([["25/4","6"],["13/2","6"],["27/4","7"]]);
+    const eText = e.n.toString()+"/"+e.d.toString();
+    let eAdjusted = e;
+    if (approved.has(eText)) eAdjusted = decimal(approved.get(eText));
+    else if (e.d !== 1n) throw new Error("Fracción de espesor no aprobada en Método A; cálculo bloqueado.");
     const pt = div(mul(mul(eAdjusted,a),l),Q(12n));
     return result("SAWN_METHOD_A",pt,"PT",["PT = (E × A × L) / 12"],input,{thicknessIn:[eAdjusted.n.toString(),eAdjusted.d.toString()],widthIn:[a.n.toString(),a.d.toString()],lengthFt:[l.n.toString(),l.d.toString()]});
   }
