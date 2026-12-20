@@ -132,7 +132,7 @@ function getReadingValues(containerId){
  return [...$(containerId).querySelectorAll('.reading-row')].map(row=>({
   value:row.querySelector('[data-reading-value]').value.trim(),
   unit:row.querySelector('[data-reading-unit]').value
- })).filter(x=>x.value!=='');
+ }));
 }
 function renderReadingRows(containerId,values){
  const host=$(containerId);
@@ -143,7 +143,7 @@ function renderReadingRows(containerId,values){
   </select>
   ${values.length>2?`<button type="button" class="secondary small remove-reading" data-remove-reading="${i}">Quitar lectura</button>`:''}
  </div>`).join('');
- host.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculateTrunk));
+ host.querySelectorAll('input').forEach(el=>el.addEventListener('input',calculateTrunk));host.querySelectorAll('select').forEach(el=>el.addEventListener('change',calculateTrunk));
  host.querySelectorAll('[data-remove-reading]').forEach(btn=>btn.addEventListener('click',()=>{
   const next=getReadingValues(containerId);next.splice(Number(btn.dataset.removeReading),1);renderReadingRows(containerId,next);calculateTrunk();
  }));
@@ -153,7 +153,7 @@ function addReading(containerId){
  const inputs=$(containerId).querySelectorAll('[data-reading-value]');if(inputs.length)inputs[inputs.length-1].focus();
 }
 function calculateTrunk(){
- const major=getReadingValues('majorReadings'),minor=getReadingValues('minorReadings');
+ const major=getReadingValues('majorReadings').filter(x=>x.value!==''),minor=getReadingValues('minorReadings').filter(x=>x.value!=='');
  const l=num('logLength'),lengthUnit=$('logLengthUnit').value;
  if(major.filter(x=>Number(x.value)>0).length<2||minor.filter(x=>Number(x.value)>0).length<2||!(l>0)){
   $('comparison').innerHTML='<span class="muted">Introduce al menos dos lecturas válidas por extremo y la longitud.</span>';return null;
