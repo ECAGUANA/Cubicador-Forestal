@@ -230,7 +230,7 @@ function calculateTrunk(){
   }
   if(doyleReadings.length!==2||doyleReadings.some(x=>!(Number(x.value)>0)))throw new Error('Doyle requiere exactamente dos lecturas cruzadas válidas del diámetro menor.');
   const dw=CubicadorMotorV2.methods.DOYLE_LOG({smallDiameterReadings:doyleReadings,length:String(l),lengthUnit});
-  const pt=exact(dw.exactValue),Din=exact(dw.normalized.smallDiameterIn),Lft=exact(dw.normalized.lengthFt),Dcm=Din*2.54,fd=v=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:6}),fac={mm:1/25.4,cm:1/2.54,m:100/2.54,in:1,ft:12};
+  const pt=exact(dw.exactValue),Din=exact(dw.normalized.smallDiameterIn),Lft=exact(dw.normalized.lengthFt),Dcm=Din*2.54,fd=v=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2}),fac={mm:1/25.4,cm:1/2.54,m:100/2.54,in:1,ft:12};
   const conversions=doyleReadings.map((r,i)=>{const ops={mm:'÷ 25,4',cm:'÷ 2,54',m:'× 39,37007874',in:'× 1',ft:'× 12'};return 'Lectura '+(i+1)+': '+escapeHTML(r.value)+' '+escapeHTML(r.unit)+' '+ops[r.unit]+' = <strong>'+fd(Number(r.value)*fac[r.unit])+' pulg</strong>.';});
   const lines=['Dos lecturas cruzadas independientes del diámetro menor sin corteza: '+escapeHTML(readingDetail(doyleReadings))+'.',conversions.join('<br>'),'Promedio convertido: <strong>'+fd(Din)+' pulg</strong> ('+fd(Dcm)+' cm).','Validación: el promedio debe ser estrictamente mayor a 4 pulg; cumple: <strong>'+fd(Din)+' > 4 pulg</strong>.','Longitud: '+fmt(l)+' '+escapeHTML(lengthUnit)+' = <strong>'+fd(Lft)+' pies</strong>.','Fórmula y sustitución: <code>PT = (('+fd(Din)+' pulg − 4 pulg)² × '+fd(Lft)+' pies) ÷ 16</code>.','Operaciones: <code>PT = ('+fd(Din-4)+'² × '+fd(Lft)+') ÷ 16</code>.','Resultado: <strong>'+fd(pt)+' PT estimados</strong>. No se aplica factor comercial.'];
   const formula='<span class="math-line"><b>1. Fórmula general</b></span><span class="math-line">PT = ((D − 4)² × L) ÷ 16</span><span class="math-line"><b>2. Promediar las lecturas convertidas a pulgadas</b></span><span class="math-line">D = ('+fd(Number(doyleReadings[0].value)*fac[doyleReadings[0].unit])+' + '+fd(Number(doyleReadings[1].value)*fac[doyleReadings[1].unit])+') ÷ 2 = '+fd(Din)+' pulg</span><span class="math-line"><b>3. Validar D &gt; 4 pulg y convertir longitud a pies</b></span><span class="math-line">D = '+fd(Din)+' pulg; L = '+fd(Lft)+' pies</span><span class="math-line"><b>4. Sustituir y resolver</b></span><span class="math-line">PT = (('+fd(Din)+' − 4)² × '+fd(Lft)+') ÷ 16</span><span class="math-line math-result">PT = '+fd(pt)+' PT estimados</span>';
@@ -254,7 +254,7 @@ function calculateBoard(){
   if(method==='A'){
    calc=CubicadorMotorV2.methods.SAWN_METHOD_A({thickness:String(e),width:String(a),length:String(l),dimensionUnit:dimUnit,lengthUnit});
    pt=exactNumber(calc.exactValue);
-   const E=displayRational(calc.normalized.thicknessIn,4),A=displayRational(calc.normalized.widthIn,4),L=displayRational(calc.normalized.lengthFt,4);
+   const E=displayRational(calc.normalized.thicknessIn,2),A=displayRational(calc.normalized.widthIn,2),L=displayRational(calc.normalized.lengthFt,2);
    const rawThicknessIn=metric?e/2.54:e;
    const approvedThickness=Math.abs(rawThicknessIn-6.25)<1e-10?6:Math.abs(rawThicknessIn-6.5)<1e-10?6:Math.abs(rawThicknessIn-6.75)<1e-10?7:rawThicknessIn;
    const ptDisplay=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -272,8 +272,8 @@ function calculateBoard(){
    if(!(commercialFactor>0))throw new Error('El factor comercial debe ser mayor que cero.');
    calc=CubicadorMotorV2.methods.SAWN_METHOD_B({thickness:String(e),thicknessUnit:dimUnit,width:String(a),widthUnit:dimUnit,length:String(l),lengthUnit,commercialFactor:String(commercialFactor)});
    volume=exactNumber(calc.exactValue);pt=exactNumber(calc.commercial.exactValue);
-   const E=displayRational(calc.normalized.thicknessM,6),A=displayRational(calc.normalized.widthM,6),L=displayRational(calc.normalized.lengthM,6);
-   const volumeDisplay=volume.toLocaleString('es-BO',{minimumFractionDigits:9,maximumFractionDigits:9});
+   const E=displayRational(calc.normalized.thicknessM,2),A=displayRational(calc.normalized.widthM,2),L=displayRational(calc.normalized.lengthM,2);
+   const volumeDisplay=fmt(volume);
    const ptDisplay=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
    const formula='<span class="math-line"><b>1. Fórmula del volumen</b></span><span class="math-line">V = E × A × L</span><span class="math-line"><b>2. Fórmula comercial</b></span><span class="math-line">PT = V × FC</span>';
    details=calculationDetails('Método B',formula,[
@@ -319,18 +319,18 @@ function calculateTree(){
   const volume=Number(volumeExact.numerator)/Number(volumeExact.denominator),pt=Number(ptExact.n)/Number(ptExact.d);
   const dapCm=Number(calc.normalized.dapM[0])/Number(calc.normalized.dapM[1])*100;
   const dapM=dapCm/100,coefficient=0.7853981633974483,coefficientText='0.78539816339744830961566084581987572104929234984378';
-  const volumeShown=volume.toLocaleString('es-BO',{minimumFractionDigits:6,maximumFractionDigits:6});
+  const volumeShown=fmt(volume);
   const ptShown=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const n=(v,d=6)=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:d,maximumFractionDigits:d});
-  const step1=coefficientText.replace('.',',')+' × ('+n(dapM,12)+' m)² × '+n(height,8)+' m × '+n(factor,8);
-  const squared=n(dapM*dapM,6);
-  const step2=coefficientText.replace('.',',')+' × '+n(dapM*dapM,12)+' × '+n(height,8)+' × '+n(factor,8);
-  const step3=n(coefficient*dapM*dapM,12)+' × '+n(height,8)+' × '+n(factor,8);
-  const step4=n(coefficient*dapM*dapM*height,12)+' × '+n(factor,8)+' = '+volumeShown+' m³';
-  const commercialVolume=volume.toLocaleString('es-BO',{minimumFractionDigits:6,maximumFractionDigits:6});
+  const n=(v,d=2)=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const step1='0,79 × ('+n(dapM)+' m)² × '+n(height)+' m × '+n(factor);
+  const squared=n(dapM*dapM);
+  const step2='0,79 × '+n(dapM*dapM)+' × '+n(height)+' × '+n(factor);
+  const step3=n(coefficient*dapM*dapM)+' × '+n(height)+' × '+n(factor);
+  const step4=n(coefficient*dapM*dapM*height)+' × '+n(factor)+' = '+volumeShown+' m³';
+  const commercialVolume=fmt(volume);
   const details=calculationDetails('UNODC · Árbol en pie','V = (π/4) × DAP² × Hc × f',[
    'Circunferencia medida: <strong>'+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+'</strong>, tomada a 1,30 m de altura.',
-   'Circunferencia normalizada: C = '+n(Number(calc.normalized.circumferenceM[0])/Number(calc.normalized.circumferenceM[1]),12)+' m. DAP = C ÷ π = <strong>'+n(dapM,12)+' m</strong> ('+n(dapCm,10)+' cm).',
+   'Circunferencia normalizada: C = '+n(Number(calc.normalized.circumferenceM[0])/Number(calc.normalized.circumferenceM[1]))+' m. DAP = C ÷ π = <strong>'+n(dapM)+' m</strong> ('+n(dapCm)+' cm).',
    'V = (π/4) × DAP² × Hc × f = 0,7853981634 × DAP² × Hc × f.',
    'V = '+step1+'.',
    'DAP² = '+squared+' m². Entonces: V = '+step2+' = '+step3+' = '+step4+'.',
