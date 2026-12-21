@@ -1,9 +1,10 @@
 # Diseño técnico — Gestor de transacciones e idempotencia PWA V2
 
-**Estado:** propuesta de diseño para revisión; no implementada ni aprobada para producción  
+**Estado:** propuesta de diseño para revisión; alineación comercial actualizada; no implementada ni aprobada para producción  
 **Ámbito:** exclusivamente Cubicador Forestal PWA V2  
 **Rama objetivo:** `feature/pwa-v2-motor-matematico`  
 **Documento relacionado:** `DISENO_TECNICO_GESTOR_INDEXEDDB_PWA_V2.md`  
+**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.3; el RCS histórico de la arquitectura de migración no es autoridad para la base independiente.  
 **Base funcional:** decisiones aprobadas y especificación técnica de integridad/migración A1  
 **Restricciones:** no modificar `main), motor matemático, `index.html) ni datos locales. Android queda fuera del alcance.
 
@@ -186,17 +187,17 @@ Para errores, devolver un objeto tipado sin `committed: true`; el consumidor no 
 
 ## 7. Atomicidad por operación de negocio
 
-Los siguientes son conjuntos mínimos. **Por decisión RCS v0.3, `meta` es obligatorio en modo `readwrite` para cada fila**, además de los stores específicos indicados. `commandReceipts` también se incluye cuando el comando está sujeto a idempotencia.
+Los siguientes son conjuntos mínimos. **Por decisión RCS-PWA-V2-INDEPENDIENTE v0.3, `meta` es obligatorio en modo `readwrite` para cada fila**, además de los stores específicos indicados. `commandReceipts` también se incluye cuando el comando está sujeto a idempotencia.
 
 | Comando | Stores mínimos | Resultado indivisible |
 |---|---|---|
 | Confirmar cubicación | `commandReceipts`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | Piece + Calculation + RECEIPT + IN + AuditEvent + recibo |
 | Corregir mediciones de pieza disponible | `commandReceipts`, `pieces`, `calculations`, `auditEvents` | Nueva Calculation + cambio de puntero vigente + auditoría + recibo |
-| Crear orden | `commandReceipts`, `salesOrders`, `salesOrderLines`, `auditEvents` | Orden + líneas + auditoría + recibo |
+| Crear orden | `commandReceipts`, `clients`, `salesOrders`, `salesOrderLines`, `pieces`, `calculations`, `auditEvents` | Validación de cliente/pieza/cálculo + orden + líneas + auditoría + recibo |
 | Reservar pieza(s) | `commandReceipts`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | Validación + RESERVE + estado/proyección + auditoría + recibo |
-| Liberar reserva | mismos stores de reserva | RELEASE + cambio de estado + auditoría + recibo |
-| Confirmar venta | `commandReceipts`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | Orden confirmada + snapshots + SALE_ISSUE/OUT + SOLD + auditoría + recibo |
-| Anular venta/revertir | stores comerciales e inventario relacionados | Documento original preservado + compensación + auditoría + recibo |
+| Liberar reserva | `commandReceipts`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | RELEASE + cambio de estado/proyección + auditoría + recibo |
+| Confirmar venta | `commandReceipts`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | Crear Sale/SaleLines + SalesOrder.CONVERTED + SALE_ISSUE/OUT + SOLD + auditoría + recibo |
+| Cancelar orden reservada | `commandReceipts`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | RELEASE de todas las reservas propias + SalesOrder.CANCELLED + auditoría + recibo |\n| Anular venta/revertir | stores comerciales e inventario relacionados | Documento original preservado + compensación + auditoría + recibo; pendiente contrato de devoluciones/anulaciones |
 | Baja lógica de pieza | `commandReceipts`, `pieces`, `auditEvents` y stores necesarios para validar movimientos | Baja lógica autorizada + auditoría + recibo |
 
 **Invariante global de tabla:** todas las filas anteriores incluyen `meta` en `readwrite`, incluso cuando no se repite en la columna de stores mínimos. En esa misma transacción se comprueba el estado de mantenimiento y se incrementa `dataGeneration` si se altera cualquier dato cubierto por snapshot. La lectura/escritura de `meta` debe formar parte del alcance real de IndexedDB, no ser una comprobación previa separada.
@@ -267,7 +268,7 @@ La migración masiva usa el mismo principio, pero conserva su propio `migrationI
 - un mismo ID determinista con contenido diferente produce conflicto y detiene el lote;
 - la activación global V2 sigue siendo una transacción final separada, solo después de todas las conciliaciones.
 
-**Contrato canónico RCS v0.3:** los checkpoints/recibos de lotes pertenecen exclusivamente a `migrationBatches`; no se duplican en `meta` ni en `commandReceipts`. Las transacciones de migración que escriben estado durable incluyen `meta` y los stores de migración/destino que correspondan. La lectura/validación de fencing y el checkpoint del lote se confirman atómicamente con los registros convertidos cuando comparten base.
+**Contrato canónico RCS-PWA-V2-INDEPENDIENTE v0.3:** los checkpoints/recibos de lotes pertenecen exclusivamente a `migrationBatches`; no se duplican en `meta` ni en `commandReceipts`. Las transacciones de migración que escriben estado durable incluyen `meta` y los stores de migración/destino que correspondan. La lectura/validación de fencing y el checkpoint del lote se confirman atómicamente con los registros convertidos cuando comparten base.
 
 ## 11. Auditoría y orden causal
 
