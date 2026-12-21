@@ -215,6 +215,12 @@ function calculateTrunk(){
  }catch(e){$('comparison').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
 }
 function exactNumber(v){return Number(v.numerator)/Number(v.denominator)}
+function sawnBoardDiagram(thickness,width,length,dimensionUnit,lengthUnit){
+ const e=dimensionUnit==='cm'?thickness/100:thickness/1000;
+ const a=dimensionUnit==='cm'?width/100:width/1000;
+ const l=lengthUnit==='m'?length:lengthUnit==='ft'?length*.3048:lengthUnit==='in'?length*.0254:length/100;
+ return '<div class="calc-illustration"><svg viewBox="0 0 520 230" role="img" aria-label="Cuartón rectangular con espesor, ancho y longitud"><defs><marker id="boardArrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7" fill="#285b38"/></marker></defs><polygon points="105,85 345,85 405,48 165,48" fill="#e6c69d" stroke="#795638" stroke-width="2"/><polygon points="105,85 345,85 345,160 105,160" fill="#c99b68" stroke="#795638" stroke-width="2"/><polygon points="345,85 405,48 405,123 345,160" fill="#b98553" stroke="#795638" stroke-width="2"/><path d="M105 28H405" stroke="#285b38" stroke-width="2" marker-start="url(#boardArrow)" marker-end="url(#boardArrow)"/><text x="255" y="19" text-anchor="middle" font-size="13" font-weight="bold" fill="#285b38">LONGITUD: '+fmt(length)+' '+escapeHTML(lengthUnit)+'</text><path d="M75 85V160" stroke="#b45f20" stroke-width="2" marker-start="url(#boardArrow)" marker-end="url(#boardArrow)"/><text x="64" y="178" text-anchor="middle" font-size="12" fill="#9a4e16">E: '+fmt(thickness)+' '+escapeHTML(dimensionUnit)+'</text><path d="M355 177L415 140" stroke="#285b38" stroke-width="2" marker-start="url(#boardArrow)" marker-end="url(#boardArrow)"/><text x="425" y="184" text-anchor="middle" font-size="12" fill="#285b38">A: '+fmt(width)+' '+escapeHTML(dimensionUnit)+'</text><text x="260" y="215" text-anchor="middle" font-size="12" fill="#647568">Cuartón · sección rectangular</text></svg></div>';
+}
 function calculateBoard(){
  const e=num('thickness'),a=num('width'),l=num('boardLength'),metric=$('cuartonUnit').value==='metric',method=$('sawnMethod').value,dimUnit=metric?'cm':'in',lengthUnit=metric?'m':'ft';
  $('boardFactorField').classList.toggle('hidden',method!=='B');
@@ -237,13 +243,16 @@ function calculateBoard(){
    calc=CubicadorMotorV2.methods.SAWN_METHOD_B({thickness:String(e),thicknessUnit:dimUnit,width:String(a),widthUnit:dimUnit,length:String(l),lengthUnit,commercialFactor:String(commercialFactor)});
    volume=exactNumber(calc.exactValue);pt=exactNumber(calc.commercial.exactValue);
    const E=displayRational(calc.normalized.thicknessM,6),A=displayRational(calc.normalized.widthM,6),L=displayRational(calc.normalized.lengthM,6);
-   details=calculationDetails('Método B','V = E × A × L; PT = V × FC',[
-    'Medidas ingresadas: espesor '+fmt(e)+' '+dimUnit+', ancho '+fmt(a)+' '+dimUnit+' y longitud '+fmt(l)+' '+lengthUnit+'.',
-    'Conversiones a metros: E = '+E+' m; A = '+A+' m; L = '+L+' m.',
-    'Sustitución: <code>V = '+E+' × '+A+' × '+L+'</code>.',
-    'Volumen: <strong>'+fmt(volume)+' m³</strong>.',
-    'Conversión comercial: <code>PT = '+fmt(volume)+' × '+fmt(commercialFactor)+' = '+fmt(pt)+' PT</code>.'
-   ]);
+   const volumeDisplay=volume.toLocaleString('es-BO',{minimumFractionDigits:9,maximumFractionDigits:9});
+   const ptDisplay=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+   const formula='<span class="math-line"><b>1. Fórmula del volumen</b></span><span class="math-line">V = E × A × L</span><span class="math-line"><b>2. Fórmula comercial</b></span><span class="math-line">PT = V × FC</span>';
+   details=calculationDetails('Método B',formula,[
+    'Dimensiones ingresadas: espesor <strong>'+fmt(e)+' '+dimUnit+'</strong>; ancho <strong>'+fmt(a)+' '+dimUnit+'</strong>; longitud <strong>'+fmt(l)+' '+lengthUnit+'</strong>.',
+    'Conversión a metros: E = '+E+' m; A = '+A+' m; L = '+L+' m.',
+    'Sustitución: <code>V = '+E+' m × '+A+' m × '+L+' m</code>.',
+    'Multiplicación: V = '+volumeDisplay+' m³.',
+    '<strong>Conversión comercial:</strong> PT = '+volumeDisplay+' m³ × '+fmt(commercialFactor)+' PT/m³ = <strong>'+ptDisplay+' PT</strong>. Se utiliza el volumen completo, sin redondearlo previamente.'
+   ],sawnBoardDiagram(e,a,l,dimUnit,lengthUnit));
   }
   $('boardResult').innerHTML='<strong>'+fmt(pt)+' PT</strong><div class="hint">'+(method==='A'?'Método A · PT directo':'Método B · '+fmt(volume)+' m³ × '+fmt(commercialFactor)+' PT/m³')+'</div>'+details;
   return {pt,volume,calc,method,unit:$('cuartonUnit').value,thickness:e,width:a,length:l,commercialFactor};
