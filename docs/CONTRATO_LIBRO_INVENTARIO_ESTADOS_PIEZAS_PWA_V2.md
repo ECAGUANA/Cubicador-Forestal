@@ -23,7 +23,7 @@ Este documento resuelve a nivel de propuesta las cuestiones RCS-N03, RCS-N04 y p
 4. **La secuencia de movimientos permite auditar y reconstruir el estado**, y debe poder conciliarse con `pieces.status`. Si hay discrepancia, no se corrige automáticamente: se bloquean mutaciones de la pieza y se requiere diagnóstico.
 5. Una pieza se registra en inventario al confirmar su cubicación: una operación `RECEIPT` con línea `IN` y la pieza en `AVAILABLE`.
 6. La orden no reserva por defecto. La reserva es una acción explícita y genera `RESERVE`.
-7. La confirmación de venta genera `SALE_ISSUE` y línea `OUT` para cada pieza confirmada.
+7. La confirmación de venta genera `SALE_ISSUE` y línea `OUT` para cada pieza confirmada. Ese mismo instante constituye la transferencia oficial de custodia de la pieza al comprador; la carga, transporte o salida física del predio pueden ocurrir después y no alteran el momento de transferencia.
 8. Toda operación que afecte a más de una pieza en una misma orden se confirma completa o se aborta completa.
 9. Las operaciones confirmadas y sus líneas son inmutables. Las correcciones se representan con operaciones compensatorias.
 10. No se elimina físicamente una pieza con movimientos. Una pieza sin movimientos posteriores puede recibir baja lógica mediante `VOID`.
