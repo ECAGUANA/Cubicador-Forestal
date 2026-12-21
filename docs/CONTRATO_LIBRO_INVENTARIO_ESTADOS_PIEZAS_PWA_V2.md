@@ -13,7 +13,7 @@
 
 Definir el contrato funcional y transaccional del inventario: cómo una pieza nace desde una cubicación, entra en existencias, se reserva, se libera, se vende, se anula o se corrige; y cómo se conserva una historia física y comercial coherente.
 
-Este documento resuelve a nivel de propuesta las cuestiones RCS-N03, RCS-N04 y parte de RCS-N05. No congela por sí solo el RCS ni autoriza implementación.
+Este documento resuelve a nivel de propuesta las cuestiones RCS-N03, RCS-N04 y parte de RCS-N05. Se subordina además a IAM-PWA-V2-001 para identidad individual y autorización de operaciones. No congela por sí solo el RCS ni autoriza implementación.
 
 ## 2. Decisiones normativas propuestas
 
@@ -99,7 +99,7 @@ La operación y su línea deben ser semánticamente compatibles. No se permite, 
 - `createdAt`, `occurredAt`;
 - `referenceType`, `referenceId` (obligatorios según tipo: `ORDER/orderId` para `RESERVE` y `RELEASE`; `SALE/saleId` para `SALE_ISSUE`; referencia específica para `RECEIPT`, `ADJUSTMENT`, `VOID` y `REVERSAL`);
 - `reasonCode`, `reasonText` cuando aplique;
-- `commandId`, `createdByInstallationId`;
+- `commandId`, `createdByUserId`, `createdByInstallationId`;
 - `reversesOperationId` cuando aplique;
 - `schemaVersion`.
 
@@ -108,7 +108,7 @@ La operación y su línea deben ser semánticamente compatibles. No se permite, 
 - `createdAt`, `occurredAt`;
 - `sourceEntryId` cuando compense una línea;
 - `referenceLineId` cuando corresponda;
-- `createdByInstallationId`;
+- `createdByUserId`, `createdByInstallationId`;
 - `schemaVersion`.
 
 No se propone un campo de saldo editable. El inventario de piezas completas se controla por estado y secuencia de eventos, no por una cantidad libre que pueda divergir.
@@ -296,9 +296,9 @@ Dos pestañas que intenten reservar/vender la misma pieza deben serializarse por
 | `MAINTENANCE_BUSY` | Hay una tarea exclusiva incompatible. |
 | `PERSISTENCE_UNAVAILABLE` | IndexedDB no puede confirmar durablemente. |
 
-## 13. Matriz mínima de transacciones
+## 13. Identidad y autorización de operaciones de inventario\n\nToda operación mutante del libro requiere usuario autenticado y permiso explícito conforme a IAM-PWA-V2-001. La autoría se conserva mediante createdByUserId y createdByInstallationId en los registros correspondientes, sujetos a la definición final de campos del RCS. En restituciones de custodia y devoluciones, el actor de recepción/verificación debe ser distinto del actor que confirmó la venta, salvo la excepción previa e independiente permitida por RET-PWA-V2-001. La comprobación debe ejecutarse dentro del comando/transacción; ocultar controles en la interfaz no es suficiente.\n\n## 14. Matriz mínima de transacciones
 
-Toda fila mutante incluye `meta` en `readwrite`, valida estado operativo/mantenimiento y escribe auditoría y recibo idempotente en la misma transacción.
+Toda fila mutante incluye `meta` en `readwrite`, valida estado operativo/mantenimiento y autorización IAM dentro del comando/transacción, y escribe auditoría con actorUserId e installationId más recibo idempotente en la misma transacción.
 
 | Comando | Stores mínimos | Resultado atómico |
 |---|---|---|
@@ -381,4 +381,4 @@ Podrá proponerse aprobación cuando:
 | 0.1 | 2026-12-21 | Primer contrato del libro único de inventario y estados de piezas para PWA V2 independiente. | Pendiente de auditoría |
 | 0.2 | 2026-12-21 | Resuelve INV-P01 por referencia a COM-PWA-V2-001; la venta confirmada es entidad separada y su salida de inventario debe ser atómica con `Sale` y `SaleLine`. | Pendiente de auditoría |
 | 0.3 | 2026-12-21 | Precisa referencias de inventario por tipo y alinea confirmación y matriz transaccional con `Sale`, `SaleLine` y `SalesOrder.CONVERTED`; reconoce INV-P06 como resuelta y explicita INV-P07 como bloqueo. | Pendiente de auditoría |
-| 0.4 | 2026-12-21 | Completa la matriz de cancelación/liberación, agrega INV-P08 para el ciclo de vida de operaciones y alinea atomicidad comercial. | Pendiente de auditoría |
+| 0.4 | 2026-12-21 | Completa la matriz de cancelación/liberación, agrega INV-P08 para el ciclo de vida de operaciones y alinea atomicidad comercial. | Histórico |\n| 0.5 | 2026-12-21 | Incorpora IAM-PWA-V2-001; exige actor individual autenticado y autorización contextual en mutaciones del libro. | Pendiente de auditoría cruzada
