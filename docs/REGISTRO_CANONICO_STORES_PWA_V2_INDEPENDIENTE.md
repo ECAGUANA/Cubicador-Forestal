@@ -244,7 +244,7 @@ Reglas:
 - Las líneas confirmadas son inmutables; corregir mediante nueva operación compensatoria.
 - `pieceId` debe referenciar una pieza existente.
 - No mantener saldo independiente editable en la línea; el estado de pieza se deriva/valida contra la secuencia de movimientos según el diseño de dominio.
-- La regla exacta de cantidades/unidades para inventario de piezas (unidad discreta) debe quedar explícita antes de implementación.
+- Cada línea representa una pieza indivisible y su `quantity` es exactamente 1; no se admiten fracciones en el MVP.
 
 ### 5.8 `salesOrders`
 
