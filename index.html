@@ -400,7 +400,8 @@ function reportHTML(title,sales){
       calcHtml='<div class="worked-steps"><div><b>1. Dimensiones originales</b><p>Espesor: '+fmtMeasure(x.thickness)+' '+(x.unit==='metric'?'cm':'pulg')+'; ancho: '+fmtMeasure(x.width)+' '+(x.unit==='metric'?'cm':'pulg')+'; longitud: '+fmtMeasure(x.length)+' '+(x.unit==='metric'?'m':'pies')+'.</p></div><div><b>2. Conversión a unidades de fórmula</b><p>Espesor medido: '+fmtMeasure(measuredE)+' pulg; ancho: '+fmtMeasure(a)+' pulg; longitud: '+fmtMeasure(l)+' pies.</p></div><div><b>3. Regla de espesor aprobada</b><p>'+fmtMeasure(measuredE)+' pulg → <strong>'+fmtMeasure(adjustedE)+' pulg aplicadas</strong>. Reglas: 6¼→6; 6½→6; 6¾→7.</p></div><div><b>4. Fórmula y sustitución</b><p>PT = ('+fmtMeasure(adjustedE)+' × '+fmtMeasure(a)+' × '+fmtMeasure(l)+') ÷ 12.</p></div><div><b>5. Resultado</b><p><strong>'+fmtMeasure(x.pt)+' PT.</strong></p></div></div>';
      }
    }
-   formula=mathDisplay(x.method==='smalian'?'Smalian':x.method==='doyle'?'Doyle':x.method==='UNODC_STANDING_TREE'?'UNODC':x.method==='SAWN_METHOD_A'?'Método A':'Método B')+formula;
+   formula=emphasizeFormulaNumbers(mathDisplay(x.method==='smalian'?'Smalian':x.method==='doyle'?'Doyle':x.method==='UNODC_STANDING_TREE'?'UNODC':x.method==='SAWN_METHOD_A'?'Método A':'Método B')+formula);
+   calcHtml=emphasizeFormulaNumbers(calcHtml);
    return '<div class="calc-card"><div class="calc-graphic">'+graphic+'</div><div class="calc-text"><b>Fórmula matemática</b><div class="formula-display">'+formula+'</div><b>Desarrollo del cálculo</b>'+calcHtml+'<small>Precio aplicado: '+money(x.price)+'/PT · Importe: '+money(x.amount)+'</small></div></div>';
  }
  function lineTable(lines){
