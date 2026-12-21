@@ -102,7 +102,7 @@ Los reportes consultan las fuentes de datos del módulo; no mantienen copias ind
 4. Solo la venta confirmada produce salida de inventario.
 5. Toda edición, eliminación lógica, anulación o reversión queda auditada.
 6. No se destruyen registros vinculados a movimientos comerciales.
-7. El historial conserva los valores anteriores, fecha/hora y contexto de autoría disponible. En la primera versión, si no existe autenticación, se identifica la instalación/dispositivo; no se atribuye la acción a una persona.
+7. El historial conserva los valores anteriores, fecha/hora y contexto de autoría disponible. Desde el MVP, cada acción mutante se atribuye a la identidad individual autenticada y al installationId; no se aceptan nombres libres como sustituto de identidad.
 8. Las operaciones que afectan simultáneamente venta e inventario deben ser atómicas: ambas se confirman o ninguna se confirma.
 9. Los métodos y cálculos matemáticos aprobados no se alteran como parte de esta reorganización.
 
