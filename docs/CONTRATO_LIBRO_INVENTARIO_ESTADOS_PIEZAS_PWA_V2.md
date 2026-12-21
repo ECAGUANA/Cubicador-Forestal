@@ -306,7 +306,9 @@ Toda fila mutante incluye `meta` en `readwrite`, valida estado operativo/manteni
 | Recalcular pieza disponible | `meta`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Nuevo cálculo, historial conservado. |
 | Reservar orden | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Todas las piezas RESERVED o ninguna. |
 | Liberar reserva | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Todas las reservas propias solicitadas se liberan o ninguna. |
-| Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | Cancelación sin venta ni salida, siempre que no existan reservas vigentes. |\n| Cancelar orden reservada | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | RELEASE de todas las reservas propias y cancelación atómicas. |\n| Confirmar venta | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Crear venta y líneas, convertir orden, registrar SALE_ISSUE/OUT y marcar todas las piezas SOLD en una transacción; todo o nada. |
+| Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | Cancelación sin venta ni salida, siempre que no existan reservas vigentes. |
+| Cancelar orden reservada | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | RELEASE de todas las reservas propias y cancelación atómicas. |
+| Confirmar venta | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Crear venta y líneas, convertir orden, registrar SALE_ISSUE/OUT y marcar todas las piezas SOLD en una transacción; todo o nada. |
 | Anular pieza elegible | `meta`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Pieza VOIDED sin borrar historial. |
 | Conciliar inventario | `pieces`, `inventoryOperations`, `inventoryEntries` readonly | Diagnóstico sin mutaciones. |
 | Corregir divergencia | Por definir en protocolo de reparación | Solo después de respaldo y aprobación explícita. |
@@ -353,7 +355,8 @@ Estas pruebas están definidas, no ejecutadas.
 | INV-P04 | Definir si lotId es entidad propia o identificador descriptivo externo. | Evita inventario paralelo por lote. |
 | INV-P05 | Definir semántica de ADJUSTMENT y compensación de operaciones parciales. | Evita operaciones ambiguas. |
 | INV-P06 | Confirmar la política de una pieza = una unidad indivisible de inventario en MVP. | Define cardinalidad y cantidades. |
-| INV-P07 | Definir procedimiento de reparación de proyección/ledger. | Una discrepancia no puede resolverse automáticamente. |\n| INV-P08 | Cerrar el catálogo de estados de `inventoryOperations.status` y su relación con inmutabilidad/commit. | Evita estados persistidos ambiguos o no alcanzables. |
+| INV-P07 | Definir procedimiento de reparación de proyección/ledger. | Una discrepancia no puede resolverse automáticamente. |
+| INV-P08 | Cerrar el catálogo de estados de `inventoryOperations.status` y su relación con inmutabilidad/commit. | Evita estados persistidos ambiguos o no alcanzables. |
 
 **INV-P01 está resuelta conceptualmente por COM-PWA-V2-001. INV-P06 queda resuelta por la regla de pieza indivisible del apartado 2. No congelar el esquema físico ni implementar el libro mientras INV-P02 a INV-P05 o INV-P07 a INV-P08 sigan sin resolución.**
 
