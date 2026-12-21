@@ -1,8 +1,9 @@
 # Diseño técnico — Gestor de base de datos IndexedDB PWA V2
 
 **Estado:** propuesta de diseño para revisión; no implementada ni aprobada para producción  
-**Ámbito:** exclusivamente Cubicador Forestal PWA V2  
-**Rama objetivo:** `feature/pwa-v2-motor-matematico`  
+**Ámbito:** exclusivamente Cubicador Forestal PWA V2 independiente  
+**Rama objetivo:** `architecture/pwa-v2-independent`  
+**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.3. El catálogo histórico orientado a migración V1 no es autoridad para esta base.  
 **Documentos base:** `ESPECIFICACION_TECNICA_INTEGRIDAD_Y_MIGRACION_PWA_V2.md` (A1) y `MODELO_DATOS_Y_MIGRACION_PWA_V2.md`  
 **Restricciones:** no modificar `main`, el motor matemático aprobado, `index.html` ni datos locales durante esta fase documental. Android queda fuera del alcance.
 
@@ -91,27 +92,25 @@ La versión de esquema no sustituye a un identificador semántico, por ejemplo `
 
 ## 5. Stores e índices del esquema objetivo
 
-La siguiente estructura se alinea con el Registro Canónico de Stores v0.3. El Registro gobierna nombres, claves, índices y clasificación; este diseño concreta creación y ciclo de vida. Ninguna de estas definiciones autoriza implementación hasta la aprobación correspondiente.
+La estructura física de la instalación independiente se rige por `RCS-PWA-V2-INDEPENDIENTE` v0.3. No crear `state`, `buyers`, `legacyState` ni stores de migración V1 en la base operativa independiente.
 
 | Store | Clave primaria | Índices propuestos | Observaciones |
 |---|---|---|---|
-| `state` | `key` | ninguno | Store V1 preservado. No se escribe desde V2. |
-| `meta` | `key` | ninguno | Store de control compartido. Todas las transacciones mutantes de aplicación lo incluyen en `readwrite`; contiene mantenimiento/fencing, recoveryEpoch y dataGeneration además de metadatos. |
-| `commandReceipts` | `commandId` | `commandType`; `installationId`; `committedAt`; `resultId` opcional | Recibos idempotentes de comandos de aplicación; se escriben atómicamente con sus efectos. |
-| `migrationRuns` | `migrationId` | `status`; `startedAt`; `sourceFingerprint` | Evidencia durable de cada intento de migración. |
-| `migrationBatches` | `batchId` | `migrationId`; `batchNumber`; `status`; `fencingToken` | Checkpoints/recibos de lotes; autoridad única de checkpoint. |
-| `migrationRecords` | `migrationRecordId` | `migrationId`; `sourceRecordKey`; `targetRecordId`; `disposition` | Mapa de procedencia fuente-destino. |
-| `migrationIssues` | `issueId` | `migrationId`; `severity`; `status`; `sourceRecordKey` | Anomalías y decisiones de resolución; evidencia durable. |
-| `legacyState` | `key` | `snapshotId`; `sourceId`; `capturedAt`; `sourceFingerprint` | Snapshot inmutable; `key` debe ser igual a `snapshotId` (UUID estable). Respeta keyPath de A1. |
-| `species` | `id` | `nameKey` (no único, hasta decidir política) | No asumir unicidad global de nombres sin normalización y regla de duplicados. |
-| `buyers` | `id` | `nameKey` (no único); `active` | La desactivación no elimina referencias históricas. |
-| `pieces` | `id` | `pieceCode` único; `speciesId`; `status`; `currentCalculationId`; `deletedAt` | Unicidad global de `pieceCode` solo si el código se define global y estable. |
-| `calculations` | `id` | `pieceId`; `createdAt`; compuesto `[pieceId, createdAt]` | Instantáneas inmutables; ordenar también por ID en caso de empate temporal. |
-| `inventoryOperations` | `id` | `type`; `status`; compuesto `[referenceType, referenceId]`; `createdAt` | El índice de referencia no debe ser único: una referencia puede originar más de una operación válida. |
-| `inventoryEntries` | `id` | `operationId`; `pieceId`; `action`; compuesto `[pieceId, action]` | Las reglas de unicidad dependen del historial completo y se validan en transacción. |
-| `salesOrders` | `id` | `buyerId`; `status`; `date` | `date` debe tener representación ordenable y consistente. |
-| `salesOrderLines` | `id` | `orderId`; `pieceId`; compuesto `[orderId, pieceId]` | No único inicialmente: definir si una orden puede contener varias líneas para la misma pieza. |
-| `auditEvents` | `id` | `entityType`; `entityId`; compuesto `[entityType, entityId]`; `createdAt`; `installationId` | Append-only desde la lógica de aplicación. |
+| `meta` | `key` | `byUpdatedAt` | Estado de instalación, esquema, generación y mantenimiento durable. |
+| `species` | `id` | `byName` sobre `normalizedName`; `byStatus` | Catálogo de especies. |
+| `clients` | `id` | `byName` sobre `normalizedName`; `byStatus` | Clientes comerciales; sustituye el concepto físico anterior `buyers`. |
+| `pieces` | `id` | `byStatus`; `bySpecies`; `byCreatedAt`; `byLot`; `byCurrentCalculation` | Piezas físicas; `reservedByOrderId` acompaña la proyección RESERVED. |
+| `calculations` | `id` | `byPiece`; `byPieceCreatedAt` compuesto; `byMethod`; `byCreatedAt` | Historial inmutable de cálculos. |
+| `inventoryOperations` | `id` | `byType`; `byStatus`; `byCreatedAt`; `byReference` compuesto | Cabecera del libro único de movimientos. |
+| `inventoryEntries` | `id` | `byOperation`; `byPiece`; `byPieceCreatedAt` compuesto; `byLot` | Líneas tipadas del libro. La secuencia durable por pieza sigue pendiente en INV-P03. |
+| `salesOrders` | `id` | `byStatus`; `byClient`; `byCreatedAt`; `byConvertedAt` | Órdenes comerciales; estados OPEN, RESERVED, CONVERTED y CANCELLED. |
+| `salesOrderLines` | `id` | `byOrder`; `byOrderPiece` UNIQUE compuesto; `byPiece`; `bySpecies`; `byLot` | Líneas preliminares; una pieza por orden como máximo. |
+| `sales` | `id` | `byOrder` UNIQUE; `byClient`; `byConfirmedAt` | Ventas creadas únicamente al confirmar comercialmente una orden. |
+| `saleLines` | `id` | `bySale`; `bySourceOrderLine` UNIQUE; `byPiece`; `bySpecies`; `byLot` | Snapshots inmutables de líneas confirmadas. |
+| `auditEvents` | `id` | `byEntity` compuesto; `byEventType`; `byOccurredAt`; `byCommand` | Auditoría append-only. |
+| `commandReceipts` | `commandId` | `byCommandType`; `byInstallation`; `byCommittedAt`; `byResultId` cuando aplique | Recibos idempotentes, atómicos con el efecto. |
+
+**Total: 13 stores propuestos.** Los nombres, claves, índices y restricciones definitivos se rigen por el RCS independiente, no por tablas heredadas de la arquitectura de migración.
 
 ### 5.1 Decisiones sobre índices
 
@@ -124,17 +123,24 @@ La siguiente estructura se alinea con el Registro Canónico de Stores v0.3. El R
 
 ### 5.2 Integridad referencial
 
-IndexedDB no aplica claves foráneas. La existencia de índices no garantiza que las referencias apunten a registros válidos. Los gestores de comandos y migración deben validar explícitamente:
-- `Piece.speciesId` → `species.id`;
-- `Piece.currentCalculationId` → `calculations.id`, y que el cálculo pertenezca a la pieza;
-- `Calculation.pieceId` → `pieces.id`;
-- `InventoryEntry.operationId` → `inventoryOperations.id`;
-- `InventoryEntry.pieceId` → `pieces.id`;
-- `SalesOrder.buyerId` → `buyers.id`;
-- `SalesOrderLine.orderId` → `salesOrders.id`;
-- `SalesOrderLine.pieceId` → `pieces.id`.
+IndexedDB no aplica claves foráneas. Los comandos deben validar explícitamente dentro de la transacción correspondiente:
+- `pieces.speciesId` → `species.id`;
+- `pieces.currentCalculationId` → `calculations.id`, y el cálculo debe pertenecer a la pieza;
+- `calculations.pieceId` → `pieces.id`;
+- `inventoryEntries.operationId` → `inventoryOperations.id`;
+- `inventoryEntries.pieceId` → `pieces.id`;
+- `salesOrders.clientId` → `clients.id`;
+- `salesOrderLines.orderId` → `salesOrders.id`;
+- `salesOrderLines.pieceId` → `pieces.id`;
+- `salesOrderLines.calculationId` → `calculations.id`;
+- `sales.orderId` → `salesOrders.id` (único);
+- `sales.clientId` → `clients.id`;
+- `saleLines.saleId` → `sales.id`;
+- `saleLines.sourceOrderLineId` → `salesOrderLines.id` (único);
+- `saleLines.pieceId` → `pieces.id`;
+- `saleLines.calculationId` → `calculations.id`.
 
-La validación debe realizarse dentro de la misma transacción readwrite que persiste las entidades relacionadas cuando la operación exige atomicidad.
+La validación de pertenencia y unicidad debe realizarse dentro de la misma transacción readwrite que persiste las entidades relacionadas. Los índices aceleran y, cuando son unique, refuerzan restricciones; no sustituyen las validaciones de dominio.
 
 ## 6. Metadatos técnicos en `meta`
 
