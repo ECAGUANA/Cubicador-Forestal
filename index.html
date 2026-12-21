@@ -75,7 +75,7 @@
     <div class="field"><label for="logLength">Longitud de la tronca</label><input id="logLength" type="number" min="0.01" step="0.01" placeholder="4"></div>
     <div class="field"><label for="logLengthUnit">Unidad de longitud</label><select id="logLengthUnit"><option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option><option value="mm">Milímetros (mm)</option><option value="ft">Pies (ft)</option><option value="in">pulg (in)</option></select></div>
    </div>
-   <div class="grid" style="margin-top:10px"><div class="field"><label>Método que se aplicará a esta tronca</label><select id="method"><option value="smalian">Smalian</option><option value="doyle">Doyle</option></select></div><div class="field" id="logFactorField"><label>Factor comercial (PT/m³r)</label><input id="logCommercialFactor" type="number" min="0.000001" step="0.01" value="423.84"></div></div>
+   <div class="grid" style="margin-top:10px"><div class="field"><label>Método que se aplicará a esta tronca</label><select id="method"><option value="smalian">Smalian</option><option value="doyle">Doyle</option></select></div><div class="field" id="logFactorField"><label>Factor comercial (PT/m³r)</label><input id="logCommercialFactor" type="number" min="0.000001" step="0.01" value="423.78"></div></div>
    <div id="comparison" class="result"><span class="muted">Selecciona el método e introduce sus mediciones y la longitud.</span></div>
    <p class="hint">Smalian promedia todas las lecturas válidas de cada extremo. Doyle utiliza exclusivamente sus dos lecturas cruzadas independientes del diámetro menor sin corteza. El factor comercial solo se aplica a Smalian.</p>
   </div>
@@ -83,9 +83,9 @@
    <div class="field" style="margin-top:12px"><label>Método de cubicación</label><select id="sawnMethod"><option value="A">Método A · PT directo</option><option value="B">Método B · m³ × factor comercial</option></select></div>
    <div class="field" style="margin-top:10px"><label>Unidad de medición</label><select id="cuartonUnit"><option value="imperial">pulg (espesor/ancho) y pies (largo)</option><option value="metric">Centímetros (espesor/ancho) y metros (largo)</option></select></div>
    <div class="row" style="margin-top:10px"><div class="field"><label id="thickLabel">Espesor (pulg)</label><input id="thickness" type="number" min="0.01" step="0.01" placeholder="2"></div><div class="field"><label id="widthLabel">Ancho (pulg)</label><input id="width" type="number" min="0.01" step="0.01" placeholder="6"></div><div class="field"><label id="boardLengthLabel">Largo (pies)</label><input id="boardLength" type="number" min="0.01" step="0.01" placeholder="15"></div></div>
-   <div class="field" id="boardFactorField" style="margin-top:10px"><label>Factor comercial (PT/m³)</label><input id="boardCommercialFactor" type="number" min="0.000001" step="0.01" value="423.84"></div>
+   <div class="field" id="boardFactorField" style="margin-top:10px"><label>Factor comercial (PT/m³)</label><input id="boardCommercialFactor" type="number" min="0.000001" step="0.01" value="423.78"></div>
    <div id="boardResult" class="result"><span class="muted">Introduce las dimensiones del cuartón.</span></div>
-   <p class="hint">Método A: PT = (E × A × L) / 12. Método B: V = E × A × L; PT = V × 423,84. Las conversiones se realizan sin redondear.</p>
+   <p class="hint">Método A: PT = (E × A × L) / 12. Método B: V = E × A × L; PT = V × 423,78. Las conversiones se realizan sin redondear.</p>
   </div>
   <div id="treeFields" class="hidden">
    <div class="grid" style="margin-top:12px">
@@ -94,7 +94,7 @@
     <div class="field"><label>DAP calculado automáticamente (cm)</label><input id="treeDap" type="text" readonly aria-readonly="true" placeholder="Se calcula desde la circunferencia"></div>
     <div class="field"><label>Altura comercial (m)</label><input id="treeHeight" type="number" min="0.01" step="0.01" placeholder="12"></div>
     <div class="field"><label>Factor de forma (f)</label><input id="treeFormFactor" type="number" min="0.000001" step="0.000001" value="0.75" placeholder="0,75"></div>
-    <div class="field"><label>Factor comercial (PT/m³)</label><input id="treeCommercialFactor" type="number" min="0.000001" step="0.01" value="423.84"></div>
+    <div class="field"><label>Factor comercial (PT/m³)</label><input id="treeCommercialFactor" type="number" min="0.000001" step="0.01" value="423.78"></div>
    </div>
    <div id="treeResult" class="result"><span class="muted">Introduce circunferencia, altura comercial y factor de forma.</span></div>
   </div>
@@ -120,7 +120,7 @@
 </section>
 <section id="backup" class="view hidden">
  <div class="panel"><h2>Respaldo de datos</h2><p class="muted">Exporta periódicamente una copia JSON y guárdala en el teléfono o en otro lugar seguro. Borrar los datos del navegador o desinstalar una app que aloje la PWA puede eliminar los registros locales.</p><div class="actions"><button class="primary" id="exportBackup">Descargar respaldo</button><label class="tab" for="importBackup">Restaurar respaldo JSON</label><input id="importBackup" type="file" accept="application/json" class="hidden"></div></div>
- <div class="panel"><h2>Reglas de cubicación configuradas</h2><p><b>Troncas — Smalian:</b> V = 0,7854 × ((DM² + Dm²) / 2) × L; PT = V × 423,84. Se registran dos lecturas por extremo y se utiliza el promedio de cada extremo. Diámetros y longitud normalizados a metros.</p><p><b>Troncas — Doyle:</b> PT = (D − 4)² × L / 16. D es diámetro menor en pulg y L en pies; conversión automática desde cm/m. El diámetro menor promedio debe ser estrictamente mayor a 4 pulg; si no cumple, el cálculo se rechaza.</p><p><b>Cuartones — UNODC:</b> PT = E × A × L / 12. E y A en pulg; L en pies. Si ingresas cm y m, la aplicación convierte antes de calcular.</p><div class="note">Las fórmulas son excluyentes según el producto: Smalian/Doyle solo para troncas; UNODC solo para cuartones. El factor comercial predeterminado de Smalian es 423,84 PT/m³r y puede variar por cálculo.</div></div>
+ <div class="panel"><h2>Reglas de cubicación configuradas</h2><p><b>Troncas — Smalian:</b> V = 0,7854 × ((DM² + Dm²) / 2) × L; PT = V × 423,78. Se registran dos lecturas por extremo y se utiliza el promedio de cada extremo. Diámetros y longitud normalizados a metros.</p><p><b>Troncas — Doyle:</b> PT = (D − 4)² × L / 16. D es diámetro menor en pulg y L en pies; conversión automática desde cm/m. El diámetro menor promedio debe ser estrictamente mayor a 4 pulg; si no cumple, el cálculo se rechaza.</p><p><b>Cuartones — UNODC:</b> PT = E × A × L / 12. E y A en pulg; L en pies. Si ingresas cm y m, la aplicación convierte antes de calcular.</p><div class="note">Las fórmulas son excluyentes según el producto: Smalian/Doyle solo para troncas; UNODC solo para cuartones. El factor comercial predeterminado de Smalian es 423,78 PT/m³r y puede variar por cálculo.</div></div>
  <div class="panel"><h2>Instalación y funcionamiento</h2><ol><li>Publicar los archivos de esta carpeta en un alojamiento HTTPS.</li><li>Abrir la dirección en Chrome para Android.</li><li>Elegir “Instalar aplicación” o “Añadir a pantalla principal”.</li><li>Abrirla una vez con Internet para que el navegador descargue los archivos de funcionamiento offline.</li><li>Después podrás registrar ventas sin conexión. Mantén respaldos periódicos.</li></ol><p class="hint">Este paquete contiene la aplicación PWA; no es un APK. La instalación PWA requiere HTTPS y el primer acceso online.</p></div>
 </section>
 </main><footer>© Cubicador Forestal · Datos almacenados localmente en este dispositivo</footer><div id="toast" class="toast hidden"></div><div id="reportOverlay" class="hidden" aria-live="polite"></div>
