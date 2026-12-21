@@ -80,11 +80,11 @@ La base inicia en versión IndexedDB 1 solo después de congelar este RCS y prob
 | 6 | `inventoryOperations` | `id` | `byType` sobre `type`; `byStatus` sobre `status`; `byCreatedAt` sobre `createdAt`; `byReference` compuesto [`referenceType`, `referenceId`] | Cabecera del libro único de movimientos físicos. |
 | 7 | `inventoryEntries` | `id` | `byOperation` sobre `operationId`; `byPiece` sobre `pieceId`; `byPieceCreatedAt` compuesto [`pieceId`, `createdAt`]; `byLot` sobre `lotId` | Líneas tipadas del libro de movimientos. |
 | 8 | `salesOrders` | `id` | `byStatus` sobre `status`; `byClient` sobre `clientId`; `byCreatedAt` sobre `createdAt`; `byConvertedAt` sobre `convertedAt` | Órdenes comerciales en todos sus estados, incluida la conversión. |
-| 9 | `salesOrderLines` | `id` | `byOrder` sobre `orderId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Líneas preliminares de orden. |
+| 9 | `salesOrderLines` | `id` | `byOrder` sobre `orderId`; `byOrderPiece` UNIQUE compuesto [`orderId`, `pieceId`]; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Líneas preliminares de orden; una pieza no se duplica dentro de la misma orden. |
 | 10 | `sales` | `id` | `byOrder` UNIQUE sobre `orderId`; `byClient` sobre `clientId`; `byConfirmedAt` sobre `confirmedAt` | Cabeceras de ventas confirmadas, una por orden. |
 | 11 | `saleLines` | `id` | `bySale` sobre `saleId`; `bySourceOrderLine` UNIQUE sobre `sourceOrderLineId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Snapshots inmutables de líneas de venta confirmadas. |
 | 12 | `auditEvents` | `id` | `byEntity` compuesto [`entityType`, `entityId`]; `byEventType` sobre `eventType`; `byOccurredAt` sobre `occurredAt`; `byCommand` sobre `commandId` | Historial de eventos de auditoría. |
-| 13 | `commandReceipts` | `commandId` | `byCommittedAt` sobre `committedAt`; `byCommandType` sobre `commandType` | Resultado durable e idempotencia de comandos. |
+| 13 | `commandReceipts` | `commandId` | `byCommandType` sobre `commandType`; `byInstallation` sobre `installationId`; `byCommittedAt` sobre `committedAt`; `byResultId` sobre `resultId` cuando aplique | Resultado durable e idempotencia de comandos. |
 
 **Total propuesto: 13 stores.**
 
@@ -161,6 +161,7 @@ Campos mínimos:
 - `speciesId`;
 - `lotId` (opcional);
 - `status` (`AVAILABLE`, `RESERVED`, `SOLD`, `VOIDED`);
+- `reservedByOrderId` opcional, obligatorio cuando `status = RESERVED`; ausente en los demás estados;
 - `currentCalculationId`;
 - `createdAt`, `updatedAt`;
 - `version`;
@@ -209,7 +210,7 @@ Campos mínimos:
 - `type`: `RECEIPT`, `RESERVE`, `RELEASE`, `SALE_ISSUE`, `ADJUSTMENT`, `VOID`, `REVERSAL`;
 - `status`: estado de ciclo de vida aprobado;
 - `occurredAt`, `createdAt`;
-- `referenceType`, `referenceId` opcionales;
+- `referenceType`, `referenceId`, obligatorios cuando el tipo de operación tenga entidad de dominio propietaria. Para `RESERVE`/`RELEASE`: `ORDER` + `orderId`; para `SALE_ISSUE`: `SALE` + `saleId`. Los demás tipos siguen la referencia específica que cierre el contrato de inventario.
 - `reasonCode`/motivo cuando corresponda;
 - `reversesOperationId` opcional;
 - `commandId`;
@@ -231,7 +232,7 @@ Campos mínimos:
 - `operationId`;
 - `pieceId`;
 - `entryType`: `IN`, `RESERVE`, `RELEASE`, `OUT`, `COMPENSATE`;
-- `quantity` o referencia cuantitativa definida por el dominio;
+- `quantity`: entero discreto fijo `1` por pieza/entrada en el MVP; no se admiten fracciones. La secuencia durable por pieza se definirá en INV-P03.
 - `occurredAt`, `createdAt`;
 - `lotId` opcional;
 - `sourceEntryId` opcional para compensación;
@@ -356,18 +357,21 @@ Reglas:
 Campos mínimos:
 - `commandId`;
 - `commandType`;
-- `fingerprint`;
-- `contractVersion`;
-- `resultStatus`;
-- `resultReference`/resultado serializable;
+- `commandVersion`;
+- `payloadFingerprint`;
+- `canonicalizationVersion`;
+- `status` (`COMMITTED`);
+- `resultType`;
+- `resultId`;
+- `resultSnapshot` mínimo;
 - `committedAt`;
 - `installationId`;
 - `schemaVersion`.
 
 Reglas:
 - Recibo y efecto de dominio se confirman en la misma transacción.
-- Mismo commandId + fingerprint + contractVersion: replay del resultado confirmado.
-- Mismo commandId con fingerprint o contrato diferente: rechazo `IDEMPOTENCY_KEY_REUSE_CONFLICT`.
+- Mismo commandId + payloadFingerprint + commandVersion: replay del resultado confirmado.
+- Mismo commandId con payloadFingerprint o commandVersion diferente: rechazo `IDEMPOTENCY_KEY_REUSE_CONFLICT`.
 - El recibo no se confirma si el comando aborta.
 - La retención no puede eliminar recibos todavía necesarios para evitar duplicados; política de retención pendiente.
 - No almacenar secretos ni payloads comerciales completos en el recibo salvo necesidad justificada.
