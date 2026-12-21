@@ -166,4 +166,4 @@ Antes de modificar la interfaz o el código:
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.2 | 2026-12-21 | Alinea el flujo funcional con la separación orden/venta y la instalación independiente sin migración comercial V1. | Histórico |
-| 0.3 | 2026-12-21 | Aprueba autenticación individual local/offline y autorización por roles desde el MVP; incorpora perfiles funcionales y controles de separación de responsabilidades; corrige rama documental. | Pendiente de contrato IAM y auditoría cruzada |
+| 0.3 | 2026-12-21 | Aprueba autenticación individual local/offline y autorización por roles desde el MVP; incorpora perfiles funcionales y controles de separación de responsabilidades; corrige rama documental. | Contrato IAM creado; pendiente de auditoría cruzada y alineación técnica |
