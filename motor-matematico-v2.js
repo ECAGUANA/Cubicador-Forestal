@@ -53,11 +53,17 @@
     });
   }
   function unodcStandingTree(input) {
-    const dap = positive(convert(decimal(input.dap), input.dapUnit, units.diameterToM, "DAP"), "DAP");
+    const circumference = input.circumference != null
+      ? positive(convert(decimal(input.circumference), input.circumferenceUnit, units.lengthToM, "circunferencia"), "Circunferencia")
+      : null;
+    const pi = mul(PI_OVER_4, Q(4n));
+    const dap = circumference
+      ? positive(div(circumference, pi), "DAP calculado")
+      : positive(convert(decimal(input.dap), input.dapUnit, units.diameterToM, "DAP"), "DAP");
     const hc = positive(convert(decimal(input.commercialHeight), input.heightUnit, units.lengthToM, "altura comercial"), "Altura comercial");
     const f = positive(decimal(input.formFactor), "Factor de forma");
     const v = mul(mul(mul(PI_OVER_4, sq(dap)), hc), f);
-    return result("UNODC_STANDING_TREE", v, "m³", ["V = (π/4) × DAP² × Hc × f", "V = " + v.n + "/" + v.d + " m³"], input, { dapM: [dap.n.toString(),dap.d.toString()], commercialHeightM:[hc.n.toString(),hc.d.toString()], formFactor:[f.n.toString(),f.d.toString()], piOver4:[PI_OVER_4.n.toString(),PI_OVER_4.d.toString()] });
+    return result("UNODC_STANDING_TREE", v, "m³", ["DAP = C / π", "V = (π/4) × DAP² × Hc × f"], input, { circumferenceM: circumference ? [circumference.n.toString(),circumference.d.toString()] : null, dapM: [dap.n.toString(),dap.d.toString()], commercialHeightM:[hc.n.toString(),hc.d.toString()], formFactor:[f.n.toString(),f.d.toString()], piOver4:[PI_OVER_4.n.toString(),PI_OVER_4.d.toString()] });
   }
   function smalianLog(input) {
     if (!Array.isArray(input.largeEndReadings) || input.largeEndReadings.length < 2) throw new Error("Se requieren al menos dos lecturas para el extremo mayor.");
