@@ -526,3 +526,119 @@ Esta enmienda complementa A1. No reescribe ni elimina A1. En caso de contradicci
 - La rama de trabajo sigue siendo `feature/pwa-v2-motor-matematico`.
 - Permanecen abiertos el prototipo de staging/activación, el coste de `meta`, la política de retención, la versión exacta del esquema y otros pendientes RCS.
 - La siguiente auditoría debe comprobar consistencia normativa y trazabilidad, no declarar implementación lista.
+
+
+---
+
+# Anexo C — Enmienda técnica A3: autoridad documental y protocolo de activación aislada
+
+**Revisión:** A3  
+**Fecha:** 2026-12-21  
+**Origen:** `docs/SEGUNDA_AUDITORIA_CRUZADA_POST_ENMIENDA_A2_PWA_V2.md`, hallazgos AUD-A2-01 y AUD-A2-02.  
+**Estado:** contrato documental propuesto para auditoría y prototipo; no implementado ni aprobado para ejecución.  
+**Ámbito:** exclusivamente Cubicador Forestal PWA V2.
+
+A3 complementa A1 y A2. Sustituye expresamente los apartados B.1 y B.2 de A2 en los puntos que se indican abajo. No modifica las decisiones funcionales aprobadas ni los métodos matemáticos congelados. No autoriza implementación, migración, restauración productiva ni cambios en `main`.
+
+## C.1 Jerarquía documental única — reemplaza A2 B.1
+
+La autoridad se interpreta en dos niveles distintos: autoridad normativa de requisitos y autoridad de catálogo físico. No existe una jerarquía circular.
+
+1. Las decisiones expresas del usuario y sus enmiendas aprobadas gobiernan las decisiones funcionales y límites de autorización.
+2. Esta Especificación Técnica, incluidos A1, A2 y A3, gobierna los requisitos normativos de integridad, preservación, migración, backup/restauración, activación y criterios de aprobación. Cuando una enmienda modifica una sección anterior, prevalece únicamente en el punto expresamente identificado.
+3. El Registro Canónico de Stores es la única fuente de verdad documental para nombres de object stores, claves primarias, keyPaths, índices, clasificación y perfiles de persistencia del esquema PWA V2. En particular, gobierna esos detalles físicos incluso cuando los diseños subordinados contengan tablas ilustrativas.
+4. La autoridad de catálogo del Registro no equivale a aprobación de implementación. Mientras el encabezado del Registro indique “propuesto/no aprobado”, sus definiciones son la referencia documental canónica para diseñar y auditar, pero no autorizan crear ni alterar el esquema real.
+5. Los diseños técnicos de IndexedDB, transacciones, migración, respaldos y concurrencia describen cómo cumplir los contratos anteriores. No pueden redefinir silenciosamente requisitos ni catálogo físico.
+6. Las auditorías y matrices de pruebas verifican coherencia y evidencia; no crean decisiones de negocio ni autorizan implementación.
+7. Ante conflicto: prevalece la decisión/enmienda de mayor autoridad para el asunto concreto. Si la contradicción afecta al catálogo físico, el Registro debe actualizarse primero mediante revisión versionada y luego propagarse. Si afecta a un requisito normativo, se modifica esta Especificación mediante nueva enmienda. No resolver contradicciones mediante interpretación informal.
+
+**Estado de aprobación:** A3 no aprueba el Registro v0.3 para implementación. El Registro sigue siendo catálogo canónico documental propuesto, pendiente de aprobación técnica y prototipo.
+
+## C.2 Contrato de staging y activación — reemplaza A2 B.2
+
+### C.2.1 Separación física
+
+1. La conversión se ejecutará en un destino físicamente aislado del modelo operativo activo. Para el prototipo de referencia se utilizará una base IndexedDB paralela con nombre único por intento/instalación; no se crearán stores `*_staging` en la base activa.
+2. El destino aislado tendrá su propio esquema, `meta`, generación, recibos de lotes y datos convertidos. No será consultable por pantallas ni comandos operativos mientras no esté activado.
+3. La base activa anterior y su snapshot legado se preservan. No se copian datos parcialmente convertidos a la base activa durante la fase de preparación.
+4. Esta preferencia por base paralela es una arquitectura candidata para prototipo, no una decisión de implementación aprobada. Si el prototipo revela limitaciones, cualquier alternativa requiere nueva auditoría y revisión del Registro.
+
+### C.2.2 Registro de control y selector
+
+1. El selector de base/modelo activa residirá en un registro de control separado de las bases de datos de dominio, en una base IndexedDB de control dedicada (nombre lógico propuesto: `CubicadorForestalControl`). No es un object store del esquema operativo ni se agrega al Registro Canónico de stores de dominio.
+2. El registro de control tendrá una identidad de instalación y un único registro de activación por instalación, con al menos: `installationId`, `activationId`, `status`, `sourceDatabaseName`, `targetDatabaseName`, `targetSchemaId`, `targetSchemaVersion`, `targetDataGeneration`, `migrationId`, `fencingToken`, `preparedAt`, `selectorChangedAt`, `verifiedAt`, `committedAt` y referencias a manifiestos/evidencias.
+3. Estados permitidos: `LEGACY_ACTIVE`, `PREPARED`, `QUIESCING`, `SOURCE_FENCED`, `SELECTOR_SWITCHED`, `VERIFYING_TARGET`, `COMMITTED`, `ACTIVATION_FAILED_RECOVERY_REQUIRED`.
+4. El selector no se considera un mecanismo de transacción distribuida. IndexedDB no ofrece una transacción atómica que abarque la base de control y la base de dominio. Por ello, el protocolo es deliberadamente fail-closed y debe poder recuperarse desde cada estado durable.
+5. Las instalaciones existentes sin registro de control se inicializan mediante bootstrap de solo lectura que identifica la fuente V1 y registra `LEGACY_ACTIVE`; no cambiar ni borrar datos de origen durante ese bootstrap. La política concreta de bootstrap debe probarse antes de implementación.
+
+### C.2.3 Secuencia de activación fail-closed
+
+La activación se compone de etapas persistentes, no de una única escritura pretendidamente atómica entre bases:
+
+1. **PREPARED:** adquirir mantenimiento exclusivo con fencing token en la base activa; registrar en el control la fuente, destino, `migrationId`, esquema, generación destino y manifiesto de validación. El destino permanece no operativo.
+2. **QUIESCING:** impedir nuevos comandos de negocio, esperar la terminación/aborto de comandos iniciados, solicitar a todas las pestañas cerrar conexiones de la fuente y verificar su cierre cooperativo. Toda pestaña suspendida u obsoleta debe quedar bloqueada al recuperar foco.
+3. **SOURCE_FENCED:** dentro de una transacción de la base fuente que incluya `meta`, registrar estado de base `RETIRED_READ_ONLY` y el `activationId/fencingToken`. Desde ese momento, toda transacción mutante de la fuente debe rechazar escrituras al comprobar ese estado en su propia transacción. No borrar ni alterar registros históricos.
+4. **SELECTOR_SWITCHED:** actualizar el registro de control para que el destino sea el candidato seleccionado, con estado `VERIFYING_TARGET`. Ninguna pestaña puede habilitar escrituras basándose únicamente en el nombre del selector.
+5. **VERIFYING_TARGET:** abrir el destino seleccionado en modo de validación; comprobar que base, `schemaId`, `schemaVersion`, `activeDataModel`, `migrationId`, `dataGeneration`, manifiesto y conciliaciones coinciden exactamente con la evidencia aprobada. Registrar acuse de verificación del arranque con `activationId`, build/protocolo y destino leído.
+6. **COMMITTED:** solo después del acuse válido, actualizar el registro de control a `COMMITTED`. El arranque de cada pestaña debe volver a leer el selector y el estado de control antes de habilitar comandos. La base destino pasa a ser la única base operativa.
+7. La base fuente permanece preservada y retirada de escritura; no se elimina como parte de la activación.
+
+### C.2.4 Recuperación de interrupciones
+
+1. Si hay interrupción antes de `SOURCE_FENCED`, la fuente sigue siendo operativa; se inspecciona el estado durable y se puede reanudar o cancelar el intento sin borrar la fuente.
+2. Si ocurre después de `SOURCE_FENCED` y antes de `COMMITTED`, ninguna base se habilita para escritura ordinaria. La aplicación entra en recuperación de solo lectura. No se reactiva la fuente ni se habilita el destino por inferencia.
+3. La recuperación requiere inspeccionar el registro de control, el fencing token, el estado de ambas bases, el manifiesto y la evidencia de validación. Un operador/procedimiento autorizado decide completar la selección del destino validado o ejecutar una recuperación compensatoria documentada.
+4. Nunca borrar automáticamente el destino aislado, restablecer el selector por timeout ni declarar éxito solo porque una base abre correctamente.
+5. Un registro de control ausente, corrupto, incompatible o ilegible durante una activación produce bloqueo de escrituras y modo de recuperación.
+
+### C.2.5 Barrera contra pestañas antiguas
+
+1. Todas las transacciones mutantes de una base deben incluir su `meta` en `readwrite` y comprobar dentro de esa transacción que la base no esté `RETIRED_READ_ONLY`, que el mantenimiento permita el comando y que el fencing token/contexto de activación sea vigente.
+2. La adquisición de mantenimiento y el cambio de estado de fuente comparten `meta` con las transacciones mutantes, de modo que IndexedDB serialice la barrera con las escrituras de esa misma base.
+3. Una pestaña que reanude desde suspensión debe consultar el registro de control antes de habilitar comandos. Si su base ya no es la seleccionada o está retirada, cierra la conexión y no escribe.
+4. BroadcastChannel es solo notificación. La autoridad es el registro durable de control más el estado de `meta` de cada base.
+5. Si no puede demostrarse que las pestañas antiguas están cercadas por el estado de la fuente y por validación transaccional, no se activa V2.
+
+### C.2.6 Criterio de COMMITTED
+
+`COMMITTED` significa simultáneamente:
+- destino validado independientemente;
+- fuente cercada como solo lectura;
+- selector durable apuntando al destino;
+- arranque de verificación leyendo exactamente ese destino y versión;
+- acuse de verificación durable;
+- ninguna escritura de negocio habilitada antes de completar la transición.
+
+El estado `migrationStatus=COMMITTED` dentro de la base destino y el estado `activationStatus=COMMITTED` en el registro de control son campos distintos y deben cambiarse en un orden definido por el protocolo. No usar uno como sustituto del otro.
+
+### C.2.7 Pruebas de prototipo obligatorias
+
+Antes de aprobar este protocolo se debe demostrar en navegadores objetivo:
+- dos o más pestañas abiertas durante quiesce;
+- pestaña suspendida que despierta después de SOURCE_FENCED;
+- comando concurrente con la barrera de mantenimiento;
+- cierre/crash en cada transición entre estados;
+- control DB inaccesible/corrupta;
+- selector cambiado pero destino no disponible;
+- destino abierto con schema/build incompatible;
+- recuperación después de SOURCE_FENCED sin pérdida ni mezcla;
+- ausencia de escrituras en la fuente retirada;
+- ausencia de lectura operativa de staging antes de COMMITTED.
+
+**No se afirma que el protocolo esté probado.** Hasta que las pruebas pasen con evidencia reproducible, migración real y activación permanecen NO AUTORIZADAS.
+
+## C.3 Estado de autorización
+
+- Jerarquía documental: aclarada normativamente por A3, pendiente de auditoría de consistencia.
+- Catálogo físico: Registro v0.3 sigue siendo referencia canónica propuesta, no aprobación de implementación.
+- Base paralela y registro de control: arquitectura candidata para prototipo, no implementada.
+- Selector y protocolo fail-closed: especificados como contrato de diseño, pendientes de prototipo.
+- Código, datos locales, `main`, motor matemático, `index.html` y `sw.js`: fuera de alcance y no autorizados para modificación.
+- Migración/restauración productiva: NO AUTORIZADAS.
+
+## C.4 Registro de cambios
+
+- A3 resuelve la ambigüedad de autoridad distinguiendo requisitos normativos y catálogo físico.
+- A3 reemplaza expresamente A2 B.1 y B.2.
+- A3 define un protocolo candidato de activación fail-closed entre base fuente, destino aislado y registro de control.
+- No se ha implementado ni probado el protocolo.
