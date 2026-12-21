@@ -195,7 +195,6 @@ Migrar desde `CubicadorForestalDB` versión 1, store `state`, hacia versión 2 c
 - `salesOrders`
 - `salesOrderLines`
 - `auditEvents`
-- `meta`
 - `commandReceipts`
 - `migrationRuns`
 - `migrationBatches`
