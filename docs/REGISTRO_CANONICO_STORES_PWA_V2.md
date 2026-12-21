@@ -2,7 +2,7 @@
 
 **Identificador:** RCS-PWA-V2-001  
 **Versión:** 0.3  
-**Estado:** decisiones RCS-01 y legacyState resueltas documentalmente; registro aún NO aprobado para implementación  
+**Estado:** referencia canónica documental conforme a A3; registro aún NO aprobado para implementación  
 **Fecha:** 2026-12-21  
 **Rama:** `feature/pwa-v2-motor-matematico`  
 **Ámbito:** exclusivamente Cubicador Forestal PWA V2. Android queda fuera del alcance.
@@ -20,12 +20,12 @@ Su finalidad es eliminar discrepancias entre documentos y servir como referencia
 
 **Este registro no implementa ni aprueba el esquema.** Los nombres, claves e índices marcados como propuestos requieren validación cruzada y aprobación. No autoriza modificar código, ejecutar migraciones, borrar datos, cambiar `main` ni alterar el motor matemático congelado.
 
-Jerarquía documental propuesta:
-1. Decisiones funcionales y enmiendas aprobadas por el usuario.
-2. Especificación Técnica de Integridad y Migración PWA V2, incluida su Enmienda A1, como autoridad normativa para integridad, preservación del legado, fuentes autoritativas, backup/restauración y puertas de aprobación.
-3. Este Registro Canónico, una vez aprobado, para catálogo de stores, claves, índices, clasificación, propiedad y perfiles de persistencia. No puede rebajar ni contradecir los requisitos A1.
-4. Diseños técnicos de cada gestor, que especifican comportamiento y deben referenciar este registro sin redefinir el catálogo.
-5. Especificación de pruebas y evidencias de implementación.
+Jerarquía documental vigente conforme a A3 de la Especificación Técnica:
+1. Decisiones funcionales expresas del usuario y sus enmiendas aprobadas.
+2. Especificación Técnica de Integridad y Migración PWA V2 (A1, A2 y A3): autoridad normativa de requisitos de integridad, preservación, migración, activación, backup/restauración y autorización. Las enmiendas prevalecen solo en los puntos que modifican expresamente.
+3. Este Registro Canónico: única fuente de verdad documental para nombres de stores, claves primarias, keyPaths, índices, clasificación, propiedad y perfiles de persistencia. Su autoridad de catálogo no equivale a aprobación de implementación; mientras esté en estado propuesto, no autoriza cambios de esquema.
+4. Diseños técnicos de gestores: describen cómo cumplir los requisitos y el catálogo; no pueden redefinirlos.
+5. Especificaciones de pruebas, auditorías y evidencias: verifican cumplimiento, no crean decisiones ni autorizaciones.
 
 Si se detecta contradicción, no se resuelve silenciosamente: se registra incidencia y se corrige el documento subordinado o se solicita decisión.
 
