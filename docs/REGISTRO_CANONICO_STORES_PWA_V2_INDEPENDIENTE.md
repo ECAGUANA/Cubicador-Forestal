@@ -409,7 +409,8 @@ Toda transacción mutante incluye `meta` readwrite, valida `runtime.operationalS
 | Reservar orden | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Todas las piezas disponibles; reserva atómica; si una falla, abortar todo. |
 | Liberar reserva | `meta`, `salesOrders`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Solo reserva vigente; liberar con operación explícita. |
 | Confirmar venta | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Crear Sale/SaleLines, convertir orden y registrar salida de inventario en una transacción atómica; no doble venta de pieza. |
-| Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | Orden OPEN sin reservas vigentes; no crea venta ni salida. |\n| Cancelar orden reservada | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Liberar todas las reservas propias y cancelar la orden en una sola transacción; todo o nada. |
+| Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | Orden OPEN sin reservas vigentes; no crea venta ni salida. |
+| Cancelar orden reservada | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Liberar todas las reservas propias y cancelar la orden en una sola transacción; todo o nada. |
 | Revertir operación confirmada | `meta`, `pieces`, `sales`, `saleLines`, `salesOrders`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Operación compensatoria; no borrar venta ni historial. |
 | Backup snapshot | `meta` + todos los stores del snapshot, readonly | Snapshot coherente; comandos nuevos pueden requerir pausa breve durable. |
 | Restauración | Por definir | Validar paquete antes de aplicar; procedimiento recuperable; no habilitar hasta verificación. |
@@ -607,4 +608,6 @@ Este RCS podrá proponerse para aprobación cuando:
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Catálogo inicial de 11 stores para PWA V2 independiente y sin migración comercial V1. | Propuesta histórica |\n| 0.2 | 2026-12-21 | Incorpora `sales` y `saleLines`, separa la orden de la venta confirmada y alinea estados y transacciones con COM-PWA-V2-001. | Propuesta histórica |\n| 0.3 | 2026-12-21 | Completa stores de validación y cancelación reservada; incorpora unicidad de línea de origen y sincroniza la matriz transaccional. | Pendiente de auditoría |
+| 0.1 | 2026-12-21 | Catálogo inicial de 11 stores para PWA V2 independiente y sin migración comercial V1. | Propuesta histórica |
+| 0.2 | 2026-12-21 | Incorpora `sales` y `saleLines`, separa la orden de la venta confirmada y alinea estados y transacciones con COM-PWA-V2-001. | Propuesta histórica |
+| 0.3 | 2026-12-21 | Completa stores de validación y cancelación reservada; incorpora unicidad de línea de origen y sincroniza la matriz transaccional. | Pendiente de auditoría |
