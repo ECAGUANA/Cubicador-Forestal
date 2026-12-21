@@ -115,6 +115,16 @@ Estas decisiones aplican exclusivamente a la PWA V2. No autorizan cambios en `ma
 
 Estas decisiones son aplicables exclusivamente a la PWA V2.
 
+## 12.1 Excepción normativa: ventas de prueba de la instalación actual
+
+Todas las ventas registradas en la instalación PWA actual fueron datos de prueba y el usuario confirmó que ya las eliminó desde la aplicación. Por tanto:
+
+- Si un snapshot o backup previo aún contiene esas ventas y sus líneas, se conserva íntegro como evidencia de origen.
+- Se clasifican como `EXCLUDED_TEST_DATA`; no se convierten en ventas u órdenes históricas, piezas `SOLD`, cálculos operativos ni movimientos de inventario.
+- No se reconstruye stock ni se infieren piezas desde esos registros.
+- Esta excepción prevalece sobre la regla general de migración de ventas históricas comerciales. Esa regla solo aplica a ventas reales verificadas y no clasificadas como prueba.
+- Los catálogos u otras entidades solo se migran si existen independientemente y pasan validación propia.
+
 ## 13. Próxima fase
 
 Antes de modificar la interfaz o el código:
