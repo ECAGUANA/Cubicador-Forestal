@@ -1,8 +1,8 @@
-# Contrato de anulaciones pre-despacho, devoluciones físicas y compensaciones — PWA V2
+# Contrato de cancelaciones de venta, devoluciones y compensaciones — PWA V2
 
 **Identificador:** RET-PWA-V2-001  
-**Versión:** 0.1  
-**Estado:** PROPUESTA NORMATIVA INICIAL — pendiente de revisión y aprobación  
+**Versión:** 0.2  
+**Estado:** PROPUESTA NORMATIVA — incorpora decisión sobre transferencia de custodia; pendiente de revisión y aprobación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Ámbito:** Cubicador Forestal PWA V2 independiente. No aplica al proyecto Android.
 
@@ -10,7 +10,7 @@
 
 ## 1. Propósito y límites
 
-Este contrato desarrolla el tratamiento operativo de una venta confirmada que se cancela antes de la entrega, de una devolución física posterior a la entrega y de las compensaciones parciales de inventario.
+Este contrato desarrolla el tratamiento operativo de una venta confirmada que se cancela, de una devolución física posterior a la transferencia de custodia y de las compensaciones parciales de inventario.
 
 Su objetivo principal es impedir que una pieza vuelva a estar disponible sin evidencia suficiente de que continúa bajo custodia del aserradero o que regresó físicamente.
 
@@ -27,9 +27,9 @@ No sustituye el contrato financiero/contable pendiente ni define facturación fi
 ## 2. Principios obligatorios
 
 1. Una venta confirmada y sus líneas originales no se eliminan ni se sobrescriben.
-2. La anulación comercial, la anulación operativa antes del despacho y la devolución física son hechos diferentes.
-3. La confirmación de venta genera el movimiento `SALE_ISSUE/OUT` conforme al contrato actual; ese movimiento representa la salida del inventario disponible en el sistema, pero **no constituye por sí solo evidencia de entrega física al cliente**.
-4. Una pieza solo puede volver a `AVAILABLE` cuando se demuestre que no llegó a salir físicamente del control del aserradero o que retornó físicamente y fue recibida e inspeccionada.
+2. La anulación comercial, la cancelación de una venta confirmada con reingreso de la pieza y la devolución física son hechos diferentes.
+3. La confirmación de venta es el momento en que la pieza deja oficialmente la custodia del aserradero. La transacción crea `SALE_ISSUE/OUT`, que representa la transferencia de custodia al comprador. La carga, el transporte y la salida física del predio son actos logísticos posteriores y no retrasan ni sustituyen ese momento de transferencia.
+4. Una pieza cuya venta fue confirmada solo puede volver a `AVAILABLE` cuando la custodia haya sido restituida efectivamente al aserradero, la pieza esté físicamente localizada y haya sido recibida e inspeccionada. Que la pieza todavía se encuentre dentro del predio después de confirmar la venta no significa que siga bajo custodia del aserradero.
 5. La compensación siempre referencia la operación y la línea originales. Nunca se borra ni modifica el movimiento original.
 6. Las compensaciones se hacen por pieza completa. No se admiten devoluciones fraccionarias de una pieza en el MVP.
 7. Una venta con varias piezas puede tener una compensación parcial: cada pieza se resuelve individualmente, aunque el comando que procese un conjunto definido debe ser atómico.
@@ -41,10 +41,10 @@ No sustituye el contrato financiero/contable pendiente ni define facturación fi
 
 | Concepto | Qué significa | Qué no demuestra |
 |---|---|---|
-| Confirmación comercial | La operación se convierte en `Sale`; se crean snapshots y se registra `SALE_ISSUE/OUT`. | No demuestra por sí sola entrega física. |
+| Confirmación comercial | La operación se convierte en `Sale`; se crean snapshots y se registra `SALE_ISSUE/OUT`. En ese instante la custodia se transfiere oficialmente al comprador. | No demuestra que la pieza ya haya sido cargada o haya salido físicamente del predio. |
 | Anulación comercial | Se revierte o corrige el efecto comercial/documental de la venta. | No demuestra que la pieza siga en el aserradero ni que haya retornado. |
-| Cancelación operativa pre-despacho | Se detiene una venta confirmada antes de que la pieza salga físicamente. | No equivale a devolución de cliente. |
-| Despacho/entrega física | La pieza sale de la custodia del aserradero y se entrega o transfiere al cliente/transportista según el procedimiento definido. | No se registra actualmente como entidad/operación independiente en el RCS. |
+| Cancelación de venta confirmada con reingreso | Se resuelve/cancela una venta ya confirmada y la custodia de la pieza se restituye al aserradero mediante verificación y registro. | No borra la venta ni equivale a una simple cancelación de orden. |
+| Movimiento logístico | Carga, transporte o salida física del predio después de la transferencia de custodia. | No determina el momento en que se transfirió oficialmente la custodia: eso ya ocurrió al confirmar la venta. |
 | Devolución física | La pieza vuelve efectivamente a la custodia del aserradero y se recibe. | No implica que esté en condiciones de volver a venderse. |
 | Inspección de retorno | Se verifica identidad, integridad y condición comercial/física de la pieza recibida. | No sustituye la evidencia de recepción física. |
 | Compensación de inventario | Movimiento nuevo que corrige el efecto de una operación anterior, con referencia causal. | No elimina ni reescribe la operación original. |
@@ -55,23 +55,23 @@ Los estados físicos de `pieces` siguen siendo `AVAILABLE`, `RESERVED`, `SOLD` y
 
 Para resolver una pieza cuya venta fue confirmada, se distinguen tres situaciones documentales:
 
-- **Venta confirmada, despacho no acreditado:** la pieza permanece `SOLD` en la proyección hasta que se procese una cancelación pre-despacho válida. No se cambia el estado mediante edición directa.
-- **Despacho acreditado, sin retorno:** la pieza permanece `SOLD` y no está disponible.
+- **Venta confirmada, pieza todavía dentro del predio:** la pieza ya está `SOLD` y bajo custodia del comprador. Su ubicación física dentro del predio no la hace disponible ni autoriza revertir el movimiento. Si se cancela la operación, debe documentarse la restitución efectiva de custodia y procesarse un reingreso compensatorio.
+- **Pieza retirada del predio, sin retorno:** la pieza permanece `SOLD` y no está disponible.
 - **Retorno físico recibido:** la pieza permanece no disponible durante la inspección. Solo después de aprobarse su condición puede pasar a `AVAILABLE`; si no es comercializable, pasa a `VOIDED` mediante la operación autorizada.
 
-La ausencia de un comprobante de despacho no prueba automáticamente que no hubo despacho. La cancelación pre-despacho requiere una declaración verificable de custodia y evidencia definida por el procedimiento operativo.
+La ubicación física dentro del predio y la transferencia de custodia son dimensiones distintas. La confirmación de venta prevalece como instante oficial de transferencia, aunque la carga o salida logística ocurra después.
 
-## 5. Caso A — Cancelación de venta confirmada antes del despacho
+## 5. Caso A — Cancelación de venta confirmada con restitución de custodia antes de la salida logística
 
 ### 5.1 Condiciones de admisibilidad
 
-Se permite compensar la salida de inventario de una venta antes del despacho únicamente cuando, para cada pieza afectada:
+Se permite compensar la salida de inventario de una venta confirmada cuando, para cada pieza afectada, se documente la cancelación de la operación y la restitución efectiva de la custodia al aserradero. Si la pieza todavía no fue retirada del predio, eso no basta por sí solo: debe verificarse su identidad, ubicación, integridad y aceptación expresa de la restitución de custodia. Se requiere además que:
 
 1. La venta y su línea existen y están confirmadas.
 2. La pieza corresponde a una línea de esa venta.
 3. La salida original `SALE_ISSUE/OUT` está identificada inequívocamente.
 4. No existe una compensación previa de esa salida.
-5. Se verifica que la pieza no fue entregada, cargada ni transferida fuera de la custodia definida por el procedimiento del aserradero.
+5. Se verifica que el comprador o su representante restituyó la custodia de la pieza al aserradero. La pieza puede no haber sido cargada ni retirada del predio, pero esa circunstancia no reemplaza el acto de restitución.
 6. La pieza está físicamente localizada y su identidad coincide con el registro.
 7. Se registra motivo, responsable, fecha y evidencia de la verificación.
 8. No existe otra operación posterior incompatible sobre la pieza.
@@ -83,11 +83,11 @@ Si no puede demostrarse la custodia física, el comando se rechaza y la pieza pe
 La propuesta es registrar una operación nueva:
 
 - Cabecera: `REVERSAL`.
-- Modo de compensación propuesto: `PRE_DISPATCH_VOID`.
+- Modo de compensación propuesto: `SALE_CANCELLATION_REENTRY`.
 - Línea: `COMPENSATE`, referenciando el `inventoryEntry` original `OUT`.
-- Resultado de la pieza: `AVAILABLE`, solo después de validar la custodia física y la integridad de la pieza.
+- Resultado de la pieza: `AVAILABLE`, solo después de validar la restitución de custodia, ubicación física e integridad de la pieza.
 - Referencia comercial: la venta original (`SALE/saleId`).
-- Auditoría: evento específico de cancelación pre-despacho con motivo y evidencia.
+- Auditoría: evento específico de cancelación de venta y restitución de custodia con motivo, responsables y evidencia.
 
 La compensación no debe registrarse como `RELEASE`: la pieza ya no está reservada; la salida `OUT` fue confirmada y requiere compensación causal.
 
@@ -97,7 +97,7 @@ La venta original y sus líneas permanecen inmutables como evidencia de lo que s
 
 **Bloqueo de diseño:** el RCS actual no define un ledger comercial de anulaciones ni un campo/entidad aprobado para el estado de reversión comercial de una venta. No se debe fingir que un evento de auditoría aislado resuelve el historial financiero. Antes de implementar el efecto comercial deben definirse, en el contrato financiero/comercial, el registro autoritativo de anulaciones, notas de crédito, impuestos y saldos. No se propone añadir un store en este documento.
 
-## 6. Caso B — Devolución física después del despacho
+## 6. Caso B — Devolución física después de la transferencia de custodia
 
 ### 6.1 Condiciones de admisibilidad
 
@@ -214,7 +214,7 @@ La forma exacta de representar referencias a cubicación, incidencia y autorizac
 
 | Comando | Stores mínimos | Efecto |
 |---|---|---|
-| Cancelar venta confirmada antes del despacho | `meta`, `sales`, `saleLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Compensación de cada OUT afectado, disponibilidad solo con custodia verificada y registro auditable del hecho comercial. |
+| Cancelar venta confirmada y restituir custodia antes de la salida logística | `meta`, `sales`, `saleLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Compensación de cada OUT afectado, disponibilidad solo tras restitución de custodia verificada y registro auditable del hecho comercial. |
 | Registrar devolución física comercializable | Mismos stores | Compensación del OUT, pieza AVAILABLE y evidencia de recepción/inspección atómicas. |
 | Registrar devolución física no comercializable | Mismos stores | Compensación del OUT, pieza VOIDED y evidencia de recepción/inspección atómicas. |
 | Consultar devoluciones/compensaciones | `sales`, `saleLines`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | Reconstrucción por referencias; sin mutación. |
@@ -229,7 +229,7 @@ Estas matrices son lógicas. La transacción física final debe ajustarse a los 
 | `SALE_LINE_NOT_FOUND` | La línea de venta no existe. |
 | `SOURCE_ISSUE_NOT_FOUND` | No existe la salida original que se pretende compensar. |
 | `SOURCE_ISSUE_ALREADY_COMPENSATED` | La salida ya fue compensada total o parcialmente de forma incompatible. |
-| `PRE_DISPATCH_CUSTODY_NOT_VERIFIED` | No se acreditó que la pieza siga bajo custodia. |
+| `CUSTODY_RESTITUTION_NOT_VERIFIED` | No se acreditó la restitución de custodia al aserradero. |
 | `PHYSICAL_RETURN_NOT_RECEIVED` | La pieza no fue recibida físicamente. |
 | `RETURN_IDENTITY_UNVERIFIED` | No se pudo verificar la identidad de la pieza. |
 | `RETURN_INSPECTION_REQUIRED` | Falta inspección antes de decidir disponibilidad. |
@@ -246,9 +246,9 @@ Pruebas requeridas; **no ejecutadas**.
 
 | ID | Escenario | Resultado exigido |
 |---|---|---|
-| RET-T01 | Cancelar venta antes del despacho con pieza localizada y custodia verificada | REVERSAL/COMPENSATE; pieza AVAILABLE; evidencia y auditoría presentes. |
-| RET-T02 | Cancelar antes del despacho sin poder localizar la pieza | Rechazo; pieza permanece no disponible. |
-| RET-T03 | Intentar cancelación pre-despacho después de entrega acreditada | Rechazo. |
+| RET-T01 | Cancelar venta confirmada, pieza aún dentro del predio y restitución de custodia verificada | REVERSAL/COMPENSATE; pieza AVAILABLE; evidencia y auditoría presentes. |
+| RET-T02 | Cancelar venta sin localizar la pieza o sin acreditar restitución de custodia | Rechazo; pieza permanece SOLD. |
+| RET-T03 | Intentar tratar como cancelación pre-salida una venta cuya custodia no fue restituida | Rechazo. |
 | RET-T04 | Devolución física íntegra y comercializable | Compensación del OUT; pieza AVAILABLE. |
 | RET-T05 | Devolución física dañada/no comercializable | Compensación del OUT; pieza VOIDED, nunca AVAILABLE. |
 | RET-T06 | Registrar devolución sin recepción física | Rechazo; no se crea movimiento. |
@@ -269,8 +269,8 @@ Pruebas requeridas; **no ejecutadas**.
 
 Este borrador adopta propuestas conservadoras para evitar disponibilidad falsa. Los siguientes puntos no se consideran aprobados:
 
-1. **Punto de despacho:** definir el evento físico exacto que determina que la pieza dejó la custodia del aserradero (salida de portón, carga en transporte, firma de entrega u otro control).
-2. **Custodia pre-despacho:** definir quién puede verificarla y qué evidencia mínima se exige.
+1. **Constancia de transferencia de custodia:** definir qué evidencia mínima registra la confirmación de venta y la aceptación del comprador. La regla de negocio ya está decidida: la custodia se transfiere al confirmar la venta. La carga/salida física es logística posterior.
+2. **Restitución de custodia tras cancelar:** definir quién puede aceptar la restitución y qué evidencia mínima se exige, incluso cuando la pieza nunca salió físicamente del predio.
 3. **Inspección de retorno:** definir responsable, criterios objetivos de comercializable/no comercializable y evidencia mínima.
 4. **Pieza dañada:** decidir si `VOIDED` es suficiente para el MVP o si se necesita una condición persistente de cuarentena/reparación. No se debe agregar estado sin necesidad operativa demostrada.
 5. **Anulación comercial:** definir el registro autoritativo del efecto comercial/financiero sin mutar ni borrar la venta original. El RCS actual no lo resuelve.
@@ -282,7 +282,7 @@ Este borrador adopta propuestas conservadoras para evitar disponibilidad falsa. 
 
 | Bloqueante | Tratamiento en este borrador | Estado |
 |---|---|---|
-| BL-01 / INV-P02 / COM-P03 | Distingue cancelación pre-despacho, devolución física, anulación comercial y compensación parcial por pieza. | Propuesta; requiere decisiones §15. |
+| BL-01 / INV-P02 / COM-P03 | Distingue cancelación de venta con restitución de custodia, devolución física, anulación comercial y compensación parcial por pieza. | Propuesta; requiere decisiones §15. |
 | BL-03 / INV-P05 | Propone REVERSAL/COMPENSATE con referencia obligatoria al OUT original y separa ADJUSTMENT. | Parcial; falta cerrar toda la semántica de ADJUSTMENT y VOID. |
 | BL-12 | Propone referencias obligatorias por tipo. | Parcial; referencias de RECEIPT, ADJUSTMENT y VOID necesitan contrato de RCS. |
 
@@ -307,4 +307,4 @@ Este contrato podrá proponerse para aprobación cuando:
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Borrador inicial de cancelación pre-despacho, devolución física y compensaciones parciales por pieza. | Pendiente de revisión |
+| 0.1 | 2026-12-21 | Borrador inicial de cancelación pre-despacho, devolución física y compensaciones parciales por pieza. | Histórico |\n| 0.2 | 2026-12-21 | Define que la custodia se transfiere al comprador al confirmar la venta; la carga/salida del predio es logística posterior. Sustituye la noción de cancelación pre-despacho por cancelación con restitución de custodia y reingreso compensatorio. | Pendiente de revisión |
