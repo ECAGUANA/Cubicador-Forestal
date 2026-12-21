@@ -110,6 +110,20 @@ La propuesta provisional es almacenar registros `{ key, value }` para:
 
 La propuesta v0.2 recomienda `dataGeneration` global para simplificar la demostración de snapshot consistente. Cada transacción mutante debe leer y actualizar el registro en `meta` dentro de la misma transacción que modifica los datos. Esto introduce contención global y debe medirse en prototipo. Para restauración, no se confiará en el `nextFencingToken` del snapshot: el proceso debe establecer una nueva `recoveryEpoch` bajo exclusión y emitir tokens en una secuencia nueva. La viabilidad de persistir esa época fuera del conjunto restaurado y el protocolo exacto siguen pendientes de prueba; no se declara resuelto solo por añadir los campos.
 
+### 4.1 Propiedad y escritura de claves de `meta`
+
+La propiedad del store es compartida a nivel físico, pero la autoridad de cada clave es exclusiva. Ningún gestor puede reemplazar el objeto completo de metadatos ni escribir claves ajenas.
+
+| Clave/prefijo | Escritor autorizado | Lectores | Regla de actualización |
+|---|---|---|---|
+| `schemaId`, `schemaVersion`, `createdAt`, `lastUpgradeAt`, `lastKnownGoodSchemaVersion` | Gestor IndexedDB | Todos los gestores | Solo durante inicialización/upgrade validado; no cambia estado de migración ni modelo activo. |
+| `activeDataModel`, `migrationStatus`, `migrationId` | Motor de migración/activador | Arranque, backup, comandos | Transiciones explícitas; `V2/COMMITTED` solo al completar activación atómica. |
+| `installationId` | Inicializador de instalación | Todos los gestores | Crear una sola vez con UUID aleatorio criptográficamente seguro; nunca regenerar por restauración ordinaria. |
+| `maintenance`, `nextFencingToken`, `recoveryEpoch` | Gestor de concurrencia/restauración bajo protocolo exclusivo | Todos los comandos y gestores | Mutación transaccional; el comando solo consulta/valida; restauración invalida autoridad previa. |
+| `dataGeneration` | Primitiva común de escritura | Backup, concurrencia, diagnóstico | Incremento atómico en cada mutación durable cubierta; no escribir directamente desde módulos de dominio. |
+
+Toda actualización debe modificar únicamente la clave propia mediante `put({key, value})` o una primitiva equivalente que preserve el resto de registros. La propiedad compartida del object store no implica permiso compartido sobre cada clave.
+
 ## 5. Reglas transaccionales y de propiedad
 
 1. **Contrato propuesto, pendiente de aprobación RCS-01:** toda transacción mutante incluye `meta`, `commandReceipts` cuando corresponda y todos los stores de dominio afectados. `meta` debe ser el store común que se solapa con adquisición/renovación/finalización de mantenimiento; la comprobación del bloqueo y la escritura de dominio ocurren dentro de la misma transacción.
