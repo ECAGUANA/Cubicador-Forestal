@@ -54,9 +54,32 @@ El gestor no debe:
 
 Estas funciones pertenecen a los gestores de comandos, migración, respaldo/restauración y coordinación multi-pestaña.
 
+## 3.1 Resolución de base activa y registro de control (A3)
+
+El gestor no debe asumir que la base operativa tiene siempre el nombre fijo `CubicadorForestalDB`. En el protocolo candidato A3 se distinguen:
+
+- **Base de control:** `CubicadorForestalControl` (nombre lógico propuesto), con el selector durable de activación por instalación.
+- **Base de dominio fuente:** base V1/V2 que fue operativa antes del proceso.
+- **Base de dominio destino:** base paralela aislada que recibe la conversión y permanece no operativa hasta activación comprometida.
+
+El selector/registro de control no forma parte del catálogo de stores de dominio del Registro Canónico. No se debe añadir como store `coordination` ni como store operativo.
+
+En cada arranque:
+1. abrir/leer la base de control;
+2. validar installationId, activationId y estado;
+3. si el estado es LEGACY_ACTIVE o COMMITTED, resolver el nombre de base indicado;
+4. abrir la base de dominio seleccionada;
+5. verificar schemaId/schemaVersion y estado local de base;
+6. habilitar escrituras solo si el selector está COMMITTED/LEGACY_ACTIVE, el destino coincide exactamente y su `meta` no está retirado ni en mantenimiento;
+7. si el control falta, es ilegible, está en transición o contradice la base, entrar en diagnóstico/solo lectura. No adivinar el nombre de base activa.
+
+Durante activación, SOURCE_FENCED, SELECTOR_SWITCHED y VERIFYING_TARGET son estados sin escrituras ordinarias. El gestor debe ofrecer cierre coordinado de conexiones, manejar versionchange/blocked y volver a resolver el selector al recuperar foco. Ninguna pestaña conserva autoridad por haber abierto previamente una base.
+
+La existencia de dos bases implica que el selector y la base de dominio no comparten una transacción IndexedDB. El gestor debe respetar el protocolo fail-closed de A3; no afirmar atomicidad distribuida. La implementación queda pendiente de prototipo y autorización.
+
 ## 4. Identidad de la base y política de versiones
 
-- **Nombre de base:** `CubicadorForestalDB` (se conserva el nombre actual para evitar crear una base paralela accidental).
+- **Nombre legado conocido:** `CubicadorForestalDB`. La base V2 activa se resuelve por el registro de control A3; no asumir nombre fijo para el destino paralelo.
 - **Versión legado conocida:** 1, con store `state` y clave `main`.
 - **Versión objetivo propuesta:** 2 para el primer esquema V2. El número definitivo debe confirmarse inspeccionando el código de la rama inmediatamente antes de implementar.
 - **Regla:** incrementar la versión solo cuando exista una migración estructural compatible, probada y aprobada.
