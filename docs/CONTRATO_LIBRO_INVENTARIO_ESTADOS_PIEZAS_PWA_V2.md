@@ -1,7 +1,7 @@
 # Contrato del libro de inventario y estados de piezas — PWA V2 independiente
 
 **ID:** INV-PWA-V2-001  
-**Versión:** 0.4  
+**Versión:** 0.5  
 **Estado:** PROPUESTA NORMATIVA — auditoría cruzada documental 0.1 completada; pendientes técnicos y aprobación formal  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base:** `CubicadorForestalV2DB`  
@@ -386,4 +386,4 @@ Podrá proponerse aprobación cuando:
 | 0.2 | 2026-12-21 | Resuelve INV-P01 por referencia a COM-PWA-V2-001; la venta confirmada es entidad separada y su salida de inventario debe ser atómica con `Sale` y `SaleLine`. | Pendiente de auditoría |
 | 0.3 | 2026-12-21 | Precisa referencias de inventario por tipo y alinea confirmación y matriz transaccional con `Sale`, `SaleLine` y `SalesOrder.CONVERTED`; reconoce INV-P06 como resuelta y explicita INV-P07 como bloqueo. | Pendiente de auditoría |
 | 0.4 | 2026-12-21 | Completa la matriz de cancelación/liberación, agrega INV-P08 para el ciclo de vida de operaciones y alinea atomicidad comercial. | Histórico |
-| 0.5 | 2026-12-21 | Incorpora IAM-PWA-V2-001; exige actor individual autenticado y autorización contextual en mutaciones del libro. | Pendiente de auditoría cruzada
+| 0.5 | 2026-12-21 | Incorpora IAM-PWA-V2-001; exige actor individual autenticado y autorización contextual en mutaciones del libro. | Pendiente de auditoría cruzada |
