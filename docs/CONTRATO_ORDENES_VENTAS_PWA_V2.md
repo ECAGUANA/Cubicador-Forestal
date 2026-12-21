@@ -202,7 +202,7 @@ En la misma transacción deben:
 5. Marcar la orden como convertida/terminal según el estado definitivo aprobado.
 6. Registrar eventos de auditoría correlacionados para orden, venta y operación de inventario.
 7. Registrar el recibo idempotente del comando.
-8. Incrementar `meta.dataGeneration` una sola vez.
+8. Incrementar `meta.runtime.dataGeneration` una sola vez.
 
 Si cualquier validación o escritura falla, se aborta toda la transacción: no puede quedar una venta sin salida de inventario, ni una salida sin venta, ni una orden convertida parcialmente.
 
@@ -258,9 +258,9 @@ queda pendiente de un contrato de devoluciones/anulaciones y de la política con
 Todo comando mutante debe:
 
 1. portar un `commandId` estable;
-2. calcular un fingerprint del payload y versión de contrato;
+2. calcular `payloadFingerprint` del payload canónico y usar `commandVersion` más `canonicalizationVersion`;
 3. consultar `commandReceipts` dentro de la transacción;
-4. devolver el resultado previo si el mismo comando ya confirmó con el mismo fingerprint;
+4. devolver el resultado previo si el mismo comando ya confirmó con el mismo `payloadFingerprint` y `commandVersion`;
 5. rechazar reutilización del mismo ID con otro payload;
 6. leer y validar versiones/estados actuales dentro de la transacción;
 7. escribir todas las entidades afectadas en una única transacción;
@@ -343,7 +343,7 @@ Estas pruebas están definidas como requisitos; no han sido ejecutadas.
 | COM-T11 | Confirmar pieza reservada por otra orden | Rechazo sin escrituras parciales |
 | COM-T12 | Confirmar orden sin líneas | Rechazo |
 | COM-T13 | Confirmar la misma orden dos veces con comandos distintos | Segunda confirmación rechazada; una sola venta |
-| COM-T14 | Reintentar el mismo commandId/fingerprint | Replay; no duplica venta ni salida |
+| COM-T14 | Reintentar el mismo commandId/payloadFingerprint | Replay; no duplica venta ni salida |
 | COM-T15 | Reutilizar commandId con payload distinto | Rechazo |
 | COM-T16 | Falla al guardar una SaleLine | Aborta venta, conversión y salida de inventario |
 | COM-T17 | Falla al guardar una línea OUT | Aborta venta y todas las escrituras |
