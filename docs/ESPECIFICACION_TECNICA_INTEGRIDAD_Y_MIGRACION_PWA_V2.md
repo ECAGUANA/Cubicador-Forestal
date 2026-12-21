@@ -238,3 +238,206 @@ No redondear valores para que “coincidan”. La conciliación compara los valo
 - Migración: no ejecutada ni autorizada.
 - `main`: sin cambios.
 - Motor matemático aprobado: congelado; fuera del alcance de esta especificación.
+
+
+---
+
+# Anexo A — Enmienda técnica derivada de auditoría estática
+
+**Revisión:** A1  
+**Fecha de incorporación:** 2026-12-21  
+**Origen:** `docs/AUDITORIA_TECNICA_ESPECIFICACION_INTEGRIDAD_MIGRACION_PWA_V2.md`  
+**Estado:** requisitos técnicos incorporados a la especificación; pendientes de diseño detallado, pruebas y aprobación. No implementados.
+
+Este anexo complementa y, cuando exista contradicción, prevalece sobre las secciones anteriores de esta especificación. No altera las cinco decisiones funcionales aprobadas ni las reglas matemáticas congeladas.
+
+## A.1 Dictamen y alcance de autorización
+
+La auditoría estática identificó ocho hallazgos (dos críticos, cuatro altos y dos medios). Por tanto:
+
+- La especificación queda ampliada con controles obligatorios para los ocho hallazgos.
+- La migración de datos operativos reales continúa **NO AUTORIZADA**.
+- La implementación de la nueva arquitectura continúa pendiente de aprobación explícita.
+- No se autoriza borrar, sobrescribir, limpiar ni transformar datos locales reales.
+- No se autoriza modificar `main`.
+- `motor-matematico-v2.js` permanece congelado y fuera del alcance de los cambios de persistencia/inventario.
+- Los cambios futuros se limitarán a `feature/pwa-v2-motor-matematico`, en etapas verificables.
+
+## A.2 Requisitos obligatorios por hallazgo
+
+### A.2.1 AUD-PWA-001 — Protección del legado contra eliminación física (CRÍTICO)
+
+1. La interfaz operativa V2 no ofrecerá acciones para borrar físicamente ventas confirmadas, líneas históricas, piezas con movimientos ni operaciones de inventario.
+2. Las ventas confirmadas solo podrán corregirse mediante anulación/reversión auditada, preservando el documento y el movimiento original.
+3. La baja lógica solo se permitirá para piezas que cumplan las precondiciones ya definidas: disponibles, sin reserva, sin venta y sin movimientos comerciales que impidan su baja.
+4. Una operación administrativa de purga, si llegara a definirse, será una función separada, deshabilitada por defecto, con autorización explícita, respaldo verificado y evidencia de auditoría. No formará parte de la migración ordinaria.
+5. La migración leerá el legado sin mutarlo. No se ejecutará limpieza de datos V1 durante ni después de la activación V2.
+6. Los datos ya eliminados no se presumirán recuperables; solo podrán reconstruirse desde respaldos externos identificados y conciliados.
+
+**Criterio de salida:** pruebas demuestran que la interfaz y los comandos ordinarios no pueden borrar físicamente ventas confirmadas, líneas históricas ni movimientos contabilizados; la migración deja intacto el origen.
+
+### A.2.2 AUD-PWA-002 — Separación real entre cubicación, inventario y ventas (CRÍTICO)
+
+1. El flujo de cubicación será independiente de comprador, orden y venta. No se exigirá seleccionar un comprador para registrar una pieza.
+2. Confirmar cubicación persistirá, en una única transacción, `Piece`, `Calculation`, `InventoryOperation(RECEIPT)`, `InventoryEntry(IN)` y el evento de auditoría asociado. La pieza quedará `AVAILABLE` solo si la transacción completa confirma.
+3. Las órdenes y ventas futuras referenciarán IDs de piezas ya existentes; no crearán piezas copiando objetos de un borrador comercial.
+4. Las líneas históricas de venta se convertirán en piezas históricas `SOLD` con procedencia `MIGRATED_SALE`; no se convertirán en stock disponible.
+5. Las tablas y reportes de inventario se derivarán del libro de movimientos y de las piezas, no de `sale.lines`.
+6. El paso desde el flujo actual de “pieza dentro del borrador de venta” al flujo independiente es una reconstrucción funcional del ciclo de vida, no un simple cambio de pantalla ni una migración automática de borradores.
+7. Los borradores de venta que existan al momento de una eventual migración deberán tratarse como datos transitorios: la aplicación deberá impedir iniciar migración con un borrador activo o solicitar su descarte/registro por una acción explícita previa. Nunca convertirlos automáticamente en stock ni en venta confirmada.
+
+**Criterio de salida:** una pieza puede cubicarse y consultarse en inventario sin comprador ni venta; una orden solo referencia piezas existentes; pruebas verifican que cada confirmación genera exactamente un ingreso y que los reintentos no duplican.
+
+### A.2.3 AUD-PWA-003 — Fuente autoritativa y conflicto IndexedDB/localStorage (ALTO)
+
+1. IndexedDB V2 será la única fuente autoritativa de datos transaccionales.
+2. `localStorage` no podrá actuar como fallback silencioso ni como segundo libro de datos.
+3. Antes de cualquier activación, el arranque identificará las fuentes existentes: IndexedDB `state/main`, si existe, y `localStorage.cubicador_state`, si existe.
+4. Si existe solo una fuente, podrá proponerse su importación controlada a un área temporal, con validación y registro de procedencia.
+5. Si ambas fuentes existen y difieren, la aplicación preservará ambas copias, bloqueará escrituras y exigirá una resolución explícita. No elegirá automáticamente por fecha, tamaño o disponibilidad.
+6. Si IndexedDB está vacío y localStorage contiene datos, no se interpretará el estado vacío como autorización para sobrescribir la copia local.
+7. Los errores de cuota, apertura, lectura o escritura deben producir un estado de error visible; nunca un éxito aparente ni un cambio de backend no informado.
+
+**Criterio de salida:** pruebas de matriz de fuentes (solo IndexedDB, solo localStorage, ambas iguales, ambas diferentes, IndexedDB vacío, error de lectura/escritura) demuestran que no se pierden ni se seleccionan silenciosamente datos.
+
+### A.2.4 AUD-PWA-004 — Contrato de backup y restauración verificable (ALTO)
+
+Se definen dos formatos distintos:
+
+**Backup V1 legado**
+- Se reconocerá como exportación del objeto `state` del esquema anterior.
+- No se etiquetará como backup V2 verificado.
+- Se conservará un importador dedicado, de solo lectura inicial, que valide y convierta a staging.
+- Se registrarán nombre/formato detectado, tamaño, fecha de procesamiento y resultado de validación.
+
+**Backup V2**
+- Incluirá `formatId`, `schemaVersion`, `applicationVersion`, `exportedAt` UTC, `installationId` cuando corresponda, listado de stores, conteo de registros por store, tamaño y checksum criptográfico del contenido canónico.
+- El algoritmo de checksum y la canonicalización JSON deberán especificarse antes de implementar. No calcular checksum sobre una serialización cuyo orden o normalización no esté definido.
+- La validación abarcará esquema, claves, tipos, relaciones, referencias, conteos, versión y checksum.
+- La restauración leerá primero a una estructura temporal; no modificará el estado activo durante la validación.
+- La activación de la restauración ocurrirá solo después de que todas las comprobaciones pasen y la escritura transaccional se confirme.
+- Ante cualquier error, el estado activo permanecerá intacto y el usuario recibirá un diagnóstico identificable.
+
+**Criterio de salida:** backup alterado, truncado, incompatible, con checksum incorrecto o referencias inválidas es rechazado antes de activar datos; backup válido se restaura en base de prueba y concilia exactamente.
+
+### A.2.5 AUD-PWA-005 — Escritura durable antes de actualizar la proyección (ALTO)
+
+1. Los comandos de escritura no mutarán el estado global activo antes de la confirmación durable.
+2. Cada comando construirá y validará los cambios en estructuras temporales.
+3. La escritura se realizará en transacciones IndexedDB que incluyan todos los stores afectados.
+4. La interfaz y las proyecciones se actualizarán únicamente después de recibir confirmación de transacción completada.
+5. Ante `abort`, excepción, cierre o error de cuota, la interfaz conservará el estado previo y mostrará el fallo; no limpiará formularios ni anunciará éxito.
+6. Los comandos con efectos comerciales tendrán `operationId` estable para que un reintento no duplique el resultado.
+7. La restauración y migración seguirán la misma regla: preparar, validar, persistir, confirmar y recién entonces activar.
+
+**Criterio de salida:** pruebas inducen fallos antes, durante y después de la escritura; en cada caso el estado durable y la interfaz quedan coherentes y no hay duplicados ni confirmaciones parciales.
+
+### A.2.6 AUD-PWA-006 — Actualización de esquema y concurrencia entre pestañas (ALTO)
+
+1. Cada conexión abierta configurará `db.onversionchange` para cerrar la conexión y notificar a la aplicación que debe actualizarse.
+2. La solicitud de apertura configurará `request.onblocked`; la interfaz informará que otra pestaña está bloqueando la actualización y dará instrucciones para cerrarla/recargarla.
+3. No se forzará la actualización ni se eliminarán datos para liberar un bloqueo.
+4. Las pestañas antiguas no podrán seguir escribiendo después de recibir `versionchange`.
+5. La aplicación verificará que el shell y el motor cargados pertenezcan a una versión compatible antes de permitir escrituras.
+6. La prueba incluirá dos o más pestañas, versiones de aplicación distintas, conexión bloqueante, cierre controlado, recarga y recuperación.
+
+**Criterio de salida:** actualización de versión concluye sin bloqueo indefinido, corrupción, escrituras desde conexiones antiguas ni mezcla de código incompatible.
+
+### A.2.7 AUD-PWA-007 — Perfilado de datos históricos reales (MEDIO)
+
+Antes de cerrar las reglas de conversión se deberá construir un corpus de respaldos V1 anonimizados y representativos de distintas versiones/instalaciones.
+
+El perfilado registrará, como mínimo:
+- versión/formato detectado y estructura raíz;
+- presencia, tipo y unicidad de IDs de ventas y líneas;
+- ventas vacías, líneas faltantes o tipos de producto no reconocidos;
+- métodos, mediciones, unidades y campos de cálculo disponibles;
+- PT, volumen, precio, importe y totales;
+- comprador, especie, lote, fecha, notas y snapshots;
+- campos nulos, ausentes, adicionales o con tipos inesperados;
+- registros duplicados, referencias huérfanas y datos no parseables.
+
+Reglas:
+1. Anonimizar datos personales sin alterar estructura, tipos, relaciones ni valores numéricos relevantes.
+2. No inferir que el código de la versión actual representa todas las versiones instaladas.
+3. Definir un adaptador de conversión por variante comprobada, si hay más de una.
+4. Las líneas sin ID usarán una clave determinista documentada basada en venta e índice estable solo después de verificar que el orden de las líneas se conserva en el origen.
+5. Los casos ambiguos se reportarán como excepciones y bloquearán la activación hasta resolución; no se completarán con defaults inventados.
+
+**Criterio de salida:** corpus, informe de perfilado, catálogo de variantes y reglas de conversión revisados; todos los casos no migrables tienen tratamiento explícito.
+
+### A.2.8 AUD-PWA-008 — Manifiesto, procedencia y alcance de respaldos (MEDIO)
+
+1. La exportación V1 actual se identificará como `legacy-state-export`, sin atribuirle validaciones que no posee.
+2. El backup V2 tendrá manifiesto y checksum según A.2.4.
+3. El registro de migración documentará qué backup se utilizó, su hash, origen, fecha de generación y resultado de validación.
+4. La existencia de un archivo descargado no prueba que el usuario lo haya guardado externamente ni que sea recuperable. La aplicación podrá solicitar confirmación al usuario, pero distinguirá esa confirmación de una verificación técnica.
+5. Antes de migrar datos reales, deberá existir una copia externa que el usuario haya conservado y que haya sido reabierta y validada en una base de prueba cuando el procedimiento lo permita.
+
+**Criterio de salida:** cada migración puede rastrearse hasta un backup identificable y validado; el formato y su nivel de garantía se muestran sin ambigüedad.
+
+## A.3 Matriz de trazabilidad y bloqueos
+
+| Hallazgo | Requisito incorporado | Pruebas mínimas | Bloquea |
+|---|---|---|---|
+| AUD-PWA-001 | A.2.1 | C11, D06 | Migración real y operación V2 |
+| AUD-PWA-002 | A.2.2 | A06–A08 | Arquitectura funcional y migración |
+| AUD-PWA-003 | A.2.3 | D07–D09 | Arranque, persistencia y migración |
+| AUD-PWA-004 | A.2.4 | C06, C10, D05, D10 | Restauración y migración real |
+| AUD-PWA-005 | A.2.5 | A02, B08, D02–D03, D11 | Toda escritura transaccional |
+| AUD-PWA-006 | A.2.6 | C05, D04, D12 | Actualización de esquema |
+| AUD-PWA-007 | A.2.7 | C02, C12 | Cierre de conversión histórica |
+| AUD-PWA-008 | A.2.8 | C10, D05, D10 | Backup aceptado y migración real |
+
+## A.4 Pruebas adicionales obligatorias
+
+Se mantienen todas las pruebas A01–A05, B01–B10, C01–C10 y D01–D05 de la especificación original. Se agregan:
+
+### A.4.1 Cubicación e inventario independiente
+- A06: registrar una pieza sin comprador, orden ni venta; aparece AVAILABLE.
+- A07: una pieza disponible se puede seleccionar en más de una orden OPEN sin reserva; no se duplica la identidad.
+- A08: confirmar cubicación con fallo inducido en cualquiera de los stores aborta toda la operación; no queda pieza sin cálculo ni movimiento parcial.
+
+### A.4.2 Protección de registros
+- C11: intentar borrar desde UI/API ordinaria una venta confirmada, línea histórica o movimiento contabilizado; la operación es rechazada y queda evidencia si corresponde.
+- C12: ejecutar perfilado sobre cada variante del corpus legado; registros ambiguos se reportan y no se migran silenciosamente.
+
+### A.4.3 Fuentes, backup y concurrencia
+- D06: verificar que migración y activación no modifican ni eliminan el store legado.
+- D07: IndexedDB contiene datos y localStorage está ausente.
+- D08: IndexedDB está vacío y localStorage contiene legado; la copia no se ignora ni sobrescribe.
+- D09: IndexedDB y localStorage contienen estados diferentes; se bloquea escritura y se solicita resolución explícita.
+- D10: backup V2 válido, alterado, truncado, incompatible y con checksum/referencias inválidas; solo el válido se activa.
+- D11: provocar fallo de persistencia en cada comando transaccional; no cambia la proyección ni se muestra éxito.
+- D12: probar instalación con esquema histórico no incluido en el adaptador; se detiene y genera informe de excepción.
+
+### A.4.4 Criterio ampliado de aprobación
+
+No se autorizará migración real hasta que:
+1. Todas las pruebas críticas originales y adicionales aplicables pasen en los navegadores/dispositivos objetivo.
+2. Los hallazgos AUD-PWA-001 a AUD-PWA-006 tengan evidencia de resolución en código y pruebas.
+3. AUD-PWA-007 y AUD-PWA-008 tengan evidencia documental y corpus perfilado suficiente para los datos que se migrarán.
+4. Se ejecute restauración de prueba desde el backup externo identificado.
+5. Las conciliaciones de la sección 8 pasen sin diferencias no explicadas.
+6. Se complete una revisión independiente de la evidencia y el usuario otorgue aprobación expresa para migración real.
+
+## A.5 Secuencia revisada de trabajo
+
+1. **Diseño de protección:** definir eliminación lógica, anulaciones/reversiones y bloqueo de purga física.
+2. **Diseño de ciclo de vida:** especificar cubicación independiente, ingreso de inventario y referencias de órdenes/ventas.
+3. **Diseño de persistencia:** fijar IndexedDB como única fuente transaccional y definir la resolución de conflictos con localStorage.
+4. **Diseño de backup:** cerrar manifiesto, canonicalización, checksum, validación y restauración temporal.
+5. **Diseño de comandos:** transacciones durables, actualización de proyecciones posterior al commit e idempotencia.
+6. **Diseño multi-pestaña:** versionchange, blocked, cierre y compatibilidad de shell.
+7. **Perfilado del legado:** construir corpus anonimizado, variantes y reglas de conversión.
+8. **Actualizar pruebas y criterios de aceptación** y someter el diseño completo a aprobación.
+9. Solo después de aprobación, implementar en la rama de desarrollo con datos sintéticos y copias de respaldo; no tocar `main` ni datos reales.
+10. Solicitar autorización separada para piloto/migración real después de evidenciar todos los criterios de salida.
+
+## A.6 Registro de cambios
+
+- A1 incorpora AUD-PWA-001 a AUD-PWA-008.
+- Se añaden controles explícitos para no borrar el legado, inventario autónomo, fuente autoritativa, backup verificable, escritura durable, concurrencia multi-pestaña y perfilado histórico.
+- Se agregan pruebas A06–A08, C11–C12 y D06–D12.
+- No se cambian fórmulas, constantes, conversiones, precisión ni reglas de los cinco métodos matemáticos.
+- No se implementa código ni se ejecuta migración.
