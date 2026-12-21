@@ -3,7 +3,7 @@
 **Estado:** propuesta de diseño para revisión; no implementada ni aprobada para producción  
 **Ámbito:** exclusivamente Cubicador Forestal PWA V2 independiente  
 **Rama objetivo:** `architecture/pwa-v2-independent`  
-**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.3. El catálogo histórico orientado a migración V1 no es autoridad para esta base.  
+**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.4. El catálogo histórico orientado a migración V1 no es autoridad para esta base.  
 **Documentos base:** `ESPECIFICACION_TECNICA_INTEGRIDAD_Y_MIGRACION_PWA_V2.md` (A1) y `MODELO_DATOS_Y_MIGRACION_PWA_V2.md`  
 **Restricciones:** no modificar `main`, el motor matemático aprobado, `index.html` ni datos locales durante esta fase documental. Android queda fuera del alcance.
 
@@ -92,7 +92,7 @@ La versión de esquema no sustituye a un identificador semántico, por ejemplo `
 
 ## 5. Stores e índices del esquema objetivo
 
-La estructura física de la instalación independiente se rige por `RCS-PWA-V2-INDEPENDIENTE` v0.3. No crear `state`, `buyers`, `legacyState` ni stores de migración V1 en la base operativa independiente.
+La estructura física de la instalación independiente se rige por `RCS-PWA-V2-INDEPENDIENTE` v0.4. No crear `state`, `buyers`, `legacyState` ni stores de migración V1 en la base operativa independiente.
 
 | Store | Clave primaria | Índices propuestos | Observaciones |
 |---|---|---|---|
