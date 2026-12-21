@@ -68,12 +68,16 @@ El backup V2 incluye todos los stores de datos operativos y técnicos que sean n
 - `salesOrders`;
 - `salesOrderLines`;
 - `auditEvents`;
-- `commandReceipts` (si se incorpora al esquema aprobado);
-- stores de lotes de migración, si se aprueban;
-- `legacyState);
+- `commandReceipts`;
+- `migrationRuns`;
+- `migrationBatches`;
+- `migrationRecords`;
+- `migrationIssues`;
+- `legacyState` (keyPath físico `key`; cada registro debe tener `key === snapshotId`);
+- `meta`, que incluye `dataGeneration`, maintenance, fencing y recoveryEpoch;
 - store legado `state), si sigue presente.
 
-La lista exacta debe derivarse del esquema real y de un registro de stores obligatorios/opcionales por versión. Un backup marcado completo no puede omitir silenciosamente un store obligatorio.
+La lista exacta se deriva del Registro Canónico v0.3 y del esquema estructural aprobado para la versión. En `V2_FULL`, todos los stores canónicos obligatorios de esa versión deben estar presentes incluso vacíos; los cuatro stores de evidencia de migración se incluyen cuando existen y no se purgan por COMMITTED. `meta` debe capturarse en el mismo snapshot consistente que el resto. El manifiesto registra versión de esquema y `dataGeneration` capturada.
 
 ### 3.3 Stores excluidos
 
@@ -406,7 +410,7 @@ Las pruebas deben ejecutarse en navegadores objetivo con bases sintéticas y cop
 2. Aprobar canonicalización compartida y su versión; coordinar con fingerprint de comandos.
 3. Establecer límite de tamaño, memoria disponible y estrategia streaming por navegador.
 4. Definir snapshot consistente: transacción readonly única o generación/versionado con reintento.
-5. Cerrar lista de stores obligatorios por versión, incluyendo `commandReceipts) y datos de lotes de migración.
+5. Propagar el catálogo RCS v0.3, definir stores obligatorios por versión y probar snapshot consistente que incluya `meta`, `commandReceipts`, evidencia de migración y snapshots legacy.
 6. Definir política de backups automáticos/manuales, frecuencia y retención; no asumir almacenamiento remoto.
 7. Determinar cómo se identifica técnicamente una copia externa reabierta sin afirmar permanencia.
 8. Prototipar restauración productiva segura en IndexedDB y elegir base paralela o protocolo de staging.
