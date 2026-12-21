@@ -282,10 +282,10 @@ function calculateBoard(){
    const formula='<span class="math-line"><b>1. Fórmula del volumen</b></span><span class="math-line">V = E × A × L</span><span class="math-line"><b>2. Fórmula comercial</b></span><span class="math-line">PT = V × FC</span>';
    details=calculationDetails('Método B',formula,[
     'Dimensiones ingresadas: espesor <strong>'+fmt(e)+' '+dimUnit+'</strong>; ancho <strong>'+fmt(a)+' '+dimUnit+'</strong>; longitud <strong>'+fmt(l)+' '+lengthUnit+'</strong>.',
-    'Conversión a metros: E = '+E+' m; A = '+A+' m; L = '+L+' m.',
-    'Sustitución: <code>V = '+E+' m × '+A+' m × '+L+' m</code>.',
-    'Multiplicación: V = '+volumeDisplay+' m³.',
-    '<strong>Conversión comercial:</strong> PT = '+volumeDisplay+' m³ × '+fmt(commercialFactor)+' PT/m³ = <strong>'+ptDisplay+' PT</strong>. Se utiliza el volumen completo, sin redondearlo previamente.'
+    'Conversión a metros: E = '+E+' m; A = '+A+' m; L = '+L+' m. Las dimensiones se presentan con dos decimales.',
+    'Fórmula aplicada: <code>V = E × A × L</code>. El motor multiplica las dimensiones normalizadas sin redondear los valores internos.',
+    'Volumen obtenido: <strong>'+volumeDisplay+' m³</strong>. El volumen mostrado está redondeado únicamente para presentación.',
+    '<strong>Conversión comercial:</strong> PT = volumen interno exacto × '+fmt(commercialFactor)+' PT/m³ = <strong>'+ptDisplay+' PT</strong>. No se utiliza el volumen visualmente redondeado para calcular PT.'
    ],sawnBoardDiagram(e,a,l,dimUnit,lengthUnit));
   }
   $('boardResult').innerHTML='<strong>'+fmt(pt)+' PT</strong><div class="hint">'+(method==='A'?'Método A · PT directo':'Método B · '+fmtVolume(volume)+' m³ × '+fmt(commercialFactor)+' PT/m³')+'</div>'+details;
@@ -328,10 +328,10 @@ function calculateTree(){
   const details=calculationDetails('UNODC · Árbol en pie','V = (π/4) × DAP² × Hc × f',[
    'Circunferencia medida: <strong>'+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+'</strong>, tomada a 1,30 m de altura.',
    'Conversión y DAP: C normalizada = '+n(circumferenceUnit==='cm'?circumference/100:circumference)+' m; DAP = C ÷ π = <strong>'+dapCmShown+' cm</strong> = '+dapShown+' m.',
-   'Fórmula: V = (π/4) × DAP² × Hc × f. El coeficiente π/4 se muestra como <strong>0,79</strong>; el motor conserva su precisión completa.',
-   'Sustitución: V = 0,79 × ('+dapShown+' m)² × '+heightShown+' m × '+factorShown+'. Los valores visibles están redondeados; no se reutilizan para calcular.',
-   'Volumen obtenido: <strong>'+volumeShown+' m³</strong> (resultado calculado con valores internos de precisión completa).',
-   'Conversión comercial: '+volumeShown+' m³ × '+fmt(commercial)+' PT/m³ = <strong>'+ptShown+' PT</strong>.'
+   'Fórmula aplicada: <strong>V = (π/4) × DAP² × Hc × f</strong>. Se conserva π/4 como expresión matemática; no se sustituye por 0,79.',
+   'Valores de sustitución: DAP = '+dapShown+' m; Hc = '+heightShown+' m; f = '+factorShown+'. El factor de forma se presenta con dos decimales.',
+   'Volumen obtenido: <strong>'+volumeShown+' m³</strong>. El cálculo utiliza las fracciones exactas internas y no los valores redondeados que se muestran.',
+   'Conversión comercial: volumen interno exacto × '+fmt(commercial)+' PT/m³ = <strong>'+ptShown+' PT</strong>.'
   ],treeDiagram(dapCm,circumference,height,circumferenceUnit));
   $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">DAP calculado: '+fmt(dapCm)+' cm · '+fmt(volume)+' m³ × '+fmt(commercial)+' PT/m³ = '+ptShown+' PT</div>'+details;
   return {calc,volume,pt,volumeExact,commercialExact:{numerator:ptExact.n.toString(),denominator:ptExact.d.toString()},dap:dapCm,circumference,circumferenceUnit,height,formFactor:factor,commercialFactor:commercial};
