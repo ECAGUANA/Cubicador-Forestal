@@ -380,7 +380,7 @@ Antes de proponer aprobación técnica, contrastar este contrato con:
 5. Gestor de transacciones, idempotencia y concurrencia.
 6. Diseño de auditoría y backup/restauración.
 
-En particular, actualizar la propuesta de catálogo de stores para incorporar `sales` y `saleLines`, retirar la regla contradictoria que hace de `salesOrders.CONFIRMED` la venta, y ajustar las matrices de transacciones. No declarar el esquema físico aprobado hasta completar esa reconciliación.
+La propuesta del Registro Canónico ya incorpora `sales` y `saleLines` y sustituye la regla contradictoria que hacía de `salesOrders.CONFIRMED` la venta. Esta alineación documental todavía requiere auditoría cruzada de relaciones, índices y matrices de transacciones. No declarar el esquema físico aprobado hasta completar esa auditoría.
 
 ## 18. Registro de cambios
 
