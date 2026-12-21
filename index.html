@@ -231,12 +231,18 @@ function calculateBoard(){
    calc=CubicadorMotorV2.methods.SAWN_METHOD_A({thickness:String(e),width:String(a),length:String(l),dimensionUnit:dimUnit,lengthUnit});
    pt=exactNumber(calc.exactValue);
    const E=displayRational(calc.normalized.thicknessIn,4),A=displayRational(calc.normalized.widthIn,4),L=displayRational(calc.normalized.lengthFt,4);
-   details=calculationDetails('Método A','PT = (E × A × L) ÷ 12',[
-    'Medidas ingresadas: espesor '+fmt(e)+' '+dimUnit+', ancho '+fmt(a)+' '+dimUnit+' y longitud '+fmt(l)+' '+lengthUnit+'.',
-    'Conversiones: E = '+E+' pulgadas; A = '+A+' pulgadas; L = '+L+' pies.',
-    'Sustitución: <code>PT = ('+E+' × '+A+' × '+L+') ÷ 12</code>.',
-    'Resultado: <strong>'+fmt(pt)+' PT</strong>.'
-   ]);
+   const rawThicknessIn=metric?e/2.54:e;
+   const approvedThickness=Math.abs(rawThicknessIn-6.25)<1e-10?6:Math.abs(rawThicknessIn-6.5)<1e-10?6:Math.abs(rawThicknessIn-6.75)<1e-10?7:rawThicknessIn;
+   const ptDisplay=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+   const formula='<span class="math-line"><b>Fórmula de cubicación</b></span><span class="math-line">PT = (E × A × L) ÷ 12</span><span class="math-line"><b>Regla de espesor aprobada</b></span><span class="math-line">6¼″ → 6″ · 6½″ → 6″ · 6¾″ → 7″</span>';
+   details=calculationDetails('Método A',formula,[
+    'Dimensiones ingresadas: espesor <strong>'+fmt(e)+' '+dimUnit+'</strong>; ancho <strong>'+fmt(a)+' '+dimUnit+'</strong>; longitud <strong>'+fmt(l)+' '+lengthUnit+'</strong>.',
+    'Conversión a unidades de la fórmula: E = '+E+' pulgadas; A = '+A+' pulgadas; L = '+L+' pies.',
+    'Espesor aplicado por la regla aprobada: <strong>'+fmt(approvedThickness)+' pulgadas</strong> (espesor medido: '+E+' pulgadas).',
+    'Sustitución: <code>PT = ('+fmt(approvedThickness)+' × '+A+' × '+L+') ÷ 12</code>.',
+    'Multiplicar espesor × ancho × longitud y dividir entre 12.',
+    '<strong>Resultado: '+ptDisplay+' PT.</strong>'
+   ],sawnBoardDiagram(e,a,l,dimUnit,lengthUnit));
   }else{
    commercialFactor=num('boardCommercialFactor');
    if(!(commercialFactor>0))throw new Error('El factor comercial debe ser mayor que cero.');
