@@ -376,4 +376,5 @@ Podrá proponerse aprobación cuando:
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Primer contrato del libro único de inventario y estados de piezas para PWA V2 independiente. | Pendiente de auditoría |
-| 0.2 | 2026-12-21 | Resuelve INV-P01 por referencia a COM-PWA-V2-001; la venta confirmada es entidad separada y su salida de inventario debe ser atómica con `Sale` y `SaleLine`. | Pendiente de auditoría |\n| 0.3 | 2026-12-21 | Precisa referencias de inventario por tipo y alinea confirmación y matriz transaccional con `Sale`, `SaleLine` y `SalesOrder.CONVERTED`; reconoce INV-P06 como resuelta y explicita INV-P07 como bloqueo. | Pendiente de auditoría |
+| 0.2 | 2026-12-21 | Resuelve INV-P01 por referencia a COM-PWA-V2-001; la venta confirmada es entidad separada y su salida de inventario debe ser atómica con `Sale` y `SaleLine`. | Pendiente de auditoría |
+| 0.3 | 2026-12-21 | Precisa referencias de inventario por tipo y alinea confirmación y matriz transaccional con `Sale`, `SaleLine` y `SalesOrder.CONVERTED`; reconoce INV-P06 como resuelta y explicita INV-P07 como bloqueo. | Pendiente de auditoría |
