@@ -18,7 +18,8 @@ Este documento complementa:
 
 - `COM-PWA-V2-001` — Contrato de órdenes, ventas y líneas comerciales.
 - `INV-PWA-V2-001` — Contrato del libro de inventario y estados de piezas.
-- `RCS-PWA-V2-INDEPENDIENTE` — Registro Canónico de Stores.\n- `IAM-PWA-V2-001` — Contrato de identidad, autenticación y autorización.
+- `RCS-PWA-V2-INDEPENDIENTE` — Registro Canónico de Stores.
+- `IAM-PWA-V2-001` — Contrato de identidad, autenticación y autorización.
 
 No sustituye el contrato financiero/contable pendiente ni define facturación fiscal boliviana.
 
@@ -335,4 +336,5 @@ Este contrato podrá proponerse para aprobación cuando:
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Borrador inicial de cancelación pre-despacho, devolución física y compensaciones parciales por pieza. | Histórico |
 | 0.2 | 2026-12-21 | Define que la custodia se transfiere al comprador al confirmar la venta; la carga/salida del predio es logística posterior. Sustituye la noción de cancelación pre-despacho por cancelación con restitución de custodia y reingreso compensatorio. | Histórico |
-| 0.3 | 2026-12-21 | Incorpora separación obligatoria de responsabilidades para recibir/verificar la restitución de custodia, excepción con autorización independiente y evidencia reforzada, capacidades funcionales mínimas y pruebas RET-T19 a RET-T23. Repara el salto de línea literal del registro de cambios. | Histórico |\n| 0.4 | 2026-12-21 | Vincula IAM-PWA-V2-001; exige atribución mediante actorUserId autenticado e instalación, y autorización dentro del comando/transacción para restituciones y devoluciones. | Pendiente de auditoría cruzada
+| 0.3 | 2026-12-21 | Incorpora separación obligatoria de responsabilidades para recibir/verificar la restitución de custodia, excepción con autorización independiente y evidencia reforzada, capacidades funcionales mínimas y pruebas RET-T19 a RET-T23. Repara el salto de línea literal del registro de cambios. | Histórico |
+| 0.4 | 2026-12-21 | Vincula IAM-PWA-V2-001; exige atribución mediante actorUserId autenticado e instalación, y autorización dentro del comando/transacción para restituciones y devoluciones. | Pendiente de auditoría cruzada
