@@ -208,7 +208,7 @@ No aplicar “last write wins” silencioso a mediciones, reservas, ventas, prec
 
 ## 8. Generación de datos e invalidación de proyecciones
 
-**Decisión RCS-PWA-V2-INDEPENDIENTE v0.4:** `dataGeneration` es un contador global monotónico almacenado en `meta`. Cada transacción mutante que altere datos cubiertos por snapshot lo incrementa dentro de la misma transacción readwrite que modifica esos datos. No se calcula en memoria ni reemplaza auditoría/recibos. La contención global se medirá en prototipo.
+**Decisión RCS-PWA-V2-INDEPENDIENTE v0.5:** `dataGeneration` es un contador global monotónico almacenado en `meta`. Cada transacción mutante que altere datos cubiertos por snapshot lo incrementa dentro de la misma transacción readwrite que modifica esos datos. No se calcula en memoria ni reemplaza auditoría/recibos. La contención global se medirá en prototipo.
 
 Contrato:
 - toda transacción de dominio que modifique datos incrementa generación en la misma transacción;
@@ -220,7 +220,7 @@ Contrato:
 
 Si dos comandos se confirman secuencialmente, cada uno observa/actualiza el marcador dentro de su transacción. No calcular generación en memoria.
 
-**Decisión RCS-PWA-V2-INDEPENDIENTE v0.4:** se adopta contador global monotónico en `meta` para el MVP. Se incrementa atómicamente en toda transacción mutante que altere datos cubiertos por snapshot. Queda pendiente medir contención y coste de invalidación; no queda pendiente la elección global vs por dominio.
+**Decisión RCS-PWA-V2-INDEPENDIENTE v0.5:** se adopta contador global monotónico en `meta` para el MVP. Se incrementa atómicamente en toda transacción mutante que altere datos cubiertos por snapshot. Queda pendiente medir contención y coste de invalidación; no queda pendiente la elección global vs por dominio.
 
 ## 9. Exclusión de tareas de mantenimiento
 
@@ -450,10 +450,10 @@ Criterio: todas las pruebas críticas CON-02, CON-03, CON-08, CON-11 a CON-18 y 
 
 ## 17. Riesgos y decisiones pendientes
 
-1. **Store de control compartido — DECISIÓN DOCUMENTAL RESUELTA EN RCS-PWA-V2-INDEPENDIENTE v0.4:** usar `meta` en todas las transacciones mutantes y en mantenimiento; demostrar solapamiento transaccional real en prototipo.
+1. **Store de control compartido — DECISIÓN DOCUMENTAL RESUELTA EN RCS-PWA-V2-INDEPENDIENTE v0.5:** usar `meta` en todas las transacciones mutantes y en mantenimiento; demostrar solapamiento transaccional real en prototipo.
 2. **Fencing monotónico:** definir cómo incrementar token de manera segura y atómica, incluso tras restauración/recuperación.
 3. **Lease y reloj:** definir duración/renovación y política ante reloj atrasado/adelantado. El lease nunca sustituye inspección y fencing.
-4. **dataGeneration — RESUELTO PARA MVP EN RCS-PWA-V2-INDEPENDIENTE v0.4:** contador global en `meta`; medir coste de contención y demostrar cobertura de todas las mutaciones.
+4. **dataGeneration — RESUELTO PARA MVP EN RCS-PWA-V2-INDEPENDIENTE v0.5:** contador global en `meta`; medir coste de contención y demostrar cobertura de todas las mutaciones.
 5. **Web Locks:** comprobar soporte en navegadores objetivo; mantener fallback correcto sin esa API.
 6. **Shell/Service Worker:** fijar matriz de compatibilidad entre appBuildId, protocolo y schemaVersion.
 7. **Volumen:** medir frecuencia de mensajes, refrescos y coste de invalidación global.
