@@ -165,7 +165,7 @@ Los comandos ordinarios no requieren elegir líder ni obtener un lock JavaScript
 Flujo:
 1. La UI crea un envelope con `commandId` estable.
 2. El coordinador comprueba estado local y compatibilidad declarada.
-3. El gestor de transacciones abre una transacción readwrite que incluye `commandReceipts` y todos los stores afectados.
+3. El gestor de transacciones abre una transacción readwrite que incluye obligatoriamente `meta`, `commandReceipts` y todos los stores afectados.
 4. Dentro de esa transacción, el handler vuelve a leer registros actuales, verifica versión/estado/precondiciones y valida el estado de mantenimiento.
 5. Si el comando es válido, escribe dominio, movimientos, auditoría y recibo idempotente en la misma transacción.
 6. IndexedDB confirma o aborta.
@@ -207,7 +207,7 @@ No aplicar “last write wins” silencioso a mediciones, reservas, ventas, prec
 
 ## 8. Generación de datos e invalidación de proyecciones
 
-Se propone un marcador `dataGeneration` en `meta), incrementado dentro de cada transacción mutante confirmada. El marcador no reemplaza auditoría ni recibos.
+**Decisión RCS v0.3:** `dataGeneration` es un contador global monotónico almacenado en `meta`. Cada transacción mutante que altere datos cubiertos por snapshot lo incrementa dentro de la misma transacción readwrite que modifica esos datos. No se calcula en memoria ni reemplaza auditoría/recibos. La contención global se medirá en prototipo.
 
 Contrato:
 - toda transacción de dominio que modifique datos incrementa generación en la misma transacción;
@@ -260,7 +260,7 @@ Toda transacción de comando ordinario debe leer y validar el estado de mantenim
 - la adquisición de mantenimiento debe coordinarse con un store/registro de control que esté incluido en el alcance de todas las transacciones mutantes;
 - ambos caminos deben solaparse sobre ese store para que IndexedDB los serialice.
 
-**Decisión de diseño requerida antes de implementación:** usar un store de control compartido (por ejemplo `meta) incluido en cada transacción mutante y en la adquisición de mantenimiento. Sin ese solapamiento, la bandera de mantenimiento puede competir con una escritura ya iniciada sin arbitraje suficiente.
+**Decisión RCS v0.3 adoptada:** `meta` es el store de control compartido. Toda transacción mutante de aplicación incluye `meta` en modo `readwrite`; adquisición, renovación, recuperación y finalización de mantenimiento también escriben `meta`. Ambas rutas se solapan transaccionalmente y IndexedDB arbitra su orden. No se crea `coordination` para el MVP. La corrección de este protocolo debe probarse con transacciones reales; la notificación por BroadcastChannel no sustituye el arbitraje.
 
 ### 9.3 Renovación y fencing
 
@@ -438,10 +438,10 @@ Criterio: todas las pruebas críticas CON-02, CON-03, CON-08, CON-11 a CON-18 y 
 
 ## 17. Riesgos y decisiones pendientes
 
-1. **Store de control compartido:** fijar si `meta) se incluye en cada transacción mutante o si se crea un store dedicado `coordination). Debe existir solapamiento transaccional real entre comandos y adquisición de mantenimiento.
+1. **Store de control compartido — RESUELTO EN RCS v0.3:** usar `meta` en todas las transacciones mutantes y en mantenimiento; demostrar solapamiento transaccional real en prototipo.
 2. **Fencing monotónico:** definir cómo incrementar token de manera segura y atómica, incluso tras restauración/recuperación.
 3. **Lease y reloj:** definir duración/renovación y política ante reloj atrasado/adelantado. El lease nunca sustituye inspección y fencing.
-4. **dataGeneration:** decidir contador global o por dominio y su coste en contención.
+4. **dataGeneration — RESUELTO PARA MVP EN RCS v0.3:** contador global en `meta`; medir coste de contención y demostrar cobertura de todas las mutaciones.
 5. **Web Locks:** comprobar soporte en navegadores objetivo; mantener fallback correcto sin esa API.
 6. **Shell/Service Worker:** fijar matriz de compatibilidad entre appBuildId, protocolo y schemaVersion.
 7. **Volumen:** medir frecuencia de mensajes, refrescos y coste de invalidación global.
