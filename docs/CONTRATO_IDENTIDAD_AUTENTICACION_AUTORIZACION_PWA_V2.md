@@ -1,8 +1,8 @@
 # Contrato de identidad, autenticación y autorización — Cubicador Forestal PWA V2
 
 **Identificador:** IAM-PWA-V2-001  
-**Versión:** 0.5  
-**Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; propuesta de persistencia IAM incorporada en RCS 1.0; perfil criptográfico, recuperación y auditoría pendientes  
+**Versión:** 0.6  
+**Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; propuesta de persistencia IAM y atribución incorporadas en RCS 1.1; perfil criptográfico, recuperación y auditoría pendientes  
 **Rama:** architecture/pwa-v2-independent  
 **Ámbito:** PWA V2 independiente. No aplica al proyecto Android.
 
@@ -261,7 +261,7 @@ No se propone un store durable de sesiones. Las sesiones permanecen en memoria; 
 
 La primera cuenta OWNER se crea mediante una transacción que incluye `meta`, `users`, `userCredentials`, `userRoleAssignments`, `auditEvents` y `commandReceipts`. La transacción verifica que el bootstrap esté en `NOT_STARTED`, crea la identidad y su credencial, asigna OWNER, cierra el bootstrap y registra auditoría/recibo. Si cualquier paso falla, no debe quedar una cuenta parcial ni habilitarse el sistema.
 
-Las cuentas posteriores se crean o administran únicamente mediante comandos autorizados por una identidad OWNER. La asignación/revocación de roles conserva auditoría, impide autoasignación y evita dejar la instalación sin al menos un OWNER activo. El detalle de stores, campos, índices y pruebas está en RCS §5.14–5.16 y §7.
+Las cuentas posteriores se crean o administran únicamente mediante comandos autorizados por una identidad OWNER. La asignación/revocación de roles conserva auditoría, impide autoasignación y evita dejar la instalación sin al menos un OWNER activo. El detalle de stores, campos, índices y pruebas está en RCS §5.14–5.16 y §7. La propuesta también incluye `actorUserId` en `auditEvents` y `commandReceipts`, y `createdByUserId` en `inventoryOperations`; su propagación integral sigue sujeta a RCS-N06 y auditoría cruzada.
 
 Esta sección es una propuesta técnica para revisión; no aprueba stores, parámetros criptográficos, implementación ni congelación del esquema.
 
@@ -322,4 +322,5 @@ IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 | 0.2 | 2026-12-21 | Descompone la matriz preliminar en permisos atómicos, asignación por rol, restricciones contextuales y recomendación de roles múltiples por usuario. | Pendiente de revisión y aprobación de matriz |
 | 0.3 | 2026-12-21 | Registra aprobación funcional de múltiples roles simultáneos por usuario, unión explícita de permisos y restricciones de separación por identidad individual. | Decisión funcional aprobada; diseño técnico pendiente |
 | 0.4 | 2026-12-21 | Registra aprobación del bootstrap guiado del primer OWNER, cierre del registro público posterior, administración de cuentas por OWNER autorizado y controles fail-closed ante pérdida de la base. | Histórico |
-| 0.5 | 2026-12-21 | Incorpora propuesta de persistencia separada para usuarios, verificadores y asignaciones de roles; referencia `authGeneration`, transacción atómica de bootstrap y límite técnico ante borrado total del almacenamiento local (RCS-N14). No aprueba perfil criptográfico ni implementación. | Propuesta técnica; pendiente de decisión y auditoría |
+| 0.5 | 2026-12-21 | Incorpora propuesta de persistencia separada para usuarios, verificadores y asignaciones de roles; referencia `authGeneration`, transacción atómica de bootstrap y límite técnico ante borrado total del almacenamiento local (RCS-N14). No aprueba perfil criptográfico ni implementación. | Histórico |
+| 0.6 | 2026-12-21 | Alinea la propuesta IAM con los campos de atribución `actorUserId` y `createdByUserId` propuestos en RCS 1.1; mantiene RCS-N06 abierto para auditoría cruzada. | Propuesta técnica; pendiente de decisión y auditoría |
