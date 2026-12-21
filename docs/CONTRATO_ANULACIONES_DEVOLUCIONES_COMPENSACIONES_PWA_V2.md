@@ -18,7 +18,7 @@ Este documento complementa:
 
 - `COM-PWA-V2-001` — Contrato de órdenes, ventas y líneas comerciales.
 - `INV-PWA-V2-001` — Contrato del libro de inventario y estados de piezas.
-- `RCS-PWA-V2-INDEPENDIENTE` — Registro Canónico de Stores.
+- `RCS-PWA-V2-INDEPENDIENTE` — Registro Canónico de Stores.\n- `IAM-PWA-V2-001` — Contrato de identidad, autenticación y autorización.
 
 No sustituye el contrato financiero/contable pendiente ni define facturación fiscal boliviana.
 
@@ -209,11 +209,11 @@ Capacidades funcionales mínimas propuestas —no equivalen todavía a roles té
 
 **Excepción por falta de personal:** si no existe otra persona disponible para recibir y verificar, no se permite omitir silenciosamente el control ni que el mismo usuario se autoapruebe. Antes de cambiar la pieza a `AVAILABLE`, debe existir una autorización independiente y trazable de la excepción, acompañada de evidencia reforzada de identidad, ubicación, condición y restitución de custodia. La autorización debe provenir de otra identidad con capacidad suficiente. Si no puede obtenerse esa autorización independiente, la pieza permanece no disponible.
 
-El registro de auditoría debe conservar, como mínimo, el identificador de quien confirmó la venta, el de quien recibió/verificó la restitución, y —si se usa la excepción— el de quien la autorizó, además del motivo, fecha y referencias de evidencia. No basta con guardar nombres escritos libremente.
+El registro de auditoría debe conservar, como mínimo, el actorUserId autenticado de quien confirmó la venta, el de quien recibió/verificó la restitución, y —si se usa la excepción— el de quien la autorizó, además del motivo, fecha, installationId y referencias de evidencia. No basta con guardar nombres escritos libremente. La validación de identidad y permisos se rige por IAM-PWA-V2-001 y debe ejecutarse en el comando/transacción.
 
 La separación se aplica tanto a la cancelación de venta confirmada con reingreso como a la devolución física posterior a la transferencia de custodia. La inspección debe quedar documentada antes de determinar `AVAILABLE` o `VOIDED`.
 
-La asignación de estas capacidades a los roles concretos de identidad/autorización, así como sus índices/campos de persistencia, queda pendiente de alineación con el contrato de identidad, auditoría y el RCS. Este apartado no autoriza crear roles, stores ni campos en código.
+La asignación de estas capacidades a permisos atómicos y perfiles se rige por IAM-PWA-V2-001. Los índices/campos de persistencia quedan pendientes de alineación con el RCS. Este apartado no autoriza crear stores ni campos en código.
 
 ## 11. Referencias obligatorias por tipo de operación
 
@@ -335,4 +335,4 @@ Este contrato podrá proponerse para aprobación cuando:
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Borrador inicial de cancelación pre-despacho, devolución física y compensaciones parciales por pieza. | Histórico |
 | 0.2 | 2026-12-21 | Define que la custodia se transfiere al comprador al confirmar la venta; la carga/salida del predio es logística posterior. Sustituye la noción de cancelación pre-despacho por cancelación con restitución de custodia y reingreso compensatorio. | Histórico |
-| 0.3 | 2026-12-21 | Incorpora separación obligatoria de responsabilidades para recibir/verificar la restitución de custodia, excepción con autorización independiente y evidencia reforzada, capacidades funcionales mínimas y pruebas RET-T19 a RET-T23. Repara el salto de línea literal del registro de cambios. | Pendiente de revisión |
+| 0.3 | 2026-12-21 | Incorpora separación obligatoria de responsabilidades para recibir/verificar la restitución de custodia, excepción con autorización independiente y evidencia reforzada, capacidades funcionales mínimas y pruebas RET-T19 a RET-T23. Repara el salto de línea literal del registro de cambios. | Histórico |\n| 0.4 | 2026-12-21 | Vincula IAM-PWA-V2-001; exige atribución mediante actorUserId autenticado e instalación, y autorización dentro del comando/transacción para restituciones y devoluciones. | Pendiente de auditoría cruzada
