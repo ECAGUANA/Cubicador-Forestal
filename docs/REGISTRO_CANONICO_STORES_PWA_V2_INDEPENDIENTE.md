@@ -1,7 +1,7 @@
 # Registro Canónico de Stores — PWA V2 Independiente
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Estado:** PROPUESTA TÉCNICA — NO APROBADA PARA IMPLEMENTACIÓN  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
@@ -603,4 +603,4 @@ Este RCS podrá proponerse para aprobación cuando:
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Catálogo inicial de 11 stores para PWA V2 independiente y sin migración comercial V1. | Propuesta |
+| 0.1 | 2026-12-21 | Catálogo inicial de 11 stores para PWA V2 independiente y sin migración comercial V1. | Propuesta histórica |\n| 0.2 | 2026-12-21 | Incorpora `sales` y `saleLines`, separa la orden de la venta confirmada y alinea estados y transacciones con COM-PWA-V2-001. | Propuesta pendiente de auditoría |
