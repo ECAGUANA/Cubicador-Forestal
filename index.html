@@ -128,7 +128,7 @@
 <script src="./motor-matematico-v2.js"></script>
 <script>
 const DB_NAME='CubicadorForestalDB',DB_VERSION=1,STORE='state';let state={buyers:[],prices:{},sales:[],species:['Tajibo','Roble'],version:2};let draft=[];let db=null;
-const $=id=>document.getElementById(id);const num=id=>Number($(id).value);const fmt=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});const fmtPT=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:4});const money=n=>'Bs '+fmt(n);const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const $=id=>document.getElementById(id);const num=id=>Number($(id).value);const fmt=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});const fmtVolume=n=>{const v=Number(n||0),digits=Math.abs(v)>0&&Math.abs(v)<0.01?6:2;return v.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:digits});};const fmtPT=n=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:4});const money=n=>'Bs '+fmt(n);const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}let req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function load(){try{db=await openDB();if(db){let v=await new Promise((res,rej)=>{let tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).get('main');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(v)state=v}else{let v=localStorage.getItem('cubicador_state');if(v)state=JSON.parse(v)}}catch(e){console.warn(e);let v=localStorage.getItem('cubicador_state');if(v)state=JSON.parse(v)}state.buyers??=[];state.prices??={};state.sales??=[];state.species??=['Tajibo','Roble'];}
@@ -168,7 +168,7 @@ function emphasizeFormulaNumbers(html){
 }
 function calculationDetails(title,formula,lines,diagram=''){
  const rendered=emphasizeFormulaNumbers(mathDisplay(title));
- const legend=/smalian/i.test(title)?'DM y Dm = diámetros promedio en metros; L = longitud en metros; V = volumen en m³r; PT = pies tablares.':/doyle/i.test(title)?'D = diámetro menor sin corteza (pulg); L = longitud (pie); PT = pies tablares estimados.':/unodc/i.test(title)?'DAP = diámetro a 1,30 m (m); Hc = altura comercial (m); f = factor de forma; V = volumen (m³).':'E = espesor (m); A = ancho (m); L = longitud (m); V = volumen (m³); FC = factor comercial (PT/m³).';
+ const legend=/smalian/i.test(title)?'DM y Dm = diámetros promedio en metros; L = longitud en metros; V = volumen en m³r; PT = pies tablares.':/doyle/i.test(title)?'D = diámetro menor sin corteza (pulg); L = longitud (pie); PT = pies tablares estimados.':/unodc/i.test(title)?'DAP = diámetro a 1,30 m (m); Hc = altura comercial (m); f = factor de forma; V = volumen (m³).':/Método A/i.test(title)?'E = espesor aplicado en pulgadas; A = ancho en pulgadas; L = longitud en pies; PT = pies tablares.':'E = espesor (m); A = ancho (m); L = longitud (m); V = volumen (m³); FC = factor comercial (PT/m³).';
  const illustration=diagram?'<div class="calc-illustration" style="display:block!important;visibility:visible!important;width:100%;max-width:100%;margin:12px 0;position:static">'+diagram.replace('<div class="calc-illustration">','').replace(/<\/div>$/,'')+'</div>':'';
  if(/smalian/i.test(title)){
   const summary='<div class="smalian-simple-summary"><h3>Cómo se calculó esta pieza</h3><p>'+lines[0]+' '+lines[2]+'</p><p>'+lines[1]+' '+lines[3]+'</p><p>'+lines[4]+'</p><p>'+lines[6]+'</p><p class="smalian-simple-commercial">'+lines[7]+'</p></div>';
@@ -181,9 +181,9 @@ function calculationDetails(title,formula,lines,diagram=''){
  }else if(/doyle/i.test(title)){
   summaryLines=['Mediciones: '+lines[0], 'Conversión y promedio: '+lines[1]+' '+lines[2], 'Validación y longitud: '+lines[3]+' '+lines[4], 'Cálculo: '+lines[5]+' '+lines[6], lines[7]];
  }else if(/UNODC/i.test(title)){
-  summaryLines=['Medición: '+lines[0], 'Conversión y DAP: '+lines[1], 'Fórmula: '+lines[2], 'Sustitución y operación: '+lines[3]+' '+lines[4], lines[5]];
+  summaryLines=[lines[0],lines[1],lines[2],lines[3],lines[4],lines[5]];
  }else if(/Método A/i.test(title)){
-  summaryLines=[lines[0],lines[1],lines[2],lines[3],lines[5]];
+  summaryLines=[lines[0],lines[1],lines[2],lines[3],lines[4],lines[5]];
  }else if(/Método B/i.test(title)){
   summaryLines=[lines[0],lines[1],lines[2],lines[3],lines[4]];
  }else summaryLines=lines;
@@ -277,7 +277,7 @@ function calculateBoard(){
    calc=CubicadorMotorV2.methods.SAWN_METHOD_B({thickness:String(e),thicknessUnit:dimUnit,width:String(a),widthUnit:dimUnit,length:String(l),lengthUnit,commercialFactor:String(commercialFactor)});
    volume=exactNumber(calc.exactValue);pt=exactNumber(calc.commercial.exactValue);
    const E=displayRational(calc.normalized.thicknessM,2),A=displayRational(calc.normalized.widthM,2),L=displayRational(calc.normalized.lengthM,2);
-   const volumeDisplay=fmt(volume);
+   const volumeDisplay=fmtVolume(volume);
    const ptDisplay=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
    const formula='<span class="math-line"><b>1. Fórmula del volumen</b></span><span class="math-line">V = E × A × L</span><span class="math-line"><b>2. Fórmula comercial</b></span><span class="math-line">PT = V × FC</span>';
    details=calculationDetails('Método B',formula,[
@@ -288,7 +288,7 @@ function calculateBoard(){
     '<strong>Conversión comercial:</strong> PT = '+volumeDisplay+' m³ × '+fmt(commercialFactor)+' PT/m³ = <strong>'+ptDisplay+' PT</strong>. Se utiliza el volumen completo, sin redondearlo previamente.'
    ],sawnBoardDiagram(e,a,l,dimUnit,lengthUnit));
   }
-  $('boardResult').innerHTML='<strong>'+fmt(pt)+' PT</strong><div class="hint">'+(method==='A'?'Método A · PT directo':'Método B · '+fmt(volume)+' m³ × '+fmt(commercialFactor)+' PT/m³')+'</div>'+details;
+  $('boardResult').innerHTML='<strong>'+fmt(pt)+' PT</strong><div class="hint">'+(method==='A'?'Método A · PT directo':'Método B · '+fmtVolume(volume)+' m³ × '+fmt(commercialFactor)+' PT/m³')+'</div>'+details;
   return {pt,volume,calc,method,unit:$('cuartonUnit').value,thickness:e,width:a,length:l,commercialFactor};
  }catch(err){$('boardResult').innerHTML='<span style="color:#a33a2d">'+escapeHTML(err.message)+'</span>';return null;}
 }
@@ -322,17 +322,18 @@ function calculateTree(){
   const ptExact=CubicadorMotorV2.rational.mul(volumeRational,CubicadorMotorV2.decimal(String(commercial)));
   const volume=Number(volumeExact.numerator)/Number(volumeExact.denominator),pt=Number(ptExact.n)/Number(ptExact.d);
   const dapCm=Number(calc.normalized.dapM[0])/Number(calc.normalized.dapM[1])*100;
-  const dapM=dapCm/100,coefficient=0.7853981633974483,coefficientText='0.78539816339744830961566084581987572104929234984378';
+  const dapM=dapCm/100;
   const volumeShown=fmt(volume),ptShown=fmt(pt),n=(v)=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
   const dapShown=n(dapM),dapCmShown=n(dapCm),heightShown=n(height),factorShown=n(factor);
   const details=calculationDetails('UNODC · Árbol en pie','V = (π/4) × DAP² × Hc × f',[
    'Circunferencia medida: <strong>'+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+'</strong>, tomada a 1,30 m de altura.',
-   'DAP calculado: C ÷ π = <strong>'+dapCmShown+' cm</strong> = '+dapShown+' m.',
-   'V = (π/4) × DAP² × Hc × f; coeficiente mostrado: 0,79.',
-   'V = 0,79 × ('+dapShown+' m)² × '+heightShown+' m × '+factorShown+' = '+volumeShown+' m³.',
-   'Volumen: <strong>'+volumeShown+' m³</strong>. Conversión comercial: '+volumeShown+' m³ × '+fmt(commercial)+' PT/m³ = <strong>'+ptShown+' PT</strong>.'
+   'Conversión y DAP: C normalizada = '+n(circumferenceUnit==='cm'?circumference/100:circumference)+' m; DAP = C ÷ π = <strong>'+dapCmShown+' cm</strong> = '+dapShown+' m.',
+   'Fórmula: V = (π/4) × DAP² × Hc × f. El coeficiente π/4 se muestra como <strong>0,79</strong>; el motor conserva su precisión completa.',
+   'Sustitución: V = 0,79 × ('+dapShown+' m)² × '+heightShown+' m × '+factorShown+'. Los valores visibles están redondeados; no se reutilizan para calcular.',
+   'Volumen obtenido: <strong>'+volumeShown+' m³</strong> (resultado calculado con valores internos de precisión completa).',
+   'Conversión comercial: '+volumeShown+' m³ × '+fmt(commercial)+' PT/m³ = <strong>'+ptShown+' PT</strong>.'
   ],treeDiagram(dapCm,circumference,height,circumferenceUnit));
-  $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">DAP calculado: '+fmt(dapCm)+' cm · '+commercialVolume+' m³ × '+fmt(commercial)+' PT/m³ = '+ptShown+' PT</div>'+details;
+  $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">DAP calculado: '+fmt(dapCm)+' cm · '+fmt(volume)+' m³ × '+fmt(commercial)+' PT/m³ = '+ptShown+' PT</div>'+details;
   return {calc,volume,pt,volumeExact,commercialExact:{numerator:ptExact.n.toString(),denominator:ptExact.d.toString()},dap:dapCm,circumference,circumferenceUnit,height,formFactor:factor,commercialFactor:commercial};
  }catch(e){$('treeResult').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
 }
