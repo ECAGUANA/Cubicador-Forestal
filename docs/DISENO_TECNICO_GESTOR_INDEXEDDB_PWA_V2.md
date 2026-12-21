@@ -144,7 +144,7 @@ La validación de pertenencia y unicidad debe realizarse dentro de la misma tran
 
 ## 6. Metadatos técnicos en `meta`
 
-**Contrato canónico RCS-PWA-V2-INDEPENDIENTE v0.3:** `meta` es el store de control compartido del MVP. Toda transacción mutante de aplicación debe incluirlo en modo `readwrite`, validar `maintenance.status` y `fencingToken` dentro de esa transacción. `recoveryEpoch` no forma parte del RCS independiente v0.3 y no debe exigirse hasta que se apruebe su incorporación. Si la transacción modifica datos cubiertos por snapshots, debe incrementar `dataGeneration` atómicamente. Las operaciones de mantenimiento también escriben en `meta`. No se crea `coordination`.
+**Contrato canónico RCS-PWA-V2-INDEPENDIENTE v0.4:** `meta` es el store de control compartido del MVP. Toda transacción mutante de aplicación debe incluirlo en modo `readwrite`, validar `maintenance.status` y `fencingToken` dentro de esa transacción. `recoveryEpoch` no forma parte del RCS independiente v0.3 y no debe exigirse hasta que se apruebe su incorporación. Si la transacción modifica datos cubiertos por snapshots, debe incrementar `dataGeneration` atómicamente. Las operaciones de mantenimiento también escriben en `meta`. No se crea `coordination`.
 
 Cada valor se almacena como registro `{ key, value }`. El gestor puede garantizar la existencia de claves técnicas, pero no debe sobrescribir estados de negocio o migración ya existentes.
 
@@ -366,7 +366,7 @@ Las pruebas deben ejecutarse en navegadores objetivo reales, incluyendo interrup
 2. Decidir si `pieceCode` es globalmente único o requiere clave compuesta.
 3. Definir normalización de nombres y si especies/compradores pueden tener nombres duplicados.
 4. Definir si una orden puede contener dos líneas para la misma pieza.
-5. Propagar y probar RCS-PWA-V2-INDEPENDIENTE v0.3: los 13 stores, `meta` en todas las transacciones mutantes, `dataGeneration` global, índices únicos y esquema de `commandReceipts`; medir la contención.
+5. Propagar y probar RCS-PWA-V2-INDEPENDIENTE v0.4: los 13 stores, `meta` en todas las transacciones mutantes, `dataGeneration` global, índices únicos y esquema de `commandReceipts`; medir la contención.
 6. Definir el catálogo inicial de especies y la política de normalización de nombres.
 7. Definir el contrato de backup/restauración de la única base V2, incluida la conservación/renovación del `fencingToken` y la decisión sobre `recoveryEpoch`.
 8. Verificar soporte real de opciones de durabilidad y APIs de navegador; no asumir compatibilidad uniforme.
