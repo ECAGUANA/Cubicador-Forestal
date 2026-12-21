@@ -1,7 +1,7 @@
 # Contrato del libro de inventario y estados de piezas — PWA V2 independiente
 
 **ID:** INV-PWA-V2-001  
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Estado:** PROPUESTA NORMATIVA — PENDIENTE DE AUDITORÍA Y APROBACIÓN  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base:** `CubicadorForestalV2DB`  
