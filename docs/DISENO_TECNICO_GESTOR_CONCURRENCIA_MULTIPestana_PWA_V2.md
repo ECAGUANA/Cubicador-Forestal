@@ -300,6 +300,8 @@ El protocolo de activación A3 usa una base de control separada y una base de do
 
 BroadcastChannel solo acelera notificaciones; no es barrera ni prueba de cierre. La autoridad durable es el registro de control, combinado con el fencing transaccional de `meta` en cada base. El protocolo requiere prototipo con pestañas suspendidas, crashes y carreras de comandos antes de aprobación.
 
+**Prerequisito de compatibilidad legado:** el shell V1 actualmente instalado no debe presumirse capaz de consultar el registro de control ni de validar `RETIRED_READ_ONLY`. Antes de migración real se requiere una versión puente de PWA/Service Worker que implemente el gate de control. Debe verificarse que no quedan clientes offline, suspendidos o con caché antigua capaces de escribir sin el gate. Si no se puede demostrarlo, la migración se bloquea; BroadcastChannel o un cambio de versión IndexedDB no sustituyen esta garantía.
+
 ## 10. Coordinación con migración V1 → V2
 
 La migración requiere exclusión global y bloqueo de comandos de negocio.
