@@ -1,5 +1,8 @@
 # Modelo de datos y migración — Cubicador Forestal PWA V2
 
+
+> **Nota de aplicabilidad para PWA V2 independiente:** este documento pertenece al diseño anterior orientado a migración V1→V2. Se conserva como referencia histórica de entidades de dominio y hallazgos del modelo legado, pero **no es el esquema físico ni la autoridad comercial de la arquitectura independiente**. No ejecutar su plan de migración ni crear sus stores de migración. Para la nueva arquitectura prevalecen la enmienda de base independiente, el Registro Canónico RCS v0.3, el contrato COM-PWA-V2-001 y el contrato INV-PWA-V2-001. En particular, la orden y la venta son entidades separadas; el antiguo estado `SalesOrder.CONFIRMED` no sustituye a `Sale`. V2 inicia vacía y no importa datos comerciales V1.
+
 **Estado:** decisiones funcionales 1–5 aprobadas; auditoría técnica y plan de migración pendientes  
 **Rama:** `feature/pwa-v2-motor-matematico`  
 **Ámbito:** exclusivamente PWA. No modifica ni describe el proyecto Android.
