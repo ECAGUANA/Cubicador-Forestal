@@ -1,7 +1,7 @@
 # Contrato de órdenes, ventas y líneas comerciales — PWA V2
 
 **Identificador:** COM-PWA-V2-001  
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** PROPUESTA NORMATIVA — separación orden/venta aprobada; contrato pendiente de auditoría y aprobación técnica  
 **Rama:** `architecture/pwa-v2-independent`  
 **Ámbito:** Cubicador Forestal PWA V2 independiente. No aplica al proyecto Android.
@@ -197,7 +197,7 @@ En la misma transacción deben:
 
 1. Crear una entidad `Sale` con ID propio, referencia única a la orden, cliente y snapshots comerciales.
 2. Crear una `SaleLine` por cada línea confirmada, copiando los valores comerciales y referencias aprobados.
-3. Crear una operación `SALE_ISSUE` y sus líneas `OUT` en el libro único de inventario para todas las piezas vendidas.
+3. Crear una operación `SALE_ISSUE` y sus líneas `OUT` en el libro único de inventario para todas las piezas vendidas; la operación referencia `referenceType = SALE` y `referenceId = saleId`.
 4. Actualizar las proyecciones de estado de las piezas a `SOLD`.
 5. Marcar la orden como convertida/terminal según el estado definitivo aprobado.
 6. Registrar eventos de auditoría correlacionados para orden, venta y operación de inventario.
@@ -274,7 +274,7 @@ La separación lógica requiere reflejo físico explícito. La propuesta de stor
 
 | Store | Función |
 |---|---|
-| `salesOrders` | Cabeceras de órdenes no convertidas y su estado |
+| `salesOrders` | Cabeceras de órdenes en todos sus estados, incluida la conversión |
 | `salesOrderLines` | Líneas preliminares de cada orden |
 | `sales` | Cabeceras de ventas confirmadas |
 | `saleLines` | Snapshots de líneas confirmadas |
@@ -294,12 +294,12 @@ El Registro Canónico v0.2 ya incorpora `sales` y `saleLines`; la auditoría deb
 
 | Comando | Stores mínimos adicionales/afectados | Invariante |
 |---|---|---|
-| Crear orden | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `auditEvents`, `commandReceipts` | No crea venta ni mueve inventario |
-| Editar orden | `meta`, `salesOrders`, `salesOrderLines`, `auditEvents`, `commandReceipts` | Solo estado editable; piezas/cálculos válidos |
+| Crear orden | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Valida cliente y referencias de piezas/cálculos dentro de la transacción; no crea venta ni mueve inventario |
+| Editar orden | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Solo estado editable; valida cliente y piezas/cálculos si se modifican |
 | Reservar orden | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Reserva total o ninguna |
 | Liberar reserva | mismos stores de reserva | Libera solo reservas propias |
 | Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | Sin venta ni salida |
-| Cancelar orden reservada | stores de orden + piezas + libro de inventario | Liberación total y cancelación atómicas |
+| Cancelar orden reservada | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Liberación total de reservas propias y cancelación atómicas |
 | Confirmar venta | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Venta, snapshots, salida y conversión de orden atómicos |
 | Consultar ventas | `sales`, `saleLines` y referencias | Solo lectura; no reconstruye ventas desde órdenes |
 
@@ -386,4 +386,4 @@ La propuesta del Registro Canónico ya incorpora `sales` y `saleLines` y sustitu
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |\n| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS v0.2. | Pendiente de auditoría |
+| 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |\n| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS v0.2. | Pendiente de auditoría |\n| 0.3 | 2026-12-21 | Completa referencias de inventario y matrices de transacción para validación de referencias y cancelación de órdenes reservadas. | Pendiente de auditoría |
