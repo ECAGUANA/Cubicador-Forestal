@@ -137,7 +137,7 @@ Los estados transitorios de UI (`SUBMITTING`, `WAITING`, `UNKNOWN`) no son estad
 ### 5.3 Reintento
 
 Al recibir un comando:
-1. abrir transacción readwrite que incluya `commandReceipts` y todos los stores de dominio implicados;
+1. abrir transacción readwrite que incluya obligatoriamente `meta`, `commandReceipts` y todos los stores de dominio implicados;
 2. buscar `commandId`;
 3. si existe y fingerprint, tipo y versión coinciden, devolver el resultado previamente confirmado sin volver a ejecutar escrituras;
 4. si existe pero alguno de esos campos difiere, abortar y devolver `IDEMPOTENCY_KEY_REUSE_CONFLICT`;
@@ -157,7 +157,7 @@ Secuencia:
 1. Validar envelope y fingerprint fuera de la transacción.
 2. Comprobar que el modelo activo es V2 y que la base es compatible.
 3. Determinar stores requeridos según tipo de comando.
-4. Abrir transacción readwrite sobre esos stores + `commandReceipts).
+4. Abrir transacción readwrite sobre `meta` + esos stores + `commandReceipts`.
 5. Buscar recibo por `commandId`.
 6. Resolver idempotencia o continuar.
 7. Leer entidades y verificar invariantes dentro de la transacción.
@@ -186,7 +186,7 @@ Para errores, devolver un objeto tipado sin `committed: true`; el consumidor no 
 
 ## 7. Atomicidad por operación de negocio
 
-Los siguientes son conjuntos mínimos de stores. La lista definitiva se debe contrastar con el contrato de cada comando.
+Los siguientes son conjuntos mínimos. **Por decisión RCS v0.3, `meta` es obligatorio en modo `readwrite` para cada fila**, además de los stores específicos indicados. `commandReceipts` también se incluye cuando el comando está sujeto a idempotencia.
 
 | Comando | Stores mínimos | Resultado indivisible |
 |---|---|---|
@@ -198,6 +198,8 @@ Los siguientes son conjuntos mínimos de stores. La lista definitiva se debe con
 | Confirmar venta | `commandReceipts`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents` | Orden confirmada + snapshots + SALE_ISSUE/OUT + SOLD + auditoría + recibo |
 | Anular venta/revertir | stores comerciales e inventario relacionados | Documento original preservado + compensación + auditoría + recibo |
 | Baja lógica de pieza | `commandReceipts`, `pieces`, `auditEvents` y stores necesarios para validar movimientos | Baja lógica autorizada + auditoría + recibo |
+
+**Invariante global de tabla:** todas las filas anteriores incluyen `meta` en `readwrite`, incluso cuando no se repite en la columna de stores mínimos. En esa misma transacción se comprueba el estado de mantenimiento y se incrementa `dataGeneration` si se altera cualquier dato cubierto por snapshot. La lectura/escritura de `meta` debe formar parte del alcance real de IndexedDB, no ser una comprobación previa separada.
 
 **Nota sobre proyecciones:** si `Piece.status` se almacena para consultas, es una proyección materializada del libro de movimientos. Debe actualizarse dentro de la misma transacción que agrega el movimiento. Una tarea de reconciliación podrá detectar divergencias; no debe corregirlas silenciosamente.
 
@@ -265,7 +267,7 @@ La migración masiva usa el mismo principio, pero conserva su propio `migrationI
 - un mismo ID determinista con contenido diferente produce conflicto y detiene el lote;
 - la activación global V2 sigue siendo una transacción final separada, solo después de todas las conciliaciones.
 
-**Pendiente de arquitectura:** definir si los recibos de lote viven en un store `migrationBatches` dedicado o dentro de `meta` con claves por lote. No mezclar recibos de comandos de usuario con estado de migración masiva sin una decisión explícita.
+**Contrato canónico RCS v0.3:** los checkpoints/recibos de lotes pertenecen exclusivamente a `migrationBatches`; no se duplican en `meta` ni en `commandReceipts`. Las transacciones de migración que escriben estado durable incluyen `meta` y los stores de migración/destino que correspondan. La lectura/validación de fencing y el checkpoint del lote se confirman atómicamente con los registros convertidos cuando comparten base.
 
 ## 11. Auditoría y orden causal
 
@@ -348,7 +350,8 @@ Las pruebas deben ejecutarse con IndexedDB real en navegadores objetivo y dos pe
 
 ### 15.1 Pendientes bloqueantes
 
-1. Aprobar el store adicional `commandReceipts` y su política de retención/backup.
+1. Propagar la inclusión obligatoria de `meta` y el incremento global atómico de `dataGeneration` a todas las mutaciones y pruebas.
+2. Aprobar el store adicional `commandReceipts` y su política de retención/backup.
 2. Definir canonicalización y algoritmo/versionado de `payloadFingerprint`, coordinado con backups.
 3. Definir si `commandId` es UUID aleatorio global o clave compuesta; la propuesta actual usa UUID global por base.
 4. Definir catálogo cerrado de comandos y versión de contrato por comando.
