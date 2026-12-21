@@ -189,7 +189,7 @@ Para errores, devolver un objeto tipado sin `committed: true`; el consumidor no 
 
 ## 7. Atomicidad por operación de negocio
 
-Los siguientes son conjuntos mínimos. **Por decisión RCS-PWA-V2-INDEPENDIENTE v0.4, `meta` es obligatorio en modo `readwrite` para cada fila**, además de los stores específicos indicados. `commandReceipts` también se incluye cuando el comando está sujeto a idempotencia.
+Los siguientes son conjuntos mínimos. **Por decisión RCS-PWA-V2-INDEPENDIENTE v0.5, `meta` es obligatorio en modo `readwrite` para cada fila**, además de los stores específicos indicados. `commandReceipts` también se incluye cuando el comando está sujeto a idempotencia.
 
 | Comando | Stores mínimos | Resultado indivisible |
 |---|---|---|
@@ -271,7 +271,7 @@ La migración masiva usa el mismo principio, pero conserva su propio `migrationI
 - un mismo ID determinista con contenido diferente produce conflicto y detiene el lote;
 - la activación global V2 sigue siendo una transacción final separada, solo después de todas las conciliaciones.
 
-**Contrato canónico RCS-PWA-V2-INDEPENDIENTE v0.4:** los checkpoints/recibos de lotes pertenecen exclusivamente a `migrationBatches`; no se duplican en `meta` ni en `commandReceipts`. Las transacciones de migración que escriben estado durable incluyen `meta` y los stores de migración/destino que correspondan. La lectura/validación de fencing y el checkpoint del lote se confirman atómicamente con los registros convertidos cuando comparten base.
+**Contrato canónico RCS-PWA-V2-INDEPENDIENTE v0.5:** los checkpoints/recibos de lotes pertenecen exclusivamente a `migrationBatches`; no se duplican en `meta` ni en `commandReceipts`. Las transacciones de migración que escriben estado durable incluyen `meta` y los stores de migración/destino que correspondan. La lectura/validación de fencing y el checkpoint del lote se confirman atómicamente con los registros convertidos cuando comparten base.
 
 ## 11. Auditoría y orden causal
 
