@@ -344,7 +344,7 @@ Estas pruebas están definidas, no ejecutadas.
 
 | ID | Cuestión | Por qué importa |
 |---|---|---|
-| INV-P01 | Confirmar el modelo de venta: orden confirmada = venta o entidad separada. | Determina referencias y transacciones comerciales. |
+| INV-P01 | Resuelto por COM-PWA-V2-001: orden y venta son entidades separadas; la venta se crea únicamente al confirmar comercialmente la orden. | Requiere que las transacciones de confirmación incluyan `sales` y `saleLines`; el contrato comercial y el RCS deben permanecer alineados. |
 | INV-P02 | Definir política exacta de devoluciones, anulaciones pre-despacho y reversión parcial. | Evita reingresar stock sin retorno físico. |
 | INV-P03 | Definir secuencia durable por pieza para ordenar movimientos y detectar huecos. | Timestamp/UUID no bastan para reconstrucción. |
 | INV-P04 | Definir si lotId es entidad propia o identificador descriptivo externo. | Evita inventario paralelo por lote. |
@@ -357,7 +357,7 @@ Estas pruebas están definidas, no ejecutadas.
 ## 16. Criterio de aprobación
 
 Podrá proponerse aprobación cuando:
-- la semántica de venta/orden esté resuelta;
+- la separación orden/venta definida en COM-PWA-V2-001 esté reflejada coherentemente en el RCS y en las transacciones de confirmación;
 - las transiciones y compensaciones estén cerradas;
 - la secuencia por pieza sea durable y verificable;
 - el contrato físico del RCS refleje este documento;
@@ -373,3 +373,4 @@ Podrá proponerse aprobación cuando:
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Primer contrato del libro único de inventario y estados de piezas para PWA V2 independiente. | Pendiente de auditoría |
+| 0.2 | 2026-12-21 | Resuelve INV-P01 por referencia a COM-PWA-V2-001; la venta confirmada es entidad separada y su salida de inventario debe ser atómica con `Sale` y `SaleLine`. | Pendiente de auditoría |
