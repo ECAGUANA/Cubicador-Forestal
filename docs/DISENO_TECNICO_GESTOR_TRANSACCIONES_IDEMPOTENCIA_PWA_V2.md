@@ -1,10 +1,10 @@
 # Diseño técnico — Gestor de transacciones e idempotencia PWA V2
 
 **Estado:** propuesta de diseño para revisión; alineación comercial actualizada; no implementada ni aprobada para producción  
-**Ámbito:** exclusivamente Cubicador Forestal PWA V2  
-**Rama objetivo:** `feature/pwa-v2-motor-matematico`  
+**Ámbito:** exclusivamente Cubicador Forestal PWA V2 independiente  
+**Rama objetivo:** `architecture/pwa-v2-independent`  
 **Documento relacionado:** `DISENO_TECNICO_GESTOR_INDEXEDDB_PWA_V2.md`  
-**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.3; el RCS histórico de la arquitectura de migración no es autoridad para la base independiente.  
+**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.4; el RCS histórico de la arquitectura de migración no es autoridad para la base independiente.  
 **Base funcional:** decisiones aprobadas y especificación técnica de integridad/migración A1  
 **Restricciones:** no modificar `main), motor matemático, `index.html) ni datos locales. Android queda fuera del alcance.
 
