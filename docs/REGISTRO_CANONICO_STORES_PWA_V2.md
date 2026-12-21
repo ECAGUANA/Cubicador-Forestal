@@ -1,8 +1,8 @@
 # Registro Canónico de Stores — Cubicador Forestal PWA V2
 
 **Identificador:** RCS-PWA-V2-001  
-**Versión:** 0.2  
-**Estado:** propuesta documental revisada; NO aprobada para implementación  
+**Versión:** 0.3  
+**Estado:** decisiones RCS-01 y legacyState resueltas documentalmente; registro aún NO aprobado para implementación  
 **Fecha:** 2026-12-21  
 **Rama:** `feature/pwa-v2-motor-matematico`  
 **Ámbito:** exclusivamente Cubicador Forestal PWA V2. Android queda fuera del alcance.
@@ -63,17 +63,17 @@ Las claves e índices indicados son propuestas de diseño. No deben convertirse 
 
 | Store | Clase | Clave primaria propuesta | Índices propuestos | Propietario | Mutabilidad y restricciones |
 |---|---|---|---|---|---|
-| `meta` | Control/técnico | `key` | Ninguno | Gestor IndexedDB + coordinación bajo contrato de propiedad | Registros clave/valor; contiene versión, modelo activo, estado migración, instalación y potencialmente control de mantenimiento/dataGeneration. |
+| `meta` | Control/técnico | `key` | Ninguno | Gestor IndexedDB + coordinación bajo contrato de propiedad | Store de control compartido elegido para MVP PWA V2: versión, modelo activo, estado migración, instalación, mantenimiento/fencing, recoveryEpoch y dataGeneration. Todas las transacciones mutantes de aplicación incluyen `meta` en modo readwrite. |
 | `commandReceipts` | Control/idempotencia | `commandId` | `commandType`; `installationId`; `committedAt`; `resultId` (índice opcional sujeto a patrón de consulta) | Gestor de transacciones | Insertar/consultar dentro de la misma transacción que los efectos del comando; campos alineados con el contrato de recibo; retención pendiente. |
 
-**Regla de control compartido:** toda transacción mutante debe incluir el store de control elegido y comprobar el estado de mantenimiento dentro de esa misma transacción. La adquisición/liberación de mantenimiento debe solaparse transaccionalmente con el mismo store. La propuesta provisional es usar `meta`; no se crea `coordination` como segundo store salvo decisión documentada que justifique cambiar el contrato.
+**Decisión RCS-01 — RESUELTA:** se adopta `meta` como store de control compartido para el MVP PWA V2. Toda transacción mutante de aplicación incluye `meta` en modo `readwrite`, lee y valida el estado de mantenimiento/recoveryEpoch y, cuando modifica datos cubiertos, incrementa `dataGeneration` en la misma transacción. La adquisición, renovación, recuperación y finalización de mantenimiento también escriben `meta`. El solapamiento de alcance fuerza serialización transaccional entre comandos y mantenimiento. No se crea `coordination` en el esquema base. Esta decisión prioriza una barrera de integridad simple y demostrable sobre el paralelismo de escrituras; el coste de contención global debe medirse antes de aprobación final. Cambiar a `coordination` requeriría una nueva decisión y actualización coordinada de todos los diseños.
 
 ### 3.3 Stores de legado y migración
 
 | Store | Clase | Clave primaria propuesta | Índices propuestos | Propietario | Mutabilidad y restricciones |
 |---|---|---|---|---|---|
 | `state` | Legado V1 | `key` (registro conocido `main`) | Ninguno | Adaptador de lectura legado | Preservar sin mutar ni eliminar durante migración V2. |
-| `legacyState` | Legado/snapshot | `snapshotId` (PK, UUID/ID estable de snapshot) | `sourceId`; `capturedAt`; `sourceFingerprint` | Migración/backup | Cada snapshot es inmutable y único; varios snapshots de una misma fuente pueden coexistir. Debe identificar backup/fuente, formato, hash, fecha y resultado de validación. No sustituye ni modifica `state/main`. |
+| `legacyState` | Legado/snapshot | `key` (keyPath físico exigido por A1; valor igual a `snapshotId`) | `snapshotId` (identificador lógico único); `sourceId`; `capturedAt`; `sourceFingerprint` | Migración/backup | Cada snapshot es inmutable y único. `key` y `snapshotId` contienen el mismo UUID estable para mantener compatibilidad con A1 y permitir trazabilidad semántica. Varios snapshots de una misma fuente pueden coexistir. No sustituye ni modifica `state/main`. |
 | `migrationRuns` | Migración/control | `migrationId` | `status`; `startedAt`; `sourceFingerprint` | Motor de migración | Un registro por intento; permanece como evidencia auditable después de COMMITTED. No se purga por cierre del proceso. |
 | `migrationBatches` | Migración/control | `batchId` (PK estable) | `migrationId`; `batchNumber`; `status`; `fencingToken` | Motor de migración | Checkpoint/recibo de lote; unicidad lógica de `[migrationId, batchNumber]` validada transaccionalmente hasta que se apruebe una clave compuesta. Permanece como evidencia después de COMMITTED. |
 | `migrationRecords` | Migración/procedencia | `migrationRecordId` (ID estable) | `migrationId`; `sourceRecordKey`; `targetRecordId`; `disposition` | Motor de migración | Mapa fuente→destino y disposición; se conserva como evidencia auditable durable después de COMMITTED. La unicidad de fuente por migración se valida transaccionalmente. |
@@ -93,7 +93,7 @@ Las claves e índices indicados son propuestas de diseño. No deben convertirse 
 
 ## 4. Contrato mínimo de control en `meta`
 
-La propuesta provisional es almacenar registros `{ key, value }` para:
+El contrato adoptado para el MVP es almacenar registros `{ key, value }` para:
 
 | Clave | Contenido conceptual | Escritura/autoridad |
 |---|---|---|
@@ -108,7 +108,7 @@ La propuesta provisional es almacenar registros `{ key, value }` para:
 | `recoveryEpoch` | Época de recuperación que invalida tokens emitidos antes de una restauración | Coordinador de restauración, incrementada bajo protocolo exclusivo y nunca restaurada desde el snapshot antiguo |
 | `dataGeneration` | Contador global monotónico de cambios durables V2 | Primitiva común de comando, incrementada dentro de toda transacción mutante que altere datos incluidos en snapshot |
 
-La propuesta v0.2 recomienda `dataGeneration` global para simplificar la demostración de snapshot consistente. Cada transacción mutante debe leer y actualizar el registro en `meta` dentro de la misma transacción que modifica los datos. Esto introduce contención global y debe medirse en prototipo. Para restauración, no se confiará en el `nextFencingToken` del snapshot: el proceso debe establecer una nueva `recoveryEpoch` bajo exclusión y emitir tokens en una secuencia nueva. La viabilidad de persistir esa época fuera del conjunto restaurado y el protocolo exacto siguen pendientes de prueba; no se declara resuelto solo por añadir los campos.
+**Decisión RCS-01:** se adopta `dataGeneration` global para el MVP, como contador monotónico que simplifica la invalidación de proyecciones y la demostración de snapshot consistente. Cada transacción mutante que altere datos incluidos en el snapshot debe leer e incrementar el registro en `meta` dentro de la misma transacción que modifica esos datos. Esto serializa escrituras que comparten `meta` y puede introducir contención global; el rendimiento debe medirse en prototipo antes de aprobación final. Para restauración, no se confiará en el `nextFencingToken` del snapshot: el proceso debe establecer una nueva `recoveryEpoch` bajo exclusión y emitir tokens en una secuencia nueva. La viabilidad de persistir esa época fuera del conjunto restaurado y el protocolo exacto siguen pendientes de prueba; no se declara resuelto solo por añadir los campos.
 
 ### 4.1 Propiedad y escritura de claves de `meta`
 
@@ -126,7 +126,7 @@ Toda actualización debe modificar únicamente la clave propia mediante `put({ke
 
 ## 5. Reglas transaccionales y de propiedad
 
-1. **Contrato propuesto, pendiente de aprobación RCS-01:** toda transacción mutante incluye `meta`, `commandReceipts` cuando corresponda y todos los stores de dominio afectados. `meta` debe ser el store común que se solapa con adquisición/renovación/finalización de mantenimiento; la comprobación del bloqueo y la escritura de dominio ocurren dentro de la misma transacción.
+1. **Contrato adoptado para el MVP (RCS-01):** toda transacción mutante incluye `meta` en modo `readwrite`, `commandReceipts` cuando corresponda y todos los stores de dominio afectados. La lectura/validación de mantenimiento, la escritura de dominio y el incremento de `dataGeneration` ocurren dentro de esa misma transacción cuando corresponda. La adquisición/renovación/finalización de mantenimiento también escribe `meta`, garantizando solapamiento transaccional.
 2. Validación de precondiciones, lectura de estado, escritura de dominio, auditoría, recibo idempotente y actualización de `dataGeneration` deben ocurrir atómicamente cuando formen parte del mismo comando. La primitiva común rechaza comandos si `maintenance` está activo o si el `recoveryEpoch`/fencing token no corresponde.
 3. La adquisición, renovación y finalización de mantenimiento usan transacciones readwrite sobre `meta`.
 4. Cada etapa/lote exclusivo verifica `maintenanceId` y `fencingToken` dentro de la transacción que escribe.
@@ -166,7 +166,7 @@ Los snapshots/backups de origen que todavía contengan ventas de prueba se prese
 
 - Si la instalación conserva `state/main`, el backup `V2_FULL` debe incluirlo como snapshot legado opaco, sin normalizar ni modificar. Si no existe, el manifiesto declara `legacySourcePresent = false` y la razón/estado de origen conocido; no se inventa un snapshot.
 - Si existe `legacyState`, `V2_FULL` incluye todos los snapshots preservados y sus metadatos de procedencia. `legacyState` no sustituye automáticamente a `state/main`; ambos se incluyen cuando ambos existen.
-- `legacyState` almacena snapshots identificados por `snapshotId`, con `sourceId`, `sourceFormat`, `capturedAt`, `sourceFingerprint`, hash del archivo/fuente cuando exista, resultado de validación y referencia a backup externo. Los campos definitivos requieren esquema detallado.
+- `legacyState` conserva el keyPath físico `key` exigido por A1. Para cada registro, `key` debe ser exactamente igual al campo `snapshotId` (UUID estable); `snapshotId` es el identificador lógico usado por contratos, manifiestos y referencias. No se cambia el keyPath ni se requiere recrear el object store. Cada snapshot incluye `sourceId`, `sourceFormat`, `capturedAt`, `sourceFingerprint`, hash de archivo/fuente cuando exista, resultado de validación y referencia a backup externo.
 - Los cuatro stores de evidencia de migración (`migrationRuns`, `migrationBatches`, `migrationRecords`, `migrationIssues`) forman parte de `V2_FULL` cuando existen. No se excluyen por estar la migración en estado COMMITTED.
 - `MIGRATION_RECOVERY` sigue siendo un paquete adicional para checkpoints, estado temporal y datos necesarios para reanudar un proceso incompleto. No sustituye la evidencia durable incluida en `V2_FULL`.
 - Staging no comprometido no se incluye como dato operativo V2; se preserva únicamente en `MIGRATION_RECOVERY` o `DIAGNOSTIC_STAGING`.
@@ -211,14 +211,14 @@ Los stores de evidencia de migración que se incluyan en `V2_FULL` no se purgan 
 
 | ID | Decisión pendiente | Opciones / tensión | Recomendación de trabajo (no aprobación) |
 |---|---|---|---|
-| RCS-01 | Store de control | `meta` compartido vs `coordination` dedicado | Mantener `meta` provisional y exigirlo en toda transacción mutante; prototipo de contención antes de cerrar. |
+| RCS-01 | Store de control | `meta` compartido vs `coordination` dedicado | **RESUELTA:** `meta` compartido para el MVP; todas las mutaciones incluyen `meta` readwrite; `dataGeneration` global; medir contención antes de aprobación final. |
 | RCS-02 | Checkpoints de lotes | `migrationBatches` vs claves dentro de `meta` | Preferir `migrationBatches` por claridad; una única fuente autoritativa de recibos. |
 | RCS-03 | Staging | Store genérico, stores paralelos o base paralela | Prototipar base temporal/paralela; evitar exposición accidental de registros parciales. |
 | RCS-04 | Persistencia de procedencia/anomalías | `migrationRecords`/`migrationIssues` permanentes o exportación externa tras cierre | Conservar hasta aprobación de política de auditoría/retención; no purgar por defecto. |
 | RCS-05 | Entidad de venta | Orden confirmada como venta vs stores `sales` separados | Resolver semántica documental y requisitos de reportes antes de agregar stores. |
 | RCS-06 | Claves e índices | Unicidad de `pieceCode`, normalización `nameKey`, líneas duplicadas | Definir reglas de negocio y probarlas con corpus; no imponer índices únicos prematuramente. |
-| RCS-07 | Fencing tras restauración | Cómo establecer época nueva sin confiar en token del snapshot | Prototipar `recoveryEpoch` externo al conjunto restaurado o un mecanismo equivalente de autoridad monotónica. |
-| RCS-08 | `dataGeneration` | Global recomendado vs por dominio | Prototipar contador global compartido en `meta`; medir contención y probar cobertura total de mutaciones. |
+| RCS-07 | Fencing tras restauración | Cómo establecer época nueva sin confiar en token del snapshot | **ABIERTA:** el store de control es `meta`; falta definir/probar cómo persistir `recoveryEpoch` fuera del snapshot restaurado o establecer autoridad monotónica equivalente. |
+| RCS-08 | `dataGeneration` | Global vs por dominio | **RESUELTA PARA MVP:** contador global dentro de `meta`, incrementado en toda transacción mutante cubierta; medir contención y probar cobertura total. |
 | RCS-09 | Retención de recibos | Retención indefinida vs compactación/exportación | No purgar hasta definir ventana de reintento, backup y auditoría. |
 | RCS-10 | Versión exacta de esquema | Versión 2 propuesta; código y stores actuales deben inspeccionarse antes | No fijar número definitivo en este documento. |
 
@@ -274,7 +274,7 @@ Una vez que este registro sea revisado y aprobado, los documentos subordinados d
 1. Referenciar este registro como fuente única del catálogo de stores.
 2. Eliminar tablas de stores duplicadas o marcarlas como vistas parciales con referencia explícita.
 3. Reconciliar todos los nombres, claves, índices y propiedades.
-4. Incorporar `meta` como store de control común en las transacciones mutantes, si RCS-01 se aprueba.
+4. Propagar la decisión RCS-01: incluir `meta` en todas las transacciones mutantes y aplicar el incremento atómico de `dataGeneration`.
 5. Incorporar `commandReceipts` en IndexedDB y backup V2, si se aprueba.
 6. Alinear los stores de migración, staging y sus perfiles de backup.
 7. Mantener los estados de ventas de prueba excluidos del modelo operativo.
@@ -302,4 +302,5 @@ Documentos afectados:
 ## 14. Registro de cambios
 
 - **v0.1:** consolida los stores operativos, técnicos, legados y de migración; define perfiles de backup/recuperación, matriz de inclusión, transacciones mínimas, decisiones abiertas y pruebas de conformidad.
-- **v0.2:** corrige los campos/índices de `commandReceipts`; define conservación de evidencia de migración y snapshots de legado; separa staging como alternativa no aprobada; amplía perfiles, propiedad de `meta`, `dataGeneration`, recuperación/fencing, matriz por etapas y jerarquía normativa A1. Mantiene decisiones técnicas sujetas a prototipo y aprobación.
+- **v0.2:** corrige los campos/índices de `commandReceipts`; define conservación de evidencia de migración y snapshots de legado; separa staging como alternativa no aprobada; amplía perfiles, propiedad de `meta`, `dataGeneration`, recuperación/fencing, matriz por etapas y jerarquía normativa A1.
+- **v0.3:** resuelve RCS-01 adoptando `meta` como store de control compartido y `dataGeneration` global para el MVP; todas las transacciones mutantes incluyen `meta` readwrite. Resuelve la identidad de `legacyState` sin contradecir A1: `key` se mantiene como keyPath físico y debe ser igual a `snapshotId`, que actúa como identificador lógico. Las decisiones siguen sujetas a propagación, prototipos y aprobación final; no autorizan implementación.
