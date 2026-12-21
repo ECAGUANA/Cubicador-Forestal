@@ -261,7 +261,7 @@ Exponer una consulta:
 
 La ausencia de recibo solo es concluyente cuando la consulta se realiza contra la misma base compatible y después de que la transacción anterior haya finalizado/abortado.
 
-## 10. Idempotencia en migración
+## 10. Idempotencia en migración V1 → V2 — HISTÓRICO / NO APLICABLE
 
 La migración masiva usa el mismo principio, pero conserva su propio `migrationId` y claves deterministas de registro:
 - cada lote se identifica con `migrationId + batchId`;
