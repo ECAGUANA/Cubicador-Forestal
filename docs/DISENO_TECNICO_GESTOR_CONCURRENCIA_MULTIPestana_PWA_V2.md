@@ -232,61 +232,55 @@ Algunas tareas no son comandos ordinarios y necesitan una ventana coordinada:
 
 ### 9.1 Registro durable de mantenimiento
 
-Proponer en `meta) un registro de mantenimiento (o store dedicado si se requiere historial) con:
+El estado de mantenimiento reside en el registro singleton `maintenance` dentro de `meta`. No se crea un store `coordination` para el MVP.
+
+Campos mínimos:
 - `maintenanceId`;
-- `kind`: `MIGRATION`, `RESTORE`, `BACKUP_SNAPSHOT`, `SCHEMA_UPGRADE), `REPAIR`;
-- `status`: `REQUESTED`, `ACTIVE`, `COMPLETED`, `ABORTED`, `EXPIRED_REQUIRES_RECOVERY`;
-- `ownerTabId`;
-- `ownerInstallationId`;
+- `kind`: `RESTORE`, `BACKUP_SNAPSHOT`, `SCHEMA_UPGRADE` o `REPAIR`;
+- `status`: `IDLE`, `REQUESTED`, `ACTIVE`, `COMPLETED`, `ABORTED` o `EXPIRED_REQUIRES_RECOVERY`;
+- `ownerTabId` y `ownerInstallationId`;
 - `fencingToken`;
-- `acquiredAt`, `leaseUntil);
-- `lastHeartbeatAt);
-- `phase) y progreso informativo;
-- `sourceFingerprint) o `backupId) cuando aplique.
+- `acquiredAt`, `leaseUntil` y `lastHeartbeatAt`;
+- `phase` y progreso informativo;
+- `backupId` o `sourceFingerprint` cuando corresponda.
 
 El registro durable es autoritativo. BroadcastChannel comunica su estado, pero no lo sustituye.
 
 ### 9.2 Adquisición
 
 1. Solicitar mantenimiento y avisar a las demás pestañas.
-2. Esperar que comandos ya iniciados terminen o aborten; no permitir que se inicien otros nuevos.
-3. En una transacción readwrite de `meta), comprobar que no existe mantenimiento activo válido.
-4. Asignar `maintenanceId) y un `fencingToken) nuevo monotónico.
-5. Confirmar estado `ACTIVE).
-6. Solo entonces iniciar la tarea exclusiva.
+2. Permitir que los comandos ya iniciados terminen o aborten; impedir el inicio de comandos nuevos.
+3. Abrir una transacción `readwrite` sobre `meta`.
+4. Comprobar que no existe un mantenimiento activo válido.
+5. Asignar un `maintenanceId` y un `fencingToken` nuevo y monotónico.
+6. Confirmar `status = ACTIVE`.
+7. Iniciar la tarea exclusiva solo después del commit.
 
-Toda transacción de comando ordinario debe leer y validar el estado de mantenimiento dentro de su misma transacción. Para cerrar la carrera entre adquisición y comandos:
-- el comando verifica que no hay mantenimiento activo y escribe en los mismos stores transaccionales de control requeridos por el protocolo;
-- la adquisición de mantenimiento debe coordinarse con un store/registro de control que esté incluido en el alcance de todas las transacciones mutantes;
-- ambos caminos deben solaparse sobre ese store para que IndexedDB los serialice.
-
-**Decisión RCS-PWA-V2-INDEPENDIENTE v0.4 adoptada:** `meta` es el store de control compartido. Toda transacción mutante de aplicación incluye `meta` en modo `readwrite`; adquisición, renovación, recuperación y finalización de mantenimiento también escriben `meta`. Ambas rutas se solapan transaccionalmente y IndexedDB arbitra su orden. No se crea `coordination` para el MVP. La corrección de este protocolo debe probarse con transacciones reales; la notificación por BroadcastChannel no sustituye el arbitraje.
-
-El conjunto exacto de stores de cada comando comercial se toma de COM-PWA-V2-001 y de la matriz del gestor de transacciones, alineados con el RCS independiente. Confirmar una venta incluye `sales` y `saleLines`, además de orden, pieza, cálculo, libro de inventario, auditoría y recibo; la concurrencia entre pestañas no puede omitir ninguno de esos stores.
+Toda transacción mutante ordinaria incluye `meta` en `readwrite` y valida el estado de mantenimiento dentro de esa misma transacción. La adquisición, renovación, recuperación y finalización también escriben `meta`; por tanto, ambas rutas se solapan y IndexedDB arbitra su orden. BroadcastChannel no es la barrera.
 
 ### 9.3 Renovación y fencing
 
-- El propietario renueva `leaseUntil) y heartbeat mediante transacción.
-- Cada lote/etapa verifica `maintenanceId) y `fencingToken) antes de escribir.
-- Si otra pestaña recupera un lease expirado, incrementa el fencing token.
-- El propietario anterior queda invalidado aunque reanude tras suspensión.
+- El propietario renueva `leaseUntil` y `lastHeartbeatAt` mediante transacción.
+- Cada etapa de mantenimiento valida `maintenanceId` y `fencingToken` vigentes antes de escribir.
+- Si otra pestaña recupera un lease expirado, asigna un fencing token mayor.
+- El propietario anterior queda invalidado aunque reanude después de una suspensión.
 - Ninguna escritura de mantenimiento se acepta con token antiguo.
-- El reloj local no basta para decidir recuperación: el vencimiento es un mecanismo de disponibilidad, y toda recuperación requiere comprobar estado transaccional y token vigente.
-- Las etapas irreversibles no se ejecutan solo porque un lease parece vencido; primero se inspecciona checkpoint y recibos.
+- El reloj local solo ayuda a detectar una posible expiración; no autoriza por sí mismo una recuperación.
+- Antes de continuar una etapa irreversible se inspeccionan el estado durable y los checkpoints pertinentes.
 
 ### 9.4 Pestaña propietaria cerrada o suspendida
 
-- Si cierra voluntariamente, marca mantenimiento como abortado/completado según fase y libera mediante transacción.
-- Si desaparece abruptamente, otra pestaña puede solicitar recuperación tras vencimiento conservador.
-- Antes de continuar, revisa checkpoints, recibos de lote y estado de staging.
-- Si no puede demostrar seguridad de reanudación, establece `EXPIRED_REQUIRES_RECOVERY) y bloquea escrituras ordinarias hasta diagnóstico.
-- No borrar staging ni revertir commits confirmados automáticamente.
+- Si cierra voluntariamente, registra `ABORTED` o `COMPLETED` según el resultado verificado.
+- Si desaparece abruptamente, otra pestaña puede solicitar recuperación tras el vencimiento conservador del lease.
+- Antes de reanudar, revisa el estado de la tarea, sus checkpoints y el paquete/backup asociado.
+- Si no puede demostrar que es seguro continuar, establece `EXPIRED_REQUIRES_RECOVERY` y bloquea escrituras ordinarias hasta diagnóstico.
+- No borrar evidencia ni revertir commits confirmados automáticamente.
 
 ### 9.5 Backup consistente
 
-El backup puede solicitar una pausa breve de comandos nuevos, capturar snapshot readonly consistente y liberar la pausa. Hashing, serialización extensa y descarga ocurren fuera de la transacción y, una vez capturado el snapshot consistente, no requieren mantener la exclusión de escritura.
+El backup puede solicitar una pausa breve de comandos nuevos, capturar un snapshot readonly consistente y liberar la pausa. Hashing, serialización extensa y descarga ocurren fuera de la transacción, una vez capturado el snapshot. La exclusión no debe mantenerse durante el procesamiento externo si ya existe una captura coherente.
 
-Si se adopta un esquema por `dataGeneration), se puede evaluar captura por lotes; no afirmar consistencia sin demostrar que todas las lecturas corresponden a una misma generación.
+Si se utiliza `dataGeneration` para capturas por lotes, debe demostrarse que todas las lecturas corresponden a una misma generación; no se presume consistencia por comparar timestamps.
 
 ### 9.6 Protocolo histórico A3 — NO APLICABLE A LA PWA INDEPENDIENTE
 
