@@ -1,6 +1,6 @@
 # Matriz de aplicabilidad documental — Cubicador Forestal PWA V2 independiente
 
-**Versión:** 0.4  
+**Versión:** 0.5  
 **Estado:** BORRADOR — PENDIENTE DE REVISIÓN  
 **Rama:** `architecture/pwa-v2-independent`  
 **Criterio:** nueva instalación PWA V2 en origen propio, base IndexedDB independiente y vacía, sin migración de datos comerciales V1.
@@ -57,6 +57,7 @@ Esta matriz no borra ni invalida los documentos históricos. Clasifica su autori
 | `SEGUNDA_AUDITORIA_CRUZADA_POST_ENMIENDA_A2_PWA_V2.md` | HISTÓRICO | Evidencia de revisión documental de A2; no acredita la nueva arquitectura independiente. |
 | `SEGUIMIENTO_AUDITORIA_A2_HALLAZGOS_01_02_PWA_V2.md` | HISTÓRICO | Mantener trazabilidad de A2. Reevaluar cualquier control que continúe aplicando a la persistencia V2. |
 | `ENMIENDA_ARQUITECTONICA_V2_BASE_INDEPENDIENTE_PWA.md` | VIGENTE CON MODIFICACIONES | Documento rector propuesto para la nueva dirección. Aún no aprobado; subordinado a decisiones expresas y sujeto a auditoría independiente. |
+| `AUDITORIA_CRUZADA_CONTRATOS_COM_INV_RCS_PWA_V2.md` (AUD-COM-INV-RCS-PWA-V2-001) | VIGENTE — DICTAMEN DOCUMENTAL | Auditoría cruzada 0.1 completada; dictamen NO APTO para aprobación técnica/implementación hasta resolver hallazgos bloqueantes y ejecutar pruebas reales. |
 | `CONTRATO_ORDENES_VENTAS_PWA_V2.md` (COM-PWA-V2-001) | VIGENTE — PROPUESTA NORMATIVA | Formaliza la orden como intención comercial y la venta como entidad separada creada solo al confirmar. Pendiente de auditoría técnica y aprobación. |
 | `CONTRATO_LIBRO_INVENTARIO_ESTADOS_PIEZAS_PWA_V2.md` (INV-PWA-V2-001) | VIGENTE — PROPUESTA NORMATIVA | Define ledger único, proyección de estados y ciclo físico. v0.3; pendiente de resolver devoluciones, secuencia, lotes, ajustes y reparación. |
 | `REGISTRO_CANONICO_STORES_PWA_V2_INDEPENDIENTE.md` (RCS-PWA-V2-INDEPENDIENTE) | VIGENTE — PROPUESTA TÉCNICA | RCS-PWA-V2-INDEPENDIENTE v0.5 con 13 stores, incluyendo `sales` y `saleLines`; pendiente de auditoría cruzada y aprobación. |
@@ -152,4 +153,5 @@ La nueva arquitectura no puede pasar a implementación hasta que los documentos 
 | 0.1 | 2026-12-21 | Primera clasificación de documentos para V2 independiente y sin migración comercial. | Borrador |
 | 0.2 | 2026-12-21 | Incorpora COM-PWA-V2-001 e INV-PWA-V2-001, registra RCS-PWA-V2-INDEPENDIENTE v0.5 y precisa el alcance histórico del modelo de migración. | Propuesta histórica |
 | 0.3 | 2026-12-21 | Actualiza la matriz con los resultados y documentos de la auditoría cruzada de órdenes, ventas e inventario. | Propuesta histórica |
-| 0.4 | 2026-12-21 | Actualiza la autoridad del RCS a v0.5 e incorpora la armonización del ciclo de mantenimiento. | Pendiente de revisión |
+| 0.4 | 2026-12-21 | Actualiza la autoridad del RCS a v0.5 e incorpora la armonización del ciclo de mantenimiento. | Propuesta histórica |
+| 0.5 | 2026-12-21 | Incorpora el informe AUD-COM-INV-RCS-PWA-V2-001 y registra su dictamen de no aprobación técnica. | Pendiente de revisión |
