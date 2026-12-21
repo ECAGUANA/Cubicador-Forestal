@@ -1,7 +1,7 @@
 # Registro Canónico de Stores — PWA V2 Independiente
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** PROPUESTA TÉCNICA — NO APROBADA PARA IMPLEMENTACIÓN  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
@@ -82,7 +82,7 @@ La base inicia en versión IndexedDB 1 solo después de congelar este RCS y prob
 | 8 | `salesOrders` | `id` | `byStatus` sobre `status`; `byClient` sobre `clientId`; `byCreatedAt` sobre `createdAt`; `byConvertedAt` sobre `convertedAt` | Órdenes comerciales en todos sus estados, incluida la conversión. |
 | 9 | `salesOrderLines` | `id` | `byOrder` sobre `orderId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Líneas preliminares de orden. |
 | 10 | `sales` | `id` | `byOrder` UNIQUE sobre `orderId`; `byClient` sobre `clientId`; `byConfirmedAt` sobre `confirmedAt` | Cabeceras de ventas confirmadas, una por orden. |
-| 11 | `saleLines` | `id` | `bySale` sobre `saleId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Snapshots inmutables de líneas de venta confirmadas. |
+| 11 | `saleLines` | `id` | `bySale` sobre `saleId`; `bySourceOrderLine` UNIQUE sobre `sourceOrderLineId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Snapshots inmutables de líneas de venta confirmadas. |
 | 12 | `auditEvents` | `id` | `byEntity` compuesto [`entityType`, `entityId`]; `byEventType` sobre `eventType`; `byOccurredAt` sobre `occurredAt`; `byCommand` sobre `commandId` | Historial de eventos de auditoría. |
 | 13 | `commandReceipts` | `commandId` | `byCommittedAt` sobre `committedAt`; `byCommandType` sobre `commandType` | Resultado durable e idempotencia de comandos. |
 
@@ -401,11 +401,11 @@ Toda transacción mutante incluye `meta` readwrite, valida `runtime.operationalS
 | Crear cliente | `meta`, `clients`, `auditEvents`, `commandReceipts` | ID único; no asumir nombre único. |
 | Registrar cubicación/pieza | `meta`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Cálculo persistido, pieza y recepción de inventario atómicos. |
 | Recalcular pieza disponible | `meta`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Pieza AVAILABLE; nuevo Calculation; actualizar currentCalculationId; no borrar anterior. |
-| Crear orden | `meta`, `salesOrders`, `salesOrderLines`, `auditEvents`, `commandReceipts` | Líneas referencian piezas existentes; no reserva automática. |
+| Crear orden | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Validar cliente y referencias de piezas/cálculos dentro de la transacción; no reserva automática. |
 | Reservar orden | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Todas las piezas disponibles; reserva atómica; si una falla, abortar todo. |
 | Liberar reserva | `meta`, `salesOrders`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Solo reserva vigente; liberar con operación explícita. |
 | Confirmar venta | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Crear Sale/SaleLines, convertir orden y registrar salida de inventario en una transacción atómica; no doble venta de pieza. |
-| Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | No hay reserva activa o se libera atómicamente. |
+| Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | Orden OPEN sin reservas vigentes; no crea venta ni salida. |\n| Cancelar orden reservada | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Liberar todas las reservas propias y cancelar la orden en una sola transacción; todo o nada. |
 | Revertir operación confirmada | `meta`, `pieces`, `sales`, `saleLines`, `salesOrders`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Operación compensatoria; no borrar venta ni historial. |
 | Backup snapshot | `meta` + todos los stores del snapshot, readonly | Snapshot coherente; comandos nuevos pueden requerir pausa breve durable. |
 | Restauración | Por definir | Validar paquete antes de aplicar; procedimiento recuperable; no habilitar hasta verificación. |
@@ -545,7 +545,7 @@ La necesidad futura de sincronización multi-dispositivo, autenticación, usuari
 
 | ID | Cuestión | Impacto |
 |---|---|---|
-| RCS-N01 | Verificar que la separación orden/venta de COM-PWA-V2-001 esté implementada coherentemente en stores, relaciones, índices y transacciones. | Concepto resuelto; verificación técnica pendiente |
+| RCS-N01 | Verificar que la separación orden/venta de COM-PWA-V2-001 esté implementada coherentemente en stores, relaciones, índices y transacciones. | Concepto resuelto; coherencia técnica en auditoría |
 | RCS-N02 | Definir estructura exacta de valores exactos, unidades y snapshots en Calculation y SalesOrderLine. | Alto |
 | RCS-N03 | Definir si Piece mantiene estado actual materializado o se deriva del ledger; si se materializa, especificar reconciliación. | Crítico |
 | RCS-N04 | Definir gramática de operación/entries, cantidades, reversión parcial y compensación. | Crítico |
@@ -603,4 +603,4 @@ Este RCS podrá proponerse para aprobación cuando:
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Catálogo inicial de 11 stores para PWA V2 independiente y sin migración comercial V1. | Propuesta histórica |\n| 0.2 | 2026-12-21 | Incorpora `sales` y `saleLines`, separa la orden de la venta confirmada y alinea estados y transacciones con COM-PWA-V2-001. | Propuesta pendiente de auditoría |
+| 0.1 | 2026-12-21 | Catálogo inicial de 11 stores para PWA V2 independiente y sin migración comercial V1. | Propuesta histórica |\n| 0.2 | 2026-12-21 | Incorpora `sales` y `saleLines`, separa la orden de la venta confirmada y alinea estados y transacciones con COM-PWA-V2-001. | Propuesta histórica |\n| 0.3 | 2026-12-21 | Completa stores de validación y cancelación reservada; incorpora unicidad de línea de origen y sincroniza la matriz transaccional. | Pendiente de auditoría |
