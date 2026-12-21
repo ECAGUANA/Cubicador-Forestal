@@ -158,14 +158,24 @@ En la primera versión, `installationId` identifica una instalación de la PWA y
 - Anular venta: no borrar ni reabrir silenciosamente; crear operación compensatoria REVERSAL/VOID con motivo y trazabilidad. La disponibilidad posterior depende de la condición física y autorización de la pieza.
 - Baja lógica: evento SOFT_DELETE; no elimina operaciones previas.
 
+## 6.1 Excepción obligatoria: ventas de prueba actuales
+
+Todas las ventas registradas en la instalación PWA actual fueron datos de prueba y el usuario confirmó que ya las eliminó desde la aplicación.
+
+- Los snapshots/backups anteriores que las contengan se preservan íntegros como evidencia; no se editan ni purgan para retirar esos registros.
+- Cada venta de prueba y sus líneas se clasifica como `EXCLUDED_TEST_DATA`.
+- No se crean desde ellas `SalesOrder`, `SalesOrderLine`, `Piece`, `Calculation`, `InventoryOperation` ni `InventoryEntry`; en particular, nunca piezas `SOLD` ni movimientos `MIGRATED_SALE/SALE_ISSUE/OUT`.
+- La regla general de migración histórica de la sección 7 aplica únicamente a ventas comerciales reales verificadas, no a datos de prueba.
+- No inferir compradores, especies, piezas, mediciones ni stock desde ventas excluidas. Catálogos se migran solo si existen independientemente y son válidos.
+
 ## 7. Migración desde el estado actual
 
 La migración debe ser no destructiva, repetible y transaccional:
 1. Antes de migrar, exportar y verificar un respaldo JSON completo del estado V1/V2 actual.
 2. Leer `state/main` sin modificarlo.
-3. Para cada línea histórica de venta, crear una pieza con ID determinista de migración derivado de sale.id + line.id (o índice estable si line.id no existe); registrar la venta original como confirmada y la salida correspondiente.
+3. Clasificar primero cada venta y línea según procedencia y naturaleza. Excluir las ventas/líneas de prueba como `EXCLUDED_TEST_DATA`; solo para ventas comerciales reales verificadas y elegibles, crear pieza histórica con ID determinista y registrar su condición comercial real. No convertir borradores en ventas confirmadas.
 4. Copiar comprador, especie, lote, fecha, precio, PT, importe, método, lecturas, mediciones, unidades y snapshots disponibles.
-5. Marcar procedencia como `MIGRATED_SALE` y estado `SOLD`; estas piezas se mostrarán en el historial de inventario como vendidas/migradas. No inferir que esas piezas estaban disponibles antes de su venta ni reconstruir existencias previas.
+5. Para líneas comerciales históricas elegibles, marcar procedencia como `MIGRATED_SALE` y estado `SOLD`. Esta regla no se aplica a `EXCLUDED_TEST_DATA`, que no genera entidad operativa alguna.
 6. Compradores y precios se migran sin alterar claves ni importes históricos.
 7. Registros actuales no incluidos en ventas no existen en el modelo legado y no se pueden reconstruir por inferencia.
 8. Ejecutar conciliación: número de ventas, número de líneas/piezas, totales monetarios, PT, volúmenes, compradores y claves de especies antes/después.
