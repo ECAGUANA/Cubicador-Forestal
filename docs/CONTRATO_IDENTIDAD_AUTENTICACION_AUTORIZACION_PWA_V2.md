@@ -1,7 +1,7 @@
 # Contrato de identidad, autenticación y autorización — Cubicador Forestal PWA V2
 
 **Identificador:** IAM-PWA-V2-001  
-**Versión:** 0.3  
+**Versión:** 0.4  
 **Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; diseño técnico y RCS pendientes  
 **Rama:** architecture/pwa-v2-independent  
 **Ámbito:** PWA V2 independiente. No aplica al proyecto Android.
@@ -23,7 +23,11 @@ La aprobación de este contrato no autoriza implementación, creación de stores
 7. La autorización local no se presentará como identidad verificada por servidor ni como protección inviolable frente a quien controle el dispositivo.
 8. La autorización se deniega por defecto cuando no exista permiso explícito.
 9. El Auditor es de solo lectura.
-10. El contrato no autoriza por sí solo incorporar un store users ni modificar el RCS.
+10. El contrato no autoriza por sí solo incorporar un store `users` ni modificar el RCS.
+11. El primer inicio de una instalación nueva debe ejecutar un bootstrap guiado para crear la primera cuenta OWNER.
+12. Al completarse el bootstrap, queda cerrado el registro público/inicial de propietarios y no puede volver a habilitarse mediante el flujo ordinario.
+13. Las cuentas posteriores solo pueden ser creadas y administradas por una identidad OWNER autorizada, con atribución y auditoría. La asignación del rol OWNER también queda reservada a OWNER.
+14. El bootstrap y el cierre del registro público son decisiones funcionales; su persistencia, atomicidad y recuperación quedan pendientes de diseño técnico.
 
 ## 3. Principios de identidad
 
@@ -46,7 +50,7 @@ Los perfiles son agrupaciones de permisos. La autorización efectiva debe evalua
 | INVENTORY — Inventario | Recepción, inspección, restitución de custodia y operaciones de inventario autorizadas. |
 | AUDITOR — Auditor | Consulta de operaciones, evidencias e historial; sin mutaciones ni aprobaciones. |
 
-Los nombres canónicos anteriores son propuestas de identificadores de rol. La matriz atómica de permisos y la posibilidad de asignar más de un rol a una persona deben cerrarse antes de aprobación técnica.
+Los nombres canónicos anteriores son propuestas de identificadores de rol. La cardinalidad múltiple por usuario y la unión explícita de permisos ya están aprobadas funcionalmente; la matriz atómica completa y su diseño técnico siguen pendientes de aprobación.
 
 ## 5. Separación de responsabilidades
 
@@ -126,14 +130,15 @@ Leyenda: **Sí** = concedido por defecto; **Cond.** = solo con autorización exp
 | `inventory.void` | Sí | Cond. | No | Cond. | No |
 | `returns.receive_verify` | Cond. | Cond. | No | Sí | No |
 | `returns.exception.authorize` | Sí | Cond. | No | No | No |
-| `users.manage` | Sí | Cond. | No | No | No |
-| `roles.assign` | Sí | Cond. | No | No | No |
+| `users.manage` | Sí | No | No | No | No |
+| `roles.assign` | Sí | No | No | No | No |
 | `security.configure` | Sí | Cond. | No | No | No |
 | `backup.manage` | Sí | Cond. | No | No | No |
 
 Condiciones mínimas:
-- ADMIN no puede crear, modificar ni asignar el rol OWNER; tampoco puede elevarse sus propios permisos ni conceder permisos que no posee.
-- Solo OWNER puede asignar o retirar el rol OWNER y modificar la configuración crítica de seguridad.
+- ADMIN no puede crear, modificar ni administrar cuentas de usuario, asignar roles, crear/modificar/asignar el rol OWNER, elevar sus propios permisos ni conceder permisos que no posee.
+- Solo una identidad OWNER autorizada puede crear, administrar, activar, desactivar o modificar las cuentas posteriores al bootstrap y asignar o retirar roles, incluido OWNER, siempre con registro de actor y auditoría.
+- El cierre del registro público impide crear cuentas OWNER mediante registro libre o repetir el asistente inicial; no impide que un OWNER autorizado cree posteriormente otra cuenta y le asigne el rol OWNER conforme a la política de autorización.
 - Las acciones `inventory.void` y `returns.receive_verify` requieren motivo, validaciones de dominio y auditoría; la concesión del permiso no omite esos controles.
 - El permiso `returns.exception.authorize` exige una identidad distinta de quien confirmó la venta. El autorizador tampoco puede ser el mismo usuario que pretende aprobar su propia restitución.
 - La capacidad de OWNER o ADMIN no permite autoaprobar una restitución ni modificar/borrar auditoría.
@@ -163,6 +168,20 @@ Condiciones obligatorias:
 6. La retirada o modificación de roles afecta autorizaciones futuras conforme a la política de sesiones; no reescribe la autoría histórica.
 
 **Estado:** cardinalidad múltiple aprobada funcionalmente por el usuario; diseño de persistencia, ciclo de vida de sesiones y controles técnicos pendientes.
+
+### 6.5 Bootstrap inicial y cierre del registro público — decisión funcional aprobada
+
+1. En una instalación nueva y sin configuración de identidad previa, el primer inicio presenta un asistente de configuración inicial.
+2. El asistente permite crear la primera cuenta individual con rol `OWNER`.
+3. La instalación no debe considerarse operativa para comandos de negocio hasta completar y validar el bootstrap.
+4. La creación de la primera cuenta y el cambio del estado de bootstrap deben confirmarse como una sola operación lógica atómica; no debe existir un estado parcial que permita operar sin propietario o crear propietarios repetidos.
+5. Una vez confirmado el bootstrap, el registro público/inicial de propietarios queda cerrado de forma permanente para el flujo ordinario. El asistente de primer propietario no vuelve a aparecer en una instalación ya configurada.
+6. Después del bootstrap, solo una identidad `OWNER` autorizada puede crear y administrar cuentas posteriores y asignar roles conforme a los permisos y límites aprobados. No existe auto-registro ni autoasignación de roles.
+7. La política no impone un único OWNER de por vida: un OWNER autorizado puede crear otra cuenta y asignarle OWNER si está autorizado para ello.
+8. La pérdida, eliminación o corrupción de la base local no debe interpretarse automáticamente como autorización para repetir el bootstrap. El comportamiento debe ser fail-closed y depender de un procedimiento de recuperación aprobado.
+9. La marca local de bootstrap no es inviolable frente a quien controla el dispositivo o puede borrar/modificar el almacenamiento del navegador. Esta limitación debe declararse; no se puede prometer un bloqueo criptográficamente irreversible sin una autoridad externa o mecanismo de recuperación confiable.
+
+**Estado:** procedimiento de bootstrap y cierre del registro público aprobados funcionalmente por el usuario. Persistencia, atomicidad, recuperación y controles técnicos pendientes.
 
 ## 7. Autenticación local y operación offline
 
@@ -211,7 +230,7 @@ Los eventos históricos no se reescriben al desactivar usuarios. No se permite b
 
 1. Matriz completa de permisos atómicos y restricciones contextuales.
 2. Cardinalidad de roles por usuario y política de combinación de roles.
-3. Alta inicial del primer Propietario y recuperación de acceso si se pierde su credencial.
+3. Implementar técnicamente el bootstrap del primer OWNER, el cierre del registro público, la administración posterior exclusiva por OWNER autorizado y la recuperación de acceso sin reabrir el bootstrap.
 4. Modelo de credenciales, derivación, parámetros y almacenamiento.
 5. Política de bloqueo, intentos, sesión e inactividad.
 6. Cambio, desactivación y recuperación de usuarios.
@@ -239,6 +258,12 @@ Los eventos históricos no se reescriben al desactivar usuarios. No se permite b
 | IAM-T12 | Manipular interfaz para mostrar acción no autorizada | La validación de dominio/transacción rechaza la mutación. |
 | IAM-T13 | Credencial incorrecta repetida | Protección de intentos según política aprobada. |
 | IAM-T14 | Restaurar backup en otra instalación | Se aplica la política de identidad/instalación definida; no asumir autenticación válida automáticamente. |
+| IAM-T15 | Primer inicio en instalación nueva | Se presenta el asistente y se crea una sola cuenta OWNER antes de habilitar operaciones de negocio. |
+| IAM-T16 | Intentar repetir bootstrap después de completarlo | Rechazo; no se crea otro primer OWNER mediante el asistente. |
+| IAM-T17 | Intentar auto-registro de OWNER después del bootstrap | Rechazo. |
+| IAM-T18 | OWNER autorizado crea una cuenta posterior | Permitido con actor, permisos, asignaciones y auditoría trazables. |
+| IAM-T19 | ADMIN intenta crear o administrar cuentas posteriores | Rechazo. |
+| IAM-T20 | Base local ausente/corrupta tras bootstrap | No reabrir automáticamente el bootstrap; entrar en recuperación controlada/fail-closed. |
 
 Las pruebas no se han ejecutado. Son criterios propuestos.
 
@@ -264,3 +289,4 @@ IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 | 0.1 | 2026-12-21 | Contrato inicial; incorpora autenticación individual local/offline, perfiles funcionales, separación de responsabilidades y límites de seguridad aprobados para el MVP. | Propuesta inicial |
 | 0.2 | 2026-12-21 | Descompone la matriz preliminar en permisos atómicos, asignación por rol, restricciones contextuales y recomendación de roles múltiples por usuario. | Pendiente de revisión y aprobación de matriz |
 | 0.3 | 2026-12-21 | Registra aprobación funcional de múltiples roles simultáneos por usuario, unión explícita de permisos y restricciones de separación por identidad individual. | Decisión funcional aprobada; diseño técnico pendiente |
+| 0.4 | 2026-12-21 | Registra aprobación del bootstrap guiado del primer OWNER, cierre del registro público posterior, administración de cuentas por OWNER autorizado y controles fail-closed ante pérdida de la base. | Decisión funcional aprobada; diseño técnico pendiente |
