@@ -39,7 +39,7 @@
   };
   const PI_OVER_4 = decimal("0.78539816339744830961566084581987572104929234984378");
   const SMALIAN_COEFFICIENT = Q(7854n,10000n);
-  const COMMERCIAL_FACTOR = decimal("423.84");
+  const COMMERCIAL_FACTOR = decimal("423.78");
 
   function convert(value, unit, table, label) {
     if (!table[unit]) throw new Error("Unidad no admitida para " + label + ": " + unit);
