@@ -123,7 +123,8 @@ Cada `SalesOrderLine` debe incluir como mínimo:
 - `orderId`;
 - `pieceId`;
 - `calculationId` seleccionado para la propuesta comercial;
-- `speciesId` obligatorio, coherente con la especie de la pieza;\n- `lotId` opcional cuando corresponda;
+- `speciesId` obligatorio, coherente con la especie de la pieza;
+- `lotId` opcional cuando corresponda;
 - PT/unidad comercial de referencia;
 - precio por PT propuesto;
 - importe preliminar;
