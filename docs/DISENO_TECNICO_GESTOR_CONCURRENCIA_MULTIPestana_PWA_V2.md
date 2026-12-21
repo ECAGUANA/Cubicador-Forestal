@@ -2,7 +2,7 @@
 
 **Estado:** propuesta de diseño para revisión; no implementada ni aprobada para producción  
 **Ámbito:** exclusivamente Cubicador Forestal PWA V2 independiente  
-**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.3; los catálogos históricos de migración no definen el alcance de stores de esta instalación.
+**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.3; los catálogos históricos de migración no definen el alcance de stores de esta instalación. Las secciones 9.1 (barrera A3 entre bases) y 10 (migración V1→V2) se conservan solo como antecedentes históricos y no son protocolos operativos de esta PWA independiente.
 **Rama objetivo:** `feature/pwa-v2-motor-matematico`  
 **Documentos relacionados:** gestor IndexedDB, gestor de transacciones/idempotencia, gestor de respaldos/restauración, motor de migración V1 → V2 y especificación técnica A1.  
 **Restricciones:** no modificar `main`, código de aplicación, `index.html`, motor matemático ni datos locales. Android queda fuera del alcance.
@@ -17,7 +17,7 @@ Debe coordinar:
 - ejecución de comandos de negocio;
 - invalidación y actualización de proyecciones de interfaz;
 - detección de versiones incompatibles del shell o del esquema;
-- tareas exclusivas de mantenimiento (migración, restauración y captura consistente de backups);
+- tareas exclusivas de mantenimiento (restauración, captura consistente de backups, upgrades y reparaciones);
 - cierre, suspensión, recuperación y pérdida de comunicación entre pestañas.
 
 **Principio central:** la coordinación entre pestañas mejora la experiencia y evita trabajo redundante, pero la integridad de los datos debe seguir garantizada por transacciones IndexedDB, validaciones dentro de la transacción, control de versiones e idempotencia durable. Ningún mensaje, líder en memoria o API de bloqueo sustituye esas garantías.
@@ -443,14 +443,14 @@ Las pruebas se ejecutarán en navegadores/dispositivos objetivo con IndexedDB re
 | CON-14 | Propietario antiguo reanuda después de que otro obtuvo token nuevo | Escritura rechazada MAINTENANCE_FENCED_OUT. |
 | CON-15 | Lease expira pero tarea estaba suspendida | No hay recuperación ciega; se inspeccionan token, checkpoint y recibos. |
 | CON-16 | Backup solicita snapshot mientras existen comandos | Nuevos comandos se pausan; snapshot es consistente; se reanudan después de captura. |
-| CON-17 | Migración activa mantenimiento | Comandos de negocio bloqueados hasta resultado seguro. |
+| CON-17 | Restauración activa mantenimiento | Comandos de negocio bloqueados hasta validación y habilitación segura. |
 | CON-18 | Restauración productiva compite con otra tarea de mantenimiento | Una sola tarea exclusiva; la otra recibe MAINTENANCE_BUSY. |
 | CON-19 | IndexedDB no puede leerse | Escrituras bloqueadas; no fallback localStorage. |
 | CON-20 | Generación cambia durante sesión de edición | Vista se invalida; expectedVersion detecta conflicto al guardar. |
 | CON-21 | Dos pestañas crean piezas distintas simultáneamente | Ambas pueden confirmar sin conflicto artificial ni pérdida. |
 | CON-22 | Cierre abrupto después del commit antes de respuesta | Recuperación por commandId devuelve recibo confirmado. |
 | CON-23 | Cierre abrupto antes del commit | Sin recibo ni cambios parciales; mismo commandId puede reintentarse. |
-| CON-24 | Backup anterior contiene ventas de prueba | Se preserva snapshot, pero no se reintroducen ventas, líneas ni piezas SOLD. |
+| CON-24 | Visor recibe JSON histórico con ventas de prueba | El visor las muestra como datos históricos/no operativos; no crea ventas, líneas, piezas ni movimientos V2. |
 | CON-25 | Pestaña recupera foco después de actualización del Service Worker | Revalida shell/esquema; no mezcla versiones incompatibles. |
 
 Criterio: todas las pruebas críticas CON-02, CON-03, CON-08, CON-11 a CON-18 y CON-22 a CON-25 deben pasar con evidencia reproducible. También deben ejecutarse pruebas de estrés con ráfagas de comandos concurrentes y cierres/suspensiones inducidos.
@@ -479,7 +479,7 @@ El diseño estará listo para aprobación cuando:
 - las interfaces con los otros cuatro componentes no se contradigan;
 - las pruebas CON-01 a CON-25 sean ejecutables y pasen en entorno de prueba;
 - exista evidencia de concurrencia real de dos o más pestañas;
-- las pruebas de mantenimiento, migración, backup y restauración no dejen locks permanentes ni estados ambiguos;
+- las pruebas de mantenimiento, backup y restauración no dejen locks permanentes ni estados ambiguos;
 - se confirme que las ventas de prueba eliminadas/excluidas no se convierten en stock V2.
 
 **Este documento no autoriza implementación, migración ni restauración real.** No modifica código, datos locales, `main) ni el motor matemático. Cualquier implementación requerirá aprobación expresa posterior.
