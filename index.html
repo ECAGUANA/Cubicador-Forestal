@@ -240,7 +240,7 @@ function calculateBoard(){
    const formula='<span class="math-line"><b>Fórmula de cubicación</b></span><span class="math-line">PT = (E × A × L) ÷ 12</span><span class="math-line"><b>Regla de espesor aprobada</b></span><span class="math-line">6¼″ → 6″ · 6½″ → 6″ · 6¾″ → 7″</span>';
    details=calculationDetails('Método A',formula,[
     'Dimensiones ingresadas: espesor <strong>'+fmt(e)+' '+dimUnit+'</strong>; ancho <strong>'+fmt(a)+' '+dimUnit+'</strong>; longitud <strong>'+fmt(l)+' '+lengthUnit+'</strong>.',
-    'Conversión a unidades de la fórmula: E = '+E+' pulg; A = '+A+' pulg; L = '+L+' pies.',
+    'Conversión a unidades de la fórmula: espesor medido E = '+fmt(rawThicknessIn)+' pulg; ancho A = '+A+' pulg; longitud L = '+L+' pies.',
     'Espesor aplicado por la regla aprobada: <strong>'+fmt(approvedThickness)+' pulg</strong> (espesor medido: '+E+' pulg).',
     'Sustitución: <code>PT = ('+fmt(approvedThickness)+' × '+A+' × '+L+') ÷ 12</code>.',
     'Multiplicar espesor × ancho × longitud y dividir entre 12.',
@@ -297,15 +297,15 @@ function calculateTree(){
   const ptExact=CubicadorMotorV2.rational.mul(volumeRational,CubicadorMotorV2.decimal(String(commercial)));
   const volume=Number(volumeExact.numerator)/Number(volumeExact.denominator),pt=Number(ptExact.n)/Number(ptExact.d);
   const dapCm=Number(calc.normalized.dapM[0])/Number(calc.normalized.dapM[1])*100;
-  const dapM=dapCm/100,coefficient=0.7853981634;
+  const dapM=dapCm/100,coefficient=0.7853981633974483,coefficientText='0.78539816339744830961566084581987572104929234984378';
   const volumeShown=volume.toLocaleString('es-BO',{minimumFractionDigits:6,maximumFractionDigits:6});
   const ptShown=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
   const n=(v,d=6)=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:d,maximumFractionDigits:d});
-  const step1=coefficient.toLocaleString('es-BO',{minimumFractionDigits:10,maximumFractionDigits:10})+' × ('+n(dapM,4)+' m)² × '+n(height,2)+' m × '+n(factor,4);
+  const step1=coefficientText.replace('.',',')+' × ('+n(dapM,12)+' m)² × '+n(height,8)+' m × '+n(factor,8);
   const squared=n(dapM*dapM,6);
-  const step2=n(coefficient,10)+' × '+n(dapM*dapM,6)+' × '+n(height,2)+' × '+n(factor,4);
-  const step3=n(coefficient*dapM*dapM,8)+' × '+n(height,2)+' × '+n(factor,4);
-  const step4=n(coefficient*dapM*dapM*height,8)+' × '+n(factor,4)+' = '+volumeShown+' m³';
+  const step2=coefficientText.replace('.',',')+' × '+n(dapM*dapM,12)+' × '+n(height,8)+' × '+n(factor,8);
+  const step3=n(coefficient*dapM*dapM,12)+' × '+n(height,8)+' × '+n(factor,8);
+  const step4=n(coefficient*dapM*dapM*height,12)+' × '+n(factor,8)+' = '+volumeShown+' m³';
   const commercialVolume=volume.toLocaleString('es-BO',{minimumFractionDigits:6,maximumFractionDigits:6});
   const details=calculationDetails('UNODC · Árbol en pie','V = (π/4) × DAP² × Hc × f',[
    'Circunferencia medida: <strong>'+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+'</strong>, tomada a 1,30 m de altura.',
