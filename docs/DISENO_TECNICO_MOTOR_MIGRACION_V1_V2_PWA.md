@@ -37,7 +37,7 @@ La migración no debe “limpiar” ni reinterpretar los datos para hacerlos enc
 7. **No recálculo:** no recalcular mediciones, volúmenes, PT, importes ni precios históricos para sustituir valores persistidos.
 8. **Conservación de desconocidos:** campos faltantes/desconocidos se conservan en el legado y se reportan; no se rellenan por suposición.
 9. **Atomicidad por lote:** registros del lote y recibo del lote se confirman juntos.
-10. **Activación final atómica:** `activeDataModel=V2) y `migrationStatus=COMMITTED) se establecen en una transacción final corta.
+10. **Activación fail-closed:** la conversión puede alcanzar `migrationStatus=COMMITTED` en el destino aislado tras validar; la activación de la base operativa es un proceso separado, multi-etapa, gobernado por el registro de control A3. No se afirma atomicidad entre bases.
 11. **Abortar ante ambigüedad crítica:** no forzar conversión de registros cuya identidad, importe o relación no pueda resolverse.
 12. **Separación de instalaciones:** no combinar datos de instalaciones distintas salvo proceso de fusión independiente, explícito y aprobado.
 
@@ -290,16 +290,22 @@ Ejecutar controles globales y por venta. No activar si existe diferencia sin exp
 4. Ejecutar pruebas de consultas y recorridos principales.
 5. Generar informe de migración y manifiesto.
 
-### Fase 6 — Activación
+### Fase 6 — Validación y cierre de conversión en destino aislado
 
 Solo si todas las condiciones de salida pasan:
-1. transacción final verifica `migrationStatus=VALIDATING);
+1. una transacción del destino verifica `migrationStatus=VALIDATING`;
 2. verifica manifiesto, conciliaciones y perfil soportado;
-3. cambia `activeDataModel=V2) y `migrationStatus=COMMITTED);
-4. registra evento de activación y recibo;
-5. aplicación inicia V2 solo después del commit.
+3. registra `migrationStatus=COMMITTED` como **conversión validada**, sin declarar todavía la base activa;
+4. conserva manifiesto, recibos, mapa de procedencia e issues;
+5. el destino permanece aislado y no operativo.
 
-El diseño de base paralela puede hacer que el selector de base activa sea un metadato externo; ese detalle se debe resolver con prototipo antes de implementación.
+### Fase 7 — Activación de base operativa
+
+La activación se ejecuta exclusivamente mediante el protocolo A3 C.2: PREPARED → QUIESCING → SOURCE_FENCED → SELECTOR_SWITCHED → VERIFYING_TARGET → COMMITTED. El registro de control separado es la autoridad del selector. No cambiar `activeDataModel` ni habilitar escrituras por una transacción local aislada del destino.
+
+**Prerequisito V1:** antes de iniciar esta fase debe desplegarse y verificarse una versión puente PWA/Service Worker compatible con el registro de control. Debe actualizar/cercar el esquema legado preservando `state/main`, cerrar clientes antiguos y demostrar que ningún shell offline/suspendido puede escribir ignorando el selector. Si no se demuestra, la activación queda bloqueada.
+
+Cualquier interrupción después de SOURCE_FENCED y antes de COMMITTED deja ambas bases sin escrituras ordinarias y exige recuperación controlada.
 
 ## 10. Conciliaciones obligatorias
 
