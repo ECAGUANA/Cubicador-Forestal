@@ -68,12 +68,18 @@ La versión de esquema no sustituye a un identificador semántico, por ejemplo `
 
 ## 5. Stores e índices del esquema objetivo
 
-La siguiente es la estructura lógica que implementaría el gestor. Los nombres y campos derivan del modelo de datos vigente; las decisiones marcadas como pendientes deben cerrarse antes del código.
+La siguiente estructura se alinea con el Registro Canónico de Stores v0.3. El Registro gobierna nombres, claves, índices y clasificación; este diseño concreta creación y ciclo de vida. Ninguna de estas definiciones autoriza implementación hasta la aprobación correspondiente.
 
 | Store | Clave primaria | Índices propuestos | Observaciones |
 |---|---|---|---|
 | `state` | `key` | ninguno | Store V1 preservado. No se escribe desde V2. |
-| `meta` | `key` | ninguno | Estado de esquema, migración, instalación y manifiestos técnicos. |
+| `meta` | `key` | ninguno | Store de control compartido. Todas las transacciones mutantes de aplicación lo incluyen en `readwrite`; contiene mantenimiento/fencing, recoveryEpoch y dataGeneration además de metadatos. |
+| `commandReceipts` | `commandId` | `commandType`; `installationId`; `committedAt`; `resultId` opcional | Recibos idempotentes de comandos de aplicación; se escriben atómicamente con sus efectos. |
+| `migrationRuns` | `migrationId` | `status`; `startedAt`; `sourceFingerprint` | Evidencia durable de cada intento de migración. |
+| `migrationBatches` | `batchId` | `migrationId`; `batchNumber`; `status`; `fencingToken` | Checkpoints/recibos de lotes; autoridad única de checkpoint. |
+| `migrationRecords` | `migrationRecordId` | `migrationId`; `sourceRecordKey`; `targetRecordId`; `disposition` | Mapa de procedencia fuente-destino. |
+| `migrationIssues` | `issueId` | `migrationId`; `severity`; `status`; `sourceRecordKey` | Anomalías y decisiones de resolución; evidencia durable. |
+| `legacyState` | `key` | `snapshotId`; `sourceId`; `capturedAt`; `sourceFingerprint` | Snapshot inmutable; `key` debe ser igual a `snapshotId` (UUID estable). Respeta keyPath de A1. |
 | `species` | `id` | `nameKey` (no único, hasta decidir política) | No asumir unicidad global de nombres sin normalización y regla de duplicados. |
 | `buyers` | `id` | `nameKey` (no único); `active` | La desactivación no elimina referencias históricas. |
 | `pieces` | `id` | `pieceCode` único; `speciesId`; `status`; `currentCalculationId`; `deletedAt` | Unicidad global de `pieceCode` solo si el código se define global y estable. |
@@ -108,6 +114,8 @@ IndexedDB no aplica claves foráneas. La existencia de índices no garantiza que
 La validación debe realizarse dentro de la misma transacción readwrite que persiste las entidades relacionadas cuando la operación exige atomicidad.
 
 ## 6. Metadatos técnicos en `meta`
+
+**Contrato canónico RCS v0.3:** `meta` es el store de control compartido del MVP. Toda transacción mutante de aplicación debe incluirlo en modo `readwrite`, validar mantenimiento/recoveryEpoch dentro de esa transacción y, si modifica datos cubiertos por snapshots, incrementar `dataGeneration` atómicamente. Las operaciones de mantenimiento también escriben en `meta`. No se crea `coordination`.
 
 Cada valor se almacena como registro `{ key, value }`. El gestor puede garantizar la existencia de claves técnicas, pero no debe sobrescribir estados de negocio o migración ya existentes.
 
@@ -329,7 +337,7 @@ Las pruebas deben ejecutarse en navegadores objetivo reales, incluyendo interrup
 2. Decidir si `pieceCode` es globalmente único o requiere clave compuesta.
 3. Definir normalización de nombres y si especies/compradores pueden tener nombres duplicados.
 4. Definir si una orden puede contener dos líneas para la misma pieza.
-5. Definir los campos exactos de `meta` y qué componente es propietario de cada clave.
+5. Propagar y probar el contrato RCS v0.3: `meta` en todas las transacciones mutantes, `dataGeneration` global y propiedad exclusiva por clave. Definir la versión estructural exacta de los stores de migración y validar el coste de contención.
 6. Acordar política de instalación nueva sin datos V1.
 7. Perfilado de backups V1 y de estados locales de IndexedDB/localStorage, como exige la especificación A1.
 8. Verificar soporte real de opciones de durabilidad y APIs de navegador; no asumir compatibilidad uniforme.
