@@ -1,8 +1,8 @@
 # Registro Canónico de Stores — PWA V2 Independiente
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
-**Versión:** 0.9  
-**Estado:** PROPUESTA TÉCNICA — auditoría cruzada documental 0.1 completada; NO aprobada para implementación  
+**Versión:** 1.0  
+**Estado:** PROPUESTA TÉCNICA — diseño RCS-N13 incorporado como propuesta; RCS-N13 y RCS-N14 siguen abiertos; auditoría cruzada pendiente; NO aprobado para implementación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
 **Versión inicial propuesta de IndexedDB:** `1`  
@@ -85,8 +85,11 @@ La base inicia en versión IndexedDB 1 solo después de congelar este RCS y prob
 | 11 | `saleLines` | `id` | `bySale` sobre `saleId`; `bySourceOrderLine` UNIQUE sobre `sourceOrderLineId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Snapshots inmutables de líneas de venta confirmadas. |
 | 12 | `auditEvents` | `id` | `byEntity` compuesto [`entityType`, `entityId`]; `byEventType` sobre `eventType`; `byOccurredAt` sobre `occurredAt`; `byCommand` sobre `commandId` | Historial de eventos de auditoría. |
 | 13 | `commandReceipts` | `commandId` | `byCommandType` sobre `commandType`; `byInstallation` sobre `installationId`; `byCommittedAt` sobre `committedAt`; `byResultId` sobre `resultId` cuando aplique | Resultado durable e idempotencia de comandos. |
+| 14 | `users` | `id` | `byLoginId` UNIQUE sobre `normalizedLoginId`; `byStatus` sobre `status`; `byCreatedAt` sobre `createdAt` | Identidades individuales y estado de cuenta. |
+| 15 | `userCredentials` | `userId` | `byUpdatedAt` sobre `updatedAt` | Verificadores de credenciales y controles locales de intentos/bloqueo; separado del perfil de usuario. |
+| 16 | `userRoleAssignments` | `id` | `byUser` sobre `userId`; `byRole` sobre `roleCode`; `byUserStatus` compuesto [`userId`, `status`]; `byUserRole` compuesto [`userId`, `roleCode`] | Asignaciones explícitas de roles, con estado vigente e historial de revocación. |
 
-**Total propuesto: 13 stores.**
+**Total propuesto: 16 stores.**
 
 Este catálogo es deliberadamente mínimo. No se incluyen stores de migración V1, control A3, selector de base, ni copias comerciales históricas.
 
@@ -104,6 +107,8 @@ Registros mínimos propuestos:
 | `database` | `key`, `databaseName`, `schemaVersion`, `createdAt`, `updatedAt` | Identidad y versión de esquema. |
 | `runtime` | `key`, `appBuildId`, `contractVersion`, `operationalStatus`, `dataGeneration`, `updatedAt` | Compatibilidad y estado operativo. |
 | `maintenance` | `key`, `status`, `maintenanceId`, `kind`, `fencingToken`, `ownerTabId`, `ownerInstallationId`, `acquiredAt`, `leaseUntil`, `lastHeartbeatAt`, `phase`, `progress`, `backupId`/`sourceFingerprint` cuando aplique, `updatedAt` | Exclusión durable de tareas exclusivas. |
+| `identityBootstrap` | `key`, `status`, `bootstrapVersion`, `completedAt`, `ownerUserId`, `commandId`, `updatedAt` | Estado durable del bootstrap inicial y cierre del registro público. Estados propuestos: `NOT_STARTED`, `COMPLETED`, `RECOVERY_REQUIRED`. |
+| `identitySecurity` | `key`, `authGeneration`, `updatedAt` | Generación de autorización para invalidar sesiones locales obsoletas tras cambios de cuenta/roles/credenciales. |
 
 Estados de `runtime.operationalStatus` propuestos: `READY`, `UPDATE_REQUIRED`, `RECOVERY_REQUIRED`, `READ_ONLY_DIAGNOSTIC`.
 
@@ -120,7 +125,7 @@ Reglas:
 - No se guardan datos comerciales completos en `meta`.
 - El estado READY no se establece hasta completar bootstrap y validación de esquema.
 
-**Pendiente:** concretar si estos cuatro registros son objetos separados en el mismo store o si algunos campos se consolidan; esta propuesta usa cuatro keys fijas para evitar sobrescrituras de campos no relacionados.
+**Pendiente:** concretar si los registros singleton son objetos separados en el mismo store o si algunos campos se consolidan; esta propuesta usa keys fijas para evitar sobrescrituras de campos no relacionados. `identityBootstrap` e `identitySecurity` son parte de la propuesta RCS-N13 y no están aprobados para implementación.
 
 ### 5.2 `species`
 
@@ -376,6 +381,90 @@ Reglas:
 - La retención no puede eliminar recibos todavía necesarios para evitar duplicados; política de retención pendiente.
 - No almacenar secretos ni payloads comerciales completos en el recibo salvo necesidad justificada.
 
+
+### 5.14 `users`
+
+**KeyPath:** `id` (UUID string).
+
+Campos propuestos:
+- `id`;
+- `loginId`: identificador de acceso elegido para la cuenta;
+- `normalizedLoginId`: representación canónica utilizada para búsqueda y unicidad;
+- `displayName`;
+- `status`: `ACTIVE` o `DISABLED`;
+- `createdAt`, `updatedAt`;
+- `createdByUserId`: ausente únicamente para el primer OWNER creado por bootstrap;
+- `version`.
+
+Índices propuestos:
+- `byLoginId` sobre `normalizedLoginId`, unique;
+- `byStatus` sobre `status`;
+- `byCreatedAt` sobre `createdAt`.
+
+Reglas propuestas:
+- La identidad se representa por `id`, no por nombre visible ni por rol.
+- `loginId` debe ser único después de normalizarse. La gramática, longitud, caracteres permitidos y si será nombre de usuario, teléfono u otro identificador siguen pendientes de decisión funcional.
+- No almacenar contraseña, PIN ni verificador en este store.
+- No borrar físicamente cuentas que tengan eventos o comandos históricos; desactivar conserva la identidad y la atribución.
+- Solo OWNER autorizado puede crear, editar, activar o desactivar cuentas posteriores al bootstrap.
+- No se puede desactivar al último OWNER activo ni retirar su último rol OWNER. La comprobación se realiza dentro de la misma transacción.
+- El nombre visible no es clave de acceso ni prueba de identidad.
+
+### 5.15 `userCredentials`
+
+**KeyPath:** `userId` (UUID string; relación uno-a-uno con `users.id`).
+
+Campos propuestos:
+- `userId`;
+- `credentialVersion`;
+- `kdfAlgorithm`;
+- `kdfParameters` versionados;
+- `salt` codificada en Base64URL;
+- `verifier` derivado, codificado en Base64URL;
+- `failedAttemptCount`;
+- `lastFailedAt` opcional;
+- `lockedUntil` opcional;
+- `changedAt`, `updatedAt`.
+
+Reglas propuestas:
+- Nunca almacenar contraseñas/PIN en texto plano, cifrados reversibles ni logs.
+- Cada cuenta tiene un salt aleatorio independiente y un verificador derivado mediante una función de derivación resistente a ataques de diccionario.
+- El algoritmo, parámetros, longitud del salt/verificador, límites de intentos y duración del bloqueo deben fijarse en un perfil criptográfico separado y probado; esta versión no aprueba todavía algoritmo ni parámetros concretos.
+- El bloqueo temporal por intentos fallidos no cambia `users.status`; una cuenta desactivada permanece desactivada independientemente del bloqueo.
+- El registro de intentos fallidos debe actualizarse sin crear eventos de auditoría por cada intento ordinario; los bloqueos y eventos relevantes sí deben quedar registrados.
+- La lectura/verificación criptográfica se realiza fuera de una transacción IndexedDB de larga duración; antes de confirmar el resultado se revalidan `credentialVersion`, estado de cuenta y datos necesarios dentro de una transacción corta para evitar aceptar una credencial obsoleta por carrera.
+- La ausencia de credenciales para un usuario activo es una inconsistencia de integridad y bloquea su autenticación; no se crea una credencial por defecto.
+
+### 5.16 `userRoleAssignments`
+
+**KeyPath:** `id` (UUID string).
+
+Campos propuestos:
+- `id`;
+- `userId`;
+- `roleCode`: uno de `OWNER`, `ADMIN`, `COMMERCIAL`, `INVENTORY`, `AUDITOR`;
+- `status`: `ACTIVE` o `REVOKED`;
+- `assignedAt`;
+- `assignedByUserId`;
+- `revokedAt` y `revokedByUserId` cuando se revoque;
+- `version`.
+
+Índices propuestos:
+- `byUser` sobre `userId`;
+- `byRole` sobre `roleCode`;
+- `byUserStatus` compuesto [`userId`, `status`];
+- `byUserRole` compuesto [`userId`, `roleCode`].
+
+Reglas propuestas:
+- Un usuario puede tener varias asignaciones ACTIVE; los permisos efectivos son la unión explícita de permisos de sus roles ACTIVE.
+- La asignación/revocación es una operación autorizada y auditada. No se permite autoasignación ni autoelevación.
+- La revocación conserva el registro; no se elimina físicamente la asignación.
+- La aplicación debe impedir duplicados ACTIVE del mismo par usuario/rol mediante validación transaccional; el índice compuesto no unique no sustituye esa validación.
+- Los roles son códigos canónicos del contrato IAM; no se crean roles arbitrarios en el MVP.
+- La operación debe impedir que el sistema quede sin ningún OWNER activo.
+- Cambios de cuenta, credenciales o roles incrementan `meta.identitySecurity.authGeneration` en la misma transacción. Las sesiones locales con una generación anterior deben reautenticarse antes de ejecutar comandos protegidos.
+- La asignación OWNER posterior al bootstrap requiere autorización OWNER y queda registrada con actor y auditoría.
+
 ## 6. Stores excluidos del catálogo inicial
 
 | Store/estructura anterior | Decisión | Justificación |
@@ -400,9 +489,13 @@ Toda transacción mutante incluye `meta` readwrite, valida `runtime.operationalS
 
 | Comando | Stores incluidos (mínimo) | Invariantes |
 |---|---|---|
-| Bootstrap inicial | `meta` + estructura IAM por definir en RCS-N13 | En instalación nueva, crear la primera cuenta OWNER y cerrar el registro inicial en una sola operación lógica atómica; no habilitar comandos de negocio antes de validar el bootstrap. El store/estructura exacta queda pendiente, sin aprobar un store nuevo. |
+| Bootstrap inicial | `meta`, `users`, `userCredentials`, `userRoleAssignments`, `auditEvents`, `commandReceipts` | Verificar `identityBootstrap=NOT_STARTED` y ausencia de cuentas; crear usuario, credencial y asignación OWNER; marcar `COMPLETED`; guardar auditoría y recibo en una sola transacción. No habilitar comandos de negocio antes de validar el bootstrap. |
 | Crear especie | `meta`, `species`, `auditEvents`, `commandReceipts` | Normalización, estado activo y unicidad si se aprueba. |
 | Crear cliente | `meta`, `clients`, `auditEvents`, `commandReceipts` | ID único; no asumir nombre único. |
+| Iniciar sesión / registrar intento fallido | `users`, `userCredentials` (+ `auditEvents` solo para eventos de seguridad relevantes) | Verificar cuenta activa, bloqueo y versión de credencial; actualizar contador/bloqueo de forma atómica. La derivación criptográfica no debe mantener abierta una transacción IndexedDB. |
+| Crear cuenta posterior | `meta`, `users`, `userCredentials`, `userRoleAssignments`, `auditEvents`, `commandReceipts` | Actor OWNER autenticado y autorizado; login único; credencial inicial; roles explícitos; incrementar `authGeneration`; todo o nada. |
+| Editar/desactivar cuenta o cambiar credencial | `meta`, `users`, `userCredentials`, `auditEvents`, `commandReceipts` | Revalidar actor y expectedVersion; impedir desactivar/cambiar al último OWNER activo; incrementar `authGeneration`. |
+| Asignar/revocar rol | `meta`, `users`, `userRoleAssignments`, `auditEvents`, `commandReceipts` | Actor OWNER autorizado; no autoasignación; evitar duplicado ACTIVE; preservar al menos un OWNER activo; incrementar `authGeneration`. |
 | Registrar cubicación/pieza | `meta`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Cálculo persistido, pieza y recepción de inventario atómicos. |
 | Recalcular pieza disponible | `meta`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Pieza AVAILABLE; nuevo Calculation; actualizar currentCalculationId; no borrar anterior. |
 | Crear orden | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Validar cliente y referencias de piezas/cálculos dentro de la transacción; no reserva automática. |
@@ -543,7 +636,7 @@ No se añaden al esquema inicial sin necesidad demostrada:
 - `restoreStaging`;
 - `historicalImports`.
 
-La autenticación individual local/offline y el procedimiento funcional de bootstrap ya fueron aprobados para el MVP mediante IAM-PWA-V2-001. Por tanto, el modelo persistente debe representar usuarios, credenciales/verificadores, estado de cuenta, asignaciones múltiples de roles y el estado de bootstrap/cierre del registro público. Este RCS todavía no decide si se requiere un store `users` dedicado o una estructura alternativa, ni dónde residirá el marcador de bootstrap. La primera cuenta OWNER debe crearse antes de habilitar operaciones de negocio; la creación y administración de cuentas posteriores queda reservada a una identidad OWNER autorizada. La pérdida o corrupción de la base no debe reabrir automáticamente el bootstrap: se requiere recuperación controlada y fail-closed. La marca local no puede considerarse inviolable frente a quien controla el dispositivo. Estas decisiones deben documentarse mediante enmienda de este RCS antes de congelar el esquema. La sincronización multi-dispositivo, workspaces y archivos adjuntos siguen siendo extensiones no aprobadas.
+La autenticación individual local/offline y el procedimiento funcional de bootstrap están aprobados mediante IAM-PWA-V2-001. Como propuesta técnica para RCS-N13, esta versión incorpora `users`, `userCredentials` y `userRoleAssignments`, y dos registros singleton en `meta`: `identityBootstrap` e `identitySecurity`. La propuesta separa perfiles, verificadores y asignaciones; las sesiones se mantienen en memoria y no se añade un store durable de sesiones. El bootstrap crea el primer usuario, su verificador y su asignación OWNER, y cierra el registro inicial en una sola transacción. Las cuentas posteriores y sus roles solo pueden ser administrados por OWNER autorizado. Esta propuesta aún requiere decisión sobre el identificador de acceso, perfil criptográfico, recuperación, sesiones entre pestañas y auditoría cruzada; por tanto, no autoriza congelación ni implementación. La sincronización multi-dispositivo, workspaces y archivos adjuntos siguen siendo extensiones no aprobadas.
 
 ## 12. Cuestiones abiertas que bloquean congelación
 
@@ -561,9 +654,10 @@ La autenticación individual local/offline y el procedimiento funcional de boots
 | RCS-N10 | Definir el catálogo inicial de especies y si comienza vacío. | Medio |
 | RCS-N11 | Definir el formato de JSON histórico y sus límites. | Medio |
 | RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
-| RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta, múltiples roles y asignaciones conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir claves, índices, ciclo de vida y transacciones. Incorporar el estado durable del bootstrap/cierre del registro público, la creación atómica del primer OWNER, la administración posterior exclusiva por OWNER autorizado y la recuperación fail-closed sin reapertura automática. La cardinalidad múltiple, unión explícita de permisos y procedimiento funcional de bootstrap están aprobados; la estructura física sigue pendiente. | Crítico |
+| RCS-N13 | Validar y cerrar el diseño propuesto de persistencia IAM: `users`, `userCredentials`, `userRoleAssignments`, registros `identityBootstrap` e `identitySecurity` en `meta`, claves, índices, ciclo de vida, transacciones, invalidación de sesiones y reglas de último OWNER. Resolver identificador de acceso, perfil criptográfico y recuperación. La estructura física aquí propuesta no está aprobada. | Crítico — propuesta incorporada, pendiente de decisión y pruebas |
+| RCS-N14 | Resolver la limitación de detección de pérdida total del almacenamiento local: si se eliminan IndexedDB y todos los marcadores del mismo origen, la PWA offline no puede distinguir una instalación nueva de una instalación previamente configurada cuyo almacenamiento fue borrado. Definir si se acepta explícitamente ese límite o se introduce un ancla de confianza externa/preaprovisionada. | Crítico — límite arquitectónico sin resolver |
 
-**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05, N09 o N13 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
+**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05, N09, N13 o N14 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
 
 ## 13. Pruebas de aceptación del RCS
 
@@ -587,6 +681,14 @@ La autenticación individual local/offline y el procedimiento funcional de boots
 | RCS-T16 | Esquema incompatible | Bloqueo de comandos hasta actualización aprobada. |
 | RCS-T17 | dataGeneration | Incrementa una vez por comando confirmado según contrato, no por lectura ni por abort. |
 | RCS-T18 | Integridad referencial rota | El comando se aborta; no se repara silenciosamente. |
+| RCS-T19 | Bootstrap en base nueva | Se crean exactamente un usuario, una credencial y una asignación OWNER; marcador COMPLETED, auditoría y recibo quedan confirmados juntos. |
+| RCS-T20 | Dos pestañas intentan bootstrap simultáneo | Solo una transacción confirma; la otra detecta bootstrap completado y no crea otro OWNER inicial. |
+| RCS-T21 | Crear cuenta posterior con actor ADMIN/COMMERCIAL/INVENTORY/AUDITOR | Rechazo transaccional. |
+| RCS-T22 | Desactivar o retirar OWNER al último OWNER activo | Rechazo; nunca queda la instalación sin OWNER activo. |
+| RCS-T23 | Cambiar rol o desactivar usuario con sesión en otra pestaña | `authGeneration` cambia y la sesión obsoleta debe reautenticarse antes de mutar. |
+| RCS-T24 | Falta `userCredentials` para usuario ACTIVE | Integridad inválida; autenticación bloqueada, sin crear credencial implícita. |
+| RCS-T25 | IndexedDB desaparece pero sobreviven marcadores locales de instalación previa | Estado RECOVERY_REQUIRED; no abrir bootstrap. |
+| RCS-T26 | Se eliminan todos los datos del origen, incluidos marcadores | La PWA no puede detectar por sí sola que existió una instalación anterior; el resultado depende de la decisión pendiente RCS-N14. |
 
 Las pruebas son requisitos pendientes, no resultados ya obtenidos.
 
@@ -602,7 +704,7 @@ Este RCS podrá proponerse para aprobación cuando:
 - la auditoría confirme ausencia de residuos de migración V1 y contradicciones A3;
 - el prototipo aislado valide las garantías críticas de IndexedDB.
 
-**Estado actual: propuesta de catálogo. No apto todavía para congelar ni implementar.**
+**Estado actual: propuesta de catálogo con diseño IAM RCS-N13 incorporado para revisión. RCS-N13 y RCS-N14 continúan críticos; no apto todavía para congelar ni implementar.**
 
 ## 15. Registro de cambios
 
@@ -616,4 +718,5 @@ Este RCS podrá proponerse para aprobación cuando:
 | 0.6 | 2026-12-21 | Reconoce la autenticación individual local/offline aprobada para el MVP; retira users de la lista de extensiones futuras y abre RCS-N13 para diseñar su persistencia sin aprobar aún un store. | Pendiente de auditoría
 | 0.7 | 2026-12-21 | Incorpora explícitamente RCS-N13 como bloqueo crítico de persistencia IAM; no aprueba stores ni campos. | Pendiente de diseño y auditoría
 | 0.8 | 2026-12-21 | Consolida RCS-N13 para reflejar múltiples roles por usuario y unión explícita de permisos aprobadas funcionalmente; elimina duplicidad de la cuestión abierta. | Pendiente de diseño y auditoría |
-| 0.9 | 2026-12-21 | Incorpora los requisitos funcionales aprobados para bootstrap del primer OWNER, cierre del registro público, administración posterior por OWNER autorizado y recuperación fail-closed; no aprueba stores ni estructura física IAM. | Pendiente de diseño y auditoría |
+| 0.9 | 2026-12-21 | Incorpora los requisitos funcionales aprobados para bootstrap del primer OWNER, cierre del registro público, administración posterior por OWNER autorizado y recuperación fail-closed; no aprueba stores ni estructura física IAM. | Histórico |
+| 1.0 | 2026-12-21 | Incorpora como propuesta técnica RCS-N13 tres stores IAM (`users`, `userCredentials`, `userRoleAssignments`), dos registros singleton en `meta`, transacciones de bootstrap/administración, invalidación por `authGeneration` y pruebas IAM; identifica RCS-N14 sobre imposibilidad de detectar borrado total del almacenamiento local offline. No aprueba implementación ni congelación. | Propuesta técnica; N13/N14 y auditoría pendientes |
