@@ -1,7 +1,7 @@
 # Contrato de órdenes, ventas y líneas comerciales — PWA V2
 
 **Identificador:** COM-PWA-V2-001  
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Estado:** PROPUESTA NORMATIVA — separación orden/venta aprobada; contrato pendiente de auditoría y aprobación técnica  
 **Rama:** `architecture/pwa-v2-independent`  
 **Ámbito:** Cubicador Forestal PWA V2 independiente. No aplica al proyecto Android.
@@ -89,9 +89,9 @@ Estados propuestos:
 
 - `OPEN`: orden creada y editable conforme a las reglas.
 - `RESERVED`: una o más piezas han sido reservadas explícitamente para esa orden; la reserva debe ser consistente con el conjunto de líneas.
-- `CANCELLED`: orden cancelada; no puede confirmarse.
+- `CONVERTED`: orden convertida en una venta confirmada; estado terminal e inmutable.\n- `CANCELLED`: orden cancelada; no puede confirmarse.
 
-La confirmación comercial debe registrarse en la entidad `Sale`. No se utilizará `SalesOrder.CONFIRMED` como sustituto de la venta. La orden podrá adoptar un estado terminal de conversión, por ejemplo `CONVERTED`, para indicar que originó una venta. La selección definitiva del nombre del estado y su codificación se cerrará en la auditoría del modelo físico; no debe confundirse con la entidad de venta.
+La confirmación comercial debe registrarse en la entidad `Sale`. No se utilizará `SalesOrder.CONFIRMED` como sustituto de la venta. La orden podrá adoptar un estado terminal de conversión, por ejemplo `CONVERTED`, para indicar que originó una venta. El estado canónico del MVP es `CONVERTED`, alineado con el Registro Canónico. No sustituye a la entidad `Sale`.
 
 ### 4.2 Estado de venta
 
@@ -112,7 +112,7 @@ No se define aquí un ciclo de borrador de venta. Si se requiere en el futuro, d
 | `OPEN` o `RESERVED` | Confirmar venta | Conversión terminal de la orden + nueva `Sale` | Todas las validaciones comerciales y de inventario pasan |
 | `CANCELLED` | Cualquier mutación comercial | Rechazo | Estado terminal |
 
-El estado terminal exacto que representa una orden convertida se fijará al sincronizar el Registro Canónico de Stores. En ningún caso se almacenará la confirmación únicamente como estado de la orden, sin crear la entidad `Sale`.
+La orden pasa a `CONVERTED` al crear la entidad `Sale` y sus líneas dentro de la misma transacción. En ningún caso se almacenará la confirmación únicamente como estado de la orden, sin crear la entidad `Sale`.
 
 ## 5. Líneas de orden y selección de piezas
 
@@ -288,7 +288,7 @@ La separación lógica requiere reflejo físico explícito. La propuesta de stor
 
 La unicidad de una venta por orden y la exclusividad comercial de una pieza deben imponerse con restricciones/validaciones transaccionales; un índice no único no basta. Si IndexedDB permite expresar el índice único propuesto para `sales.orderId`, debe utilizarse además de las validaciones de dominio.
 
-Este apartado obliga a revisar el Registro Canónico de Stores: el catálogo previo de 11 stores no representa esta decisión y no debe congelarse sin incorporar `sales` y `saleLines`.
+El Registro Canónico v0.2 ya incorpora `sales` y `saleLines`; la auditoría debe verificar que sus relaciones, índices y transacciones sigan alineados con este contrato.
 
 ## 13. Matriz mínima de transacciones
 
@@ -360,7 +360,7 @@ Estas pruebas están definidas como requisitos; no han sido ejecutadas.
 
 | ID | Cuestión | Tratamiento |
 |---|---|---|
-| COM-P01 | Estado terminal exacto de orden convertida (`CONVERTED` u otro) | Resolver en sincronización RCS |
+| COM-P01 | Estado terminal de orden convertida | Resuelto: `CONVERTED`, alineado con RCS v0.2. |
 | COM-P02 | Confirmación parcial de orden | No permitida en MVP; reabrir solo mediante decisión expresa |
 | COM-P03 | Devoluciones, anulaciones pre-despacho y parciales | Contrato específico pendiente |
 | COM-P04 | Moneda, impuestos, precisión y redondeo monetario | Contrato financiero/comercial pendiente |
@@ -386,4 +386,4 @@ La propuesta del Registro Canónico ya incorpora `sales` y `saleLines` y sustitu
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |
+| 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |\n| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS v0.2. | Pendiente de auditoría |
