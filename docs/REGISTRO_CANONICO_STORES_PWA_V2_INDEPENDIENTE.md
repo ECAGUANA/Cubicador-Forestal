@@ -1,7 +1,7 @@
 # Registro Canónico de Stores — PWA V2 Independiente
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
-**Versión:** 1.1  
+**Versión:** 1.2  
 **Estado:** PROPUESTA TÉCNICA — diseño RCS-N13 y atribución IAM incorporados como propuestas; RCS-N13 y RCS-N14 siguen abiertos; auditoría cruzada pendiente; NO aprobado para implementación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
@@ -641,7 +641,7 @@ No se añaden al esquema inicial sin necesidad demostrada:
 - `restoreStaging`;
 - `historicalImports`.
 
-La autenticación individual local/offline y el procedimiento funcional de bootstrap están aprobados mediante IAM-PWA-V2-001. Como propuesta técnica para RCS-N13, esta versión incorpora `users`, `userCredentials` y `userRoleAssignments`, y dos registros singleton en `meta`: `identityBootstrap` e `identitySecurity`. La propuesta separa perfiles, verificadores y asignaciones; las sesiones se mantienen en memoria y no se añade un store durable de sesiones. El bootstrap crea el primer usuario, su verificador y su asignación OWNER, y cierra el registro inicial en una sola transacción. Las cuentas posteriores y sus roles solo pueden ser administrados por OWNER autorizado. Esta propuesta aún requiere decisión sobre el identificador de acceso, perfil criptográfico, recuperación, sesiones entre pestañas y auditoría cruzada; por tanto, no autoriza congelación ni implementación. La sincronización multi-dispositivo, workspaces y archivos adjuntos siguen siendo extensiones no aprobadas.
+La autenticación individual local/offline y el procedimiento funcional de bootstrap están aprobados mediante IAM-PWA-V2-001. Como propuesta técnica para RCS-N13, esta versión incorpora `users`, `userCredentials` y `userRoleAssignments`, y dos registros singleton en `meta`: `identityBootstrap` e `identitySecurity`. La propuesta separa perfiles, verificadores y asignaciones; las sesiones se mantienen en memoria y no se añade un store durable de sesiones. El bootstrap crea el primer usuario, su verificador y su asignación OWNER, y cierra el registro inicial en una sola transacción. Las cuentas posteriores y sus roles solo pueden ser administrados por OWNER autorizado. El identificador funcional de acceso ya está decidido: `loginId` único, independiente del nombre visible, con comparación insensible a mayúsculas/minúsculas y recorte de espacios iniciales/finales; el cambio requiere procedimiento autorizado. Siguen pendientes el perfil criptográfico, recuperación, sesiones entre pestañas, definición técnica precisa de normalización y auditoría cruzada. La limitación de borrado total del origen (RCS-N14) fue aceptada funcionalmente y debe tratarse como riesgo explícito, no como garantía técnica resuelta. Por tanto, esta propuesta no autoriza congelación ni implementación. La sincronización multi-dispositivo, workspaces y archivos adjuntos siguen siendo extensiones no aprobadas.
 
 ## 12. Cuestiones abiertas que bloquean congelación
 
@@ -659,10 +659,10 @@ La autenticación individual local/offline y el procedimiento funcional de boots
 | RCS-N10 | Definir el catálogo inicial de especies y si comienza vacío. | Medio |
 | RCS-N11 | Definir el formato de JSON histórico y sus límites. | Medio |
 | RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
-| RCS-N13 | Validar y cerrar el diseño propuesto de persistencia IAM: `users`, `userCredentials`, `userRoleAssignments`, registros `identityBootstrap` e `identitySecurity` en `meta`, claves, índices, ciclo de vida, transacciones, invalidación de sesiones y reglas de último OWNER. Resolver identificador de acceso, perfil criptográfico y recuperación. La estructura física aquí propuesta no está aprobada. | Crítico — propuesta incorporada, pendiente de decisión y pruebas |
-| RCS-N14 | Resolver la limitación de detección de pérdida total del almacenamiento local: si se eliminan IndexedDB y todos los marcadores del mismo origen, la PWA offline no puede distinguir una instalación nueva de una instalación previamente configurada cuyo almacenamiento fue borrado. Definir si se acepta explícitamente ese límite o se introduce un ancla de confianza externa/preaprovisionada. | Crítico — límite arquitectónico sin resolver |
+| RCS-N13 | Validar y cerrar el diseño propuesto de persistencia IAM: `users`, `userCredentials`, `userRoleAssignments`, registros `identityBootstrap` e `identitySecurity` en `meta`, claves, índices, ciclo de vida, transacciones, invalidación de sesiones y reglas de último OWNER. Aplicar el `loginId` funcional ya aprobado (único, independiente del nombre visible, recorte de espacios iniciales/finales y comparación insensible a mayúsculas/minúsculas), precisando su normalización técnica; seleccionar perfil criptográfico y recuperación. La estructura física aquí propuesta no está aprobada. | Crítico — propuesta incorporada, pendiente de diseño y pruebas |
+| RCS-N14 | Limitación aceptada funcionalmente: si se eliminan IndexedDB y todos los marcadores del mismo origen, una PWA puramente offline no puede distinguir una instalación nueva de una instalación previamente configurada cuyo almacenamiento fue borrado. No se incorpora ancla de confianza externa/preaprovisionada en esta arquitectura. Deben detectarse las pérdidas parciales/corrupciones cuando sobrevivan marcadores; ante inconsistencias, activar `RECOVERY_REQUIRED`/fail-closed y nunca reabrir automáticamente el bootstrap. No presentar el control local como protección inviolable. | Riesgo arquitectónico aceptado y documentado; no bloquea por sí solo la decisión funcional, pero limita las garantías de seguridad |
 
-**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05, N09, N13 o N14 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
+**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05, N09 o N13 sin resolución documentada. RCS-N14 permanece como riesgo arquitectónico aceptado y debe conservarse explícitamente en los controles, pruebas y documentación de seguridad; su aceptación no equivale a eliminar la limitación. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
 
 ## 13. Pruebas de aceptación del RCS
 
@@ -693,7 +693,10 @@ La autenticación individual local/offline y el procedimiento funcional de boots
 | RCS-T23 | Cambiar rol o desactivar usuario con sesión en otra pestaña | `authGeneration` cambia y la sesión obsoleta debe reautenticarse antes de mutar. |
 | RCS-T24 | Falta `userCredentials` para usuario ACTIVE | Integridad inválida; autenticación bloqueada, sin crear credencial implícita. |
 | RCS-T25 | IndexedDB desaparece pero sobreviven marcadores locales de instalación previa | Estado RECOVERY_REQUIRED; no abrir bootstrap. |
-| RCS-T26 | Se eliminan todos los datos del origen, incluidos marcadores | La PWA no puede detectar por sí sola que existió una instalación anterior; el resultado depende de la decisión pendiente RCS-N14. |
+| RCS-T26 | Se eliminan todos los datos del origen, incluidos marcadores | La PWA no puede detectar por sí sola que existió una instalación anterior; limitación aceptada. No prometer protección absoluta ni reabrir bootstrap ante inconsistencias detectables. |
+| RCS-T27 | Crear dos cuentas con `loginId` que solo difieren en mayúsculas/minúsculas | La unicidad normalizada detecta la colisión y rechaza el duplicado. |
+| RCS-T28 | Crear dos cuentas cuyos `loginId` solo difieren por espacios iniciales/finales | La unicidad normalizada detecta la colisión y rechaza el duplicado. |
+| RCS-T29 | Intentar cambiar el `loginId` sin procedimiento autorizado | Rechazo; el cambio requiere autorización, autenticación y auditoría. |
 
 Las pruebas son requisitos pendientes, no resultados ya obtenidos.
 
@@ -709,7 +712,7 @@ Este RCS podrá proponerse para aprobación cuando:
 - la auditoría confirme ausencia de residuos de migración V1 y contradicciones A3;
 - el prototipo aislado valide las garantías críticas de IndexedDB.
 
-**Estado actual: propuesta de catálogo con diseño IAM RCS-N13 incorporado para revisión. RCS-N13 y RCS-N14 continúan críticos; no apto todavía para congelar ni implementar.**
+**Estado actual: propuesta de catálogo con diseño IAM RCS-N13 incorporado para revisión. RCS-N13 continúa crítico y pendiente de diseño/pruebas. RCS-N14 es una limitación arquitectónica aceptada funcionalmente y documentada como riesgo; no apto todavía para congelar ni implementar.**
 
 ## 15. Registro de cambios
 
@@ -725,4 +728,5 @@ Este RCS podrá proponerse para aprobación cuando:
 | 0.8 | 2026-12-21 | Consolida RCS-N13 para reflejar múltiples roles por usuario y unión explícita de permisos aprobadas funcionalmente; elimina duplicidad de la cuestión abierta. | Pendiente de diseño y auditoría |
 | 0.9 | 2026-12-21 | Incorpora los requisitos funcionales aprobados para bootstrap del primer OWNER, cierre del registro público, administración posterior por OWNER autorizado y recuperación fail-closed; no aprueba stores ni estructura física IAM. | Histórico |
 | 1.0 | 2026-12-21 | Incorpora como propuesta técnica RCS-N13 tres stores IAM (`users`, `userCredentials`, `userRoleAssignments`), dos registros singleton en `meta`, transacciones de bootstrap/administración, invalidación por `authGeneration` y pruebas IAM; identifica RCS-N14 sobre imposibilidad de detectar borrado total del almacenamiento local offline. No aprueba implementación ni congelación. | Histórico |
-| 1.1 | 2026-12-21 | Completa parcialmente la propuesta de atribución IAM: agrega `actorUserId` a `auditEvents` y `commandReceipts`, `createdByUserId` a `inventoryOperations`, índices por actor y excepción documentada para la asignación OWNER inicial. RCS-N06 sigue abierto para conciliación cruzada. | Propuesta técnica; auditoría pendiente |
+| 1.1 | 2026-12-21 | Completa parcialmente la propuesta de atribución IAM: agrega `actorUserId` a `auditEvents` y `commandReceipts`, `createdByUserId` a `inventoryOperations`, índices por actor y excepción documentada para la asignación OWNER inicial. RCS-N06 sigue abierto para conciliación cruzada. | Histórico |
+| 1.2 | 2026-12-21 | Registra la aprobación funcional del `loginId` único, independiente del nombre visible, normalizado con recorte de espacios iniciales/finales y comparación insensible a mayúsculas/minúsculas; el cambio requiere procedimiento autorizado. Registra la aceptación explícita de RCS-N14 como riesgo arquitectónico offline, incorpora pruebas de colisión normalizada y ajusta los criterios de congelación. No aprueba la estructura IAM para implementación. | Propuesta técnica; auditoría pendiente |
