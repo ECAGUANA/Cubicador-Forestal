@@ -160,7 +160,7 @@ Si se anula una factura, se acuerda un descuento posterior, se condona una deuda
 
 ## 9. Idempotencia, unicidad y secuencia causal
 
-Toda cancelación pre-despacho o devolución debe ser un comando mutante idempotente y transaccional.
+Toda cancelación de venta con restitución de custodia o devolución debe ser un comando mutante idempotente y transaccional.
 
 Precondiciones técnicas propuestas:
 
@@ -184,8 +184,8 @@ Campos adicionales que se proponen para evaluación —no aprobados ni incorpora
 
 | Campo propuesto | Nivel | Uso |
 |---|---|---|
-| `compensationMode` | `inventoryOperations` | `PRE_DISPATCH_VOID` o `PHYSICAL_RETURN`. |
-| `custodyVerified` | operación/línea | Declaración explícita de custodia verificada en cancelación pre-despacho. |
+| `compensationMode` | `inventoryOperations` | `SALE_CANCELLATION_REENTRY` o `PHYSICAL_RETURN`. |
+| `custodyRestitutionVerified` | operación/línea | Declaración explícita de restitución de custodia al aserradero tras cancelar una venta confirmada. |
 | `physicalEvidenceRefs` | operación/línea | Referencias a evidencia documental/fotográfica disponible. |
 | `inspectionResult` | operación/línea | `RESELLABLE`, `NOT_RESELLABLE` o `IDENTITY_UNVERIFIED`. |
 | `inspectionReason` | operación/línea | Motivo de la clasificación. |
