@@ -19,6 +19,7 @@ El motor debe:
 - mantener trazabilidad entre cada registro de origen y sus registros destino;
 - procesar por lotes reanudables e idempotentes;
 - no crear stock disponible a partir de ventas históricas;
+- excluir del modelo operativo V2 las ventas de prueba registradas en la instalación actual, sin convertirlas en ventas históricas ni en piezas `SOLD`;
 - conciliar conteos, importes, PT, volúmenes y referencias;
 - impedir la activación V2 si existe una diferencia no explicada;
 - permitir diagnóstico y recuperación sin rollback destructivo.
@@ -169,6 +170,17 @@ No se permite comenzar conversión real si:
 
 ### 8.3 Ventas y líneas
 
+**Decisión de saneamiento para la instalación actual:** el usuario confirmó que todas las ventas actualmente registradas son datos de prueba y que ya las eliminó desde la PWA. Por tanto, esas ventas no representan historial comercial real y no deben migrarse como ventas históricas, órdenes confirmadas ni piezas `SOLD`. Esta regla prevalece sobre la conversión histórica genérica descrita más abajo para cualquier fuente que contenga esas mismas ventas de prueba.
+
+- La fuente operativa actual debe perfilarse nuevamente para confirmar qué contiene después de la eliminación. La conversación no constituye evidencia técnica de que IndexedDB/localStorage ya se hayan actualizado o sincronizado.
+- Si un backup anterior todavía contiene ventas de prueba, se preserva íntegro como evidencia de origen, pero sus ventas y líneas se marcan `EXCLUDED_TEST_DATA` y se excluyen del modelo operativo V2.
+- No reconstruir ventas eliminadas desde backups para reintroducirlas en V2. Los backups se usan para recuperación/evidencia y perfilado, no para restaurar datos de prueba al modelo operativo.
+- En el modelo legado auditado, las piezas están anidadas en `sale.lines`; por ello, las líneas pertenecientes a ventas de prueba también se excluyen y no se convierten en piezas de inventario. V2 inicia sin stock derivado de esas líneas; las piezas nuevas ingresan por el flujo de cubicación aprobado.
+- Catálogos de especies, compradores, precios y configuraciones solo pueden conservarse si existen como datos independientes y pasan perfilado/validación. No inferir que un comprador o precio es válido comercialmente solo porque aparece en una venta de prueba.
+- Si en otra instalación o fuente futura se demuestra que existen ventas comerciales reales, no aplicarles automáticamente esta exclusión: requieren fuente, alcance y autorización separados, y se evalúan con la regla histórica siguiente.
+
+**Regla general para ventas comerciales históricas verificadas (no aplicable a las ventas de prueba actuales):**
+
 - Cada venta legado se convierte en documento histórico confirmado según su condición real en origen; no convertir borradores en ventas confirmadas.
 - Cada línea de venta persistida genera una pieza histórica independiente `SOLD) con procedencia `MIGRATED_SALE), salvo que evidencia demuestre que una misma pieza está referenciada por más de una venta; en ese caso se detiene para resolver identidad duplicada.
 - Crear `SalesOrder`/líneas históricas o estructura de venta histórica equivalente que preserve comprador, fecha, notas, lote y snapshots comerciales.
@@ -284,11 +296,15 @@ Comparar origen y destino usando la misma representación/precisión persistida.
 | MIG-REC-11 | Método | Identificador y parámetros históricos preservados; desconocidos reportados. |
 | MIG-REC-12 | Referencias | Cero referencias huérfanas no explicadas. |
 | MIG-REC-13 | Duplicados | IDs de origen/destino únicos o conflictos resueltos individualmente. |
-| MIG-REC-14 | Stock | Todas las piezas derivadas de venta quedan SOLD; stock anterior no se infiere. |
+| MIG-REC-14 | Stock | Para ventas comerciales históricas verificadas, piezas derivadas quedan SOLD; las ventas de prueba actuales y sus líneas se excluyen y no generan stock. |
 | MIG-REC-15 | Legado | Snapshot original conservado y su hash verificado. |
 | MIG-REC-16 | Trazabilidad | Cada destino apunta a fuente y cada fuente tiene resultado. |
 | MIG-REC-17 | Auditoría | Operaciones/eventos migrados tienen procedencia MIGRATED y no fingen autoría de usuario. |
 | MIG-REC-18 | Idempotencia | Repetir mismo migrationId produce cero duplicados y mismo resultado. |
+| MIG-REC-19 | Exclusión de prueba | Cero ventas/líneas identificadas como prueba se convierten en ventas V2, piezas SOLD u operaciones de inventario. |
+| MIG-REC-20 | Inicio limpio | El inventario V2 no contiene piezas derivadas de ventas de prueba; toda pieza nueva procede de una cubicación V2 confirmada. |
+| MIG-REC-21 | Preservación de fuente | Los snapshots/backups que contienen ventas de prueba se conservan íntegros y con hash, aunque esos registros se excluyan del modelo operativo. |
+| MIG-REC-22 | Catálogos | Especies, compradores y precios se conservan únicamente si existen independientemente y pasan validación; ninguna entidad se crea por inferencia desde ventas excluidas. |
 
 ## 11. Tratamiento de anomalías
 
@@ -372,6 +388,11 @@ No exponer un método `migrateAndReplaceAll()` ni un botón único que combine p
 | MIG-28 | Campos desconocidos en origen | Preservados en legacy snapshot y reportados. |
 | MIG-29 | Dos instalaciones con IDs coincidentes | No fusionar; origen separado. |
 | MIG-30 | Métodos matemáticos V2 | Sin cambios en fórmulas, resultados ni reglas aprobadas. |
+| MIG-31 | Fuente actual sin ventas | Perfilado confirma ausencia de ventas en la fuente seleccionada; migración no reconstruye ventas desde backups de prueba. |
+| MIG-32 | Backup previo con ventas de prueba | Preserva snapshot/hash; ventas y líneas quedan EXCLUDED_TEST_DATA y no llegan al modelo operativo. |
+| MIG-33 | Líneas anidadas en ventas de prueba | Ninguna línea excluida se convierte en pieza, cálculo operativo o movimiento de inventario. |
+| MIG-34 | Catálogos con referencias a ventas excluidas | Conserva solo registros independientes válidos; reporta referencias sin inventar relaciones. |
+| MIG-35 | Persistencia de eliminación no verificada | Si IndexedDB y localStorage difieren o una fuente conserva ventas, bloquea selección automática y exige resolver la fuente sin restaurar datos de prueba a V2. |
 
 Las pruebas requieren backups anonimizados representativos, IndexedDB real, interrupción en cada lote, restauración de backup y revisión independiente de conciliaciones.
 
@@ -381,7 +402,7 @@ Las pruebas requieren backups anonimizados representativos, IndexedDB real, inte
 2. **Staging:** elegir stores separados o base temporal paralela; no permitir que consultas V2 vean registros parciales.
 3. **Identidad de líneas sin ID:** definir cuándo el índice del array es suficientemente estable y qué evidencia exige.
 4. **Adaptadores:** listar versiones/variantes reales soportadas y sus fingerprints.
-5. **Ventas eliminadas:** no se pueden reconstruir desde la fuente actual si no hay backup externo que las contenga.
+5. **Ventas de prueba eliminadas:** la fuente operativa actual debe perfilarse para comprobar la eliminación. Si backups anteriores aún las contienen, se conservan como snapshots de origen pero se excluyen del modelo operativo V2; no se reintroducen como ventas históricas ni como inventario.
 6. **Datos en localStorage:** definir extracción y resolución de conflicto sin fallback silencioso.
 7. **Representación de Calculation incompleta:** el esquema V2 debe permitir snapshot histórico no reproducible sin falsificar método/mediciones.
 8. **Ventas vacías/borradores:** definir cómo preservarlas sin convertirlas en ventas confirmadas.
@@ -396,6 +417,9 @@ La migración no puede considerarse cerrada mientras el punto 1 no esté resuelt
 
 El diseño estará listo para aprobación cuando:
 - exista corpus anonimizado que cubra las variantes reales que se pretenden migrar;
+- se haya verificado el estado posterior a la eliminación en la fuente PWA seleccionada y se haya definido el tratamiento de cualquier copia/backup que aún contenga ventas de prueba;
+- las ventas de prueba y sus líneas estén excluidas del modelo operativo V2, sin crear piezas `SOLD` ni movimientos de inventario;
+- el inventario V2 inicial no contenga stock ficticio derivado de ventas de prueba;
 - todas las fuentes estén inventariadas y se haya definido precedencia;
 - el esquema soporte registros históricos incompletos y ventas sin recepción documentada;
 - staging y activación estén definidos sin exposición de datos parciales;
@@ -410,6 +434,8 @@ El diseño estará listo para aprobación cuando:
 ## 17. Registro de cambios
 
 - Diseño inicial del motor de migración V1 → V2.
+- Enmienda de saneamiento: las ventas registradas en la instalación actual fueron confirmadas por el usuario como datos de prueba y eliminadas; no se migran como historial comercial ni como piezas `SOLD`.
+- Se añaden conciliaciones y pruebas MIG-31 a MIG-35 para exclusión de ventas/líneas de prueba, preservación de snapshots y arranque de inventario limpio.
 - Se separan perfilado, preparación, conversión por lotes, conciliación, validación y activación.
 - Se define trazabilidad de origen/destino, IDs deterministas y reanudación idempotente.
 - Se prohíbe inferir stock disponible o crear recepción física ficticia desde ventas históricas.
