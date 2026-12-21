@@ -481,10 +481,10 @@ Esta enmienda complementa A1. No reescribe ni elimina A1. En caso de contradicci
 ## B.3 Identidad canónica de lotes de migración
 
 1. `migrationBatches.batchId` es la clave primaria estable del lote.
-2. Se define un índice compuesto único `migrationId_batchNumber` para impedir dos lotes con el mismo número dentro de una misma migración.
+2. La combinación `[migrationId, batchNumber]` debe ser única. Hasta que se apruebe un índice compuesto en una nueva versión del Registro, la unicidad se valida transaccionalmente; A2 no introduce por sí sola un índice físico nuevo.
 3. `batchId` identifica el lote en recibos, checkpoints, reanudación y referencias desde `migrationRecords`; `migrationId` identifica el proceso contenedor.
-4. No usar indistintamente `migrationId + batchId` como clave primaria compuesta. La pareja puede utilizarse como referencia lógica, pero la identidad física primaria es `batchId`.
-5. Cualquier diseño dependiente debe usar estos nombres y semántica. La compatibilidad de `migrationRecords` con la identidad del lote debe validarse contra el Registro antes de aprobar implementación.
+4. No usar indistintamente `migrationId + batchId` como clave primaria compuesta. La identidad física primaria es `batchId`; la pareja `[migrationId, batchNumber]` es una restricción lógica.
+5. Los diseños dependientes deben mantener esta semántica y respetar RCS v0.3. Cualquier cambio de índice físico requiere actualizar primero el Registro Canónico y propagarlo.
 
 ## B.4 Contrato explícito de `meta` y `dataGeneration`
 
