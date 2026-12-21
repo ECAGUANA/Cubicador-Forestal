@@ -30,7 +30,7 @@
  body.printing #reportOverlay .report-total{font-size:14pt}
  @page{size:A4 landscape;margin:10mm}
  body{background:#fff}header,.nav,.no-print,footer{display:none!important}main{padding:0}.panel{box-shadow:none;border:0;padding:0}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:4px 3px;white-space:normal}.pagebreak{page-break-after:always}}
-.formula-number{font-size:1.28em;font-weight:750;letter-spacing:.01em;color:#203f2a;display:inline-block;line-height:1.05;vertical-align:-.02em}.display-equation mn{font-size:1.35em;font-weight:750}.math-equation .formula-number{font-size:1.3em}.worked-content .formula-number{font-size:1.22em}.math-development .formula-number{font-size:1.28em}</style>
+.formula-number{font-size:1.28em;font-weight:750;letter-spacing:.01em;color:#203f2a;display:inline-block;line-height:1.05;vertical-align:-.02em}.display-equation mn{font-size:1.35em;font-weight:750}.math-equation .formula-number{font-size:1.3em}.worked-content .formula-number{font-size:1.22em}.math-development .formula-number{font-size:1.28em}.smalian-report-card{display:block;border:1px solid #d9e1d9;border-radius:12px;padding:16px;margin:12px 0 18px;page-break-inside:avoid;background:#fff}.smalian-report-graphic{width:100%;padding:4px 10px 12px}.smalian-report-graphic svg{display:block;width:100%;height:auto;max-height:240px}.smalian-report-formula{margin:4px 8px 18px;background:#f0f5f0;border-left:5px solid #285b38;border-radius:8px;padding:18px 14px;text-align:center}.smalian-report-formula .math-equation{font-size:clamp(21px,4vw,30px);font-weight:650;line-height:1.5;margin:8px 0}.smalian-report-formula .math-legend{text-align:left;font-size:13px;margin-top:14px}.smalian-report-explanation{padding:4px 10px 8px}.smalian-report-explanation h3{font-size:22px;margin:12px 0;color:#202820}.smalian-report-explanation p{font-size:16px;line-height:1.6;margin:9px 0}.smalian-report-explanation p strong{font-size:1.16em;color:#285b38}.smalian-report-price{color:#657166;border-top:1px solid #d9e1d9;padding-top:10px;margin-top:14px!important}.formula-unit{font-size:.55em;font-weight:500}</style>
 </head>
 <body>
 <header><h1>🌳 Cubicador Forestal</h1><p>Troncas · Cuartones UNODC · Ventas integradas · Trabajo sin conexión</p></header>
@@ -402,6 +402,13 @@ function reportHTML(title,sales){
    }
    formula=emphasizeFormulaNumbers(mathDisplay(x.method==='smalian'?'Smalian':x.method==='doyle'?'Doyle':x.method==='UNODC_STANDING_TREE'?'UNODC':x.method==='SAWN_METHOD_A'?'Método A':'Método B')+formula);
    calcHtml=emphasizeFormulaNumbers(calcHtml);
+   if(x.type==='tronca'&&x.method==='smalian'){
+     const vol=Number(x.volume)||0,pt=Number(x.pt)||0,major=Number(x.majorMean)||0,minor=Number(x.minorMean)||0;
+     const factorUsed=Number(x.commercialFactor)||423.84,unitLength=x.lengthUnit||'m';
+     const formulaPanel='<div class="formula-display smalian-report-formula"><div class="math-equation"><i>V</i> = 0,7854 × ((DM² + Dm²) ÷ 2) × L</div><div class="math-equation"><i>PT</i> = V × '+fmtMeasure(factorUsed)+' <span class="formula-unit">PT/m³r</span></div><div class="math-legend"><b>Variables:</b> DM y Dm = diámetros promedio en metros; L = longitud en metros; V = volumen en m³r; PT = pies tablares.</div></div>';
+     const narrative='<div class="smalian-report-explanation"><h3>Cómo se calculó esta pieza</h3><p><b>Mediciones:</b> diámetro mayor promedio '+fmtMeasure(major)+' cm; diámetro menor promedio '+fmtMeasure(minor)+' cm; longitud '+fmtMeasure(x.length)+' '+escapeHTML(unitLength)+'.</p><p><b>Volumen obtenido:</b> '+fmtMeasure(vol)+' m³r.</p><p><b>Conversión comercial:</b> '+fmtMeasure(vol)+' m³r × '+fmtMeasure(factorUsed)+' PT/m³r = <strong>'+fmtMeasure(pt)+' PT</strong>.</p><p class="smalian-report-price">Precio aplicado: '+money(x.price)+'/PT · Importe: '+money(x.amount)+'</p></div>';
+     return '<div class="smalian-report-card"><div class="smalian-report-graphic">'+graphic+'</div>'+formulaPanel+narrative+'</div>';
+   }
    return '<div class="calc-card"><div class="calc-graphic">'+graphic+'</div><div class="calc-text"><b>Fórmula matemática</b><div class="formula-display">'+formula+'</div><b>Desarrollo del cálculo</b>'+calcHtml+'<small>Precio aplicado: '+money(x.price)+'/PT · Importe: '+money(x.amount)+'</small></div></div>';
  }
  function lineTable(lines){
