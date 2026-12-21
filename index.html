@@ -169,14 +169,14 @@ function displayRational(pair,digits=2){const n=Number(pair[0])/Number(pair[1]);
 function readingDetail(readings){return readings.map((r,i)=>`Lectura ${i+1}: ${escapeHTML(r.value)} ${escapeHTML(r.unit)}`).join('; ');}
 function getReadingValues(containerId){
  return [...$(containerId).querySelectorAll('.reading-row')].map(row=>({
-  value:row.querySelector('[data-reading-value]').value.trim(),
+  value:row.querySelector('[data-reading-value]').value.trim().replace(',','.'),
   unit:row.querySelector('[data-reading-unit]').value
  }));
 }
 function renderReadingRows(containerId,values){
  const host=$(containerId);
  host.innerHTML=values.map((r,i)=>`<div class="reading-row">
-  <input data-reading-value type="number" min="0.01" step="0.01" inputmode="decimal" aria-label="Lectura ${i+1}" placeholder="Lectura ${i+1}" value="${escapeHTML(r.value||'')}">
+  <input data-reading-value type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Lectura ${i+1}" placeholder="Lectura ${i+1}" value="${escapeHTML(r.value||'')}">
   <select data-reading-unit aria-label="Unidad de lectura ${i+1}">
    <option value="mm" ${r.unit==='mm'?'selected':''}>mm</option><option value="cm" ${r.unit==='cm'?'selected':''}>cm</option><option value="m" ${r.unit==='m'?'selected':''}>m</option><option value="in" ${r.unit==='in'?'selected':''}>pulg</option><option value="ft" ${r.unit==='ft'?'selected':''}>ft</option>
   </select>
