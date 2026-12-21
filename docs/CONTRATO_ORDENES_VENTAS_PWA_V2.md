@@ -389,6 +389,6 @@ La propuesta del Registro Canónico ya incorpora `sales` y `saleLines` y sustitu
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |
-| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS-PWA-V2-INDEPENDIENTE v0.5. | Pendiente de auditoría |
+| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con la propuesta RCS v0.2 vigente en esa revisión. | Pendiente de auditoría |
 | 0.3 | 2026-12-21 | Completa referencias de inventario y matrices de transacción para validación de referencias y cancelación de órdenes reservadas. | Pendiente de auditoría |
 | 0.4 | 2026-12-21 | Cierra el estado CONVERTED sin ambigüedad, fija nombres de idempotencia, actualiza índices únicos y alinea generación y stores con RCS independiente. | Pendiente de auditoría |
