@@ -362,12 +362,12 @@ Estas pruebas están definidas como requisitos; no han sido ejecutadas.
 
 | ID | Cuestión | Tratamiento |
 |---|---|---|
-| COM-P01 | Estado terminal de orden convertida | Resuelto: `CONVERTED`, alineado con RCS-PWA-V2-INDEPENDIENTE v0.3. |
+| COM-P01 | Estado terminal de orden convertida | Resuelto: `CONVERTED`, alineado con RCS-PWA-V2-INDEPENDIENTE v0.4. |
 | COM-P02 | Confirmación parcial de orden | No permitida en MVP; reabrir solo mediante decisión expresa |
 | COM-P03 | Devoluciones, anulaciones pre-despacho y parciales | Contrato específico pendiente |
 | COM-P04 | Moneda, impuestos, precisión y redondeo monetario | Contrato financiero/comercial pendiente |
 | COM-P05 | Política de precio después de reservar | Definir si se permite editar con liberación o exige cancelación/recreación |
-| COM-P06 | Restricciones únicas e índices exactos en IndexedDB | Propuesta definida en RCS-PWA-V2-INDEPENDIENTE v0.3 (`byOrderPiece` único, `sales.byOrder` único y `saleLines.bySourceOrderLine` único); falta prueba en IndexedDB real. |
+| COM-P06 | Restricciones únicas e índices exactos en IndexedDB | Propuesta definida en RCS-PWA-V2-INDEPENDIENTE v0.4 (`byOrderPiece` único, `sales.byOrder` único y `saleLines.bySourceOrderLine` único); falta prueba en IndexedDB real. |
 | COM-P07 | Datos mínimos obligatorios de cliente y snapshots | Alinear con diccionario de datos |
 | COM-P08 | Secuencia durable por pieza en libro de inventario | Resolver en contrato de inventario; no se resuelve aquí |
 
@@ -389,5 +389,5 @@ La propuesta del Registro Canónico ya incorpora `sales` y `saleLines` y sustitu
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |
-| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS-PWA-V2-INDEPENDIENTE v0.3. | Pendiente de auditoría |
+| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS-PWA-V2-INDEPENDIENTE v0.4. | Pendiente de auditoría |
 | 0.3 | 2026-12-21 | Completa referencias de inventario y matrices de transacción para validación de referencias y cancelación de órdenes reservadas. | Pendiente de auditoría |\n| 0.4 | 2026-12-21 | Cierra el estado CONVERTED sin ambigüedad, fija nombres de idempotencia, actualiza índices únicos y alinea generación y stores con RCS independiente. | Pendiente de auditoría |
