@@ -2,7 +2,7 @@
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
 **Versión:** 0.5  
-**Estado:** PROPUESTA TÉCNICA — NO APROBADA PARA IMPLEMENTACIÓN  
+**Estado:** PROPUESTA TÉCNICA — auditoría cruzada documental 0.1 completada; NO aprobada para implementación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
 **Versión inicial propuesta de IndexedDB:** `1`  
