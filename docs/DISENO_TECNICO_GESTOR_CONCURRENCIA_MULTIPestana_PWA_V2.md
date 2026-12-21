@@ -286,6 +286,20 @@ El backup puede solicitar una pausa breve de comandos nuevos, capturar snapshot 
 
 Si se adopta un esquema por `dataGeneration), se puede evaluar captura por lotes; no afirmar consistencia sin demostrar que todas las lecturas corresponden a una misma generación.
 
+## 9.1 Barrera de activación entre bases (A3)
+
+El protocolo de activación A3 usa una base de control separada y una base de dominio destino aislada. No existe transacción IndexedDB atómica entre ambas bases. Por tanto, la coordinación es fail-closed:
+
+- La base de control mantiene el selector/estado de activación y es la autoridad para resolver la base activa al arranque.
+- La fuente activa adquiere mantenimiento exclusivo; toda transacción mutante comparte `meta` readwrite con la barrera.
+- Antes del cambio del selector, la fuente se marca `RETIRED_READ_ONLY` dentro de una transacción que escribe `meta`. Toda escritura ordinaria valida el estado de base dentro de su misma transacción y queda rechazada después del fencing.
+- Las pestañas reciben notificación, terminan/aborten comandos y cierran conexiones. Una pestaña suspendida debe releer el control y cerrar su conexión antigua antes de habilitar operaciones.
+- El selector apunta al destino en estado VERIFYING_TARGET; ninguna pestaña escribe todavía. El destino se abre y valida contra schema, migrationId, generación y manifiesto. Se registra un acuse durable de arranque.
+- Solo el estado COMMITTED del registro de control habilita operaciones en el destino. La pestaña revalida control y meta antes de cada comando.
+- Si el control no puede leerse o el proceso se interrumpe después de retirar la fuente, se bloquean escrituras y se entra en recuperación. No se restaura automáticamente autoridad a la fuente ni se habilita el destino.
+
+BroadcastChannel solo acelera notificaciones; no es barrera ni prueba de cierre. La autoridad durable es el registro de control, combinado con el fencing transaccional de `meta` en cada base. El protocolo requiere prototipo con pestañas suspendidas, crashes y carreras de comandos antes de aprobación.
+
 ## 10. Coordinación con migración V1 → V2
 
 La migración requiere exclusión global y bloqueo de comandos de negocio.
