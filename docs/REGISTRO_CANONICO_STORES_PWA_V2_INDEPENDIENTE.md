@@ -1,7 +1,7 @@
 # Registro Canónico de Stores — PWA V2 Independiente
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
-**Versión:** 0.7  
+**Versión:** 0.8  
 **Estado:** PROPUESTA TÉCNICA — auditoría cruzada documental 0.1 completada; NO aprobada para implementación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
@@ -561,8 +561,7 @@ La autenticación individual local/offline ya fue aprobada para el MVP mediante 
 | RCS-N10 | Definir el catálogo inicial de especies y si comienza vacío. | Medio |
 | RCS-N11 | Definir el formato de JSON histórico y sus límites. | Medio |
 | RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
-| RCS-N13 | Definir persistencia de usuarios, credenciales/verificadores, roles y asignaciones conforme a IAM-PWA-V2-001; resolver claves, índices, ciclo de vida y transacciones sin asumir que local auth equivale a identidad verificada por servidor. | Crítico |
-| RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta y relación usuario/rol conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir índices/transacciones. | Crítico |
+| RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta, múltiples roles y asignaciones conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir claves, índices, ciclo de vida y transacciones. La cardinalidad múltiple y unión explícita de permisos están aprobadas funcionalmente. | Crítico |
 
 **No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05, N09 o N13 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
 
@@ -616,3 +615,4 @@ Este RCS podrá proponerse para aprobación cuando:
 | 0.5 | 2026-12-21 | Completa el registro singleton de mantenimiento y alinea sus campos/estados con el gestor de concurrencia. | Histórico |
 | 0.6 | 2026-12-21 | Reconoce la autenticación individual local/offline aprobada para el MVP; retira users de la lista de extensiones futuras y abre RCS-N13 para diseñar su persistencia sin aprobar aún un store. | Pendiente de auditoría
 | 0.7 | 2026-12-21 | Incorpora explícitamente RCS-N13 como bloqueo crítico de persistencia IAM; no aprueba stores ni campos. | Pendiente de diseño y auditoría
+| 0.8 | 2026-12-21 | Consolida RCS-N13 para reflejar múltiples roles por usuario y unión explícita de permisos aprobadas funcionalmente; elimina duplicidad de la cuestión abierta. | Pendiente de diseño y auditoría |
