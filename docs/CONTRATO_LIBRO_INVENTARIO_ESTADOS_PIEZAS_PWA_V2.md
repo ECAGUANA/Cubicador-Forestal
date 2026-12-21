@@ -2,7 +2,7 @@
 
 **ID:** INV-PWA-V2-001  
 **Versión:** 0.4  
-**Estado:** PROPUESTA NORMATIVA — PENDIENTE DE AUDITORÍA Y APROBACIÓN  
+**Estado:** PROPUESTA NORMATIVA — auditoría cruzada documental 0.1 completada; pendientes técnicos y aprobación formal  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base:** `CubicadorForestalV2DB`  
 **Alcance:** PWA V2 independiente; instalación nueva; sin migración comercial V1.
