@@ -1,7 +1,7 @@
 # Contrato del libro de inventario y estados de piezas — PWA V2 independiente
 
 **ID:** INV-PWA-V2-001  
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** PROPUESTA NORMATIVA — PENDIENTE DE AUDITORÍA Y APROBACIÓN  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base:** `CubicadorForestalV2DB`  
@@ -97,7 +97,7 @@ La operación y su línea deben ser semánticamente compatibles. No se permite, 
 **inventoryOperations**
 - `id`, `type`, `status`;
 - `createdAt`, `occurredAt`;
-- `referenceType`, `referenceId` (orden, venta, ajuste u otra referencia);
+- `referenceType`, `referenceId` (obligatorios según tipo: `ORDER/orderId` para `RESERVE` y `RELEASE`; `SALE/saleId` para `SALE_ISSUE`; referencia específica para `RECEIPT`, `ADJUSTMENT`, `VOID` y `REVERSAL);
 - `reasonCode`, `reasonText` cuando aplique;
 - `commandId`, `createdByInstallationId`;
 - `reversesOperationId` cuando aplique;
@@ -183,7 +183,8 @@ La confirmación:
 - si la pieza está reservada por otra orden, aborta;
 - registra una operación `SALE_ISSUE` y una línea `OUT` por pieza;
 - cambia piezas a `SOLD`;
-- confirma la orden/venta y conserva los snapshots de precio, PT, especie, método y cálculo usados;
+- crea `Sale` y `SaleLine` inmutables, convierte la `SalesOrder` a `CONVERTED` y conserva los snapshots de precio, PT, especie, método y cálculo usados;
+- vincula la operación `SALE_ISSUE` a la venta mediante `referenceType = SALE` y `referenceId = saleId`;
 - registra auditoría y recibo idempotente;
 - incrementa `dataGeneration`;
 - confirma todos los efectos en una sola transacción.
@@ -303,7 +304,7 @@ Dos pestañas que intenten reservar/vender la misma pieza deben serializarse por
 | Recalcular pieza disponible | `meta`, `pieces`, `calculations`, `auditEvents`, `commandReceipts` | Nuevo cálculo, historial conservado. |
 | Reservar orden | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Todas las piezas RESERVED o ninguna. |
 | Liberar reserva | mismos stores de reserva | Todas liberadas o ninguna. |
-| Confirmar venta | mismos stores de venta/reserva | Orden confirmada y todas las piezas SOLD, o ninguna. |
+| Confirmar venta | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Crear venta y líneas, convertir orden, registrar SALE_ISSUE/OUT y marcar todas las piezas SOLD en una transacción; todo o nada. |
 | Anular pieza elegible | `meta`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Pieza VOIDED sin borrar historial. |
 | Conciliar inventario | `pieces`, `inventoryOperations`, `inventoryEntries` readonly | Diagnóstico sin mutaciones. |
 | Corregir divergencia | Por definir en protocolo de reparación | Solo después de respaldo y aprobación explícita. |
@@ -352,7 +353,7 @@ Estas pruebas están definidas, no ejecutadas.
 | INV-P06 | Confirmar la política de una pieza = una unidad indivisible de inventario en MVP. | Define cardinalidad y cantidades. |
 | INV-P07 | Definir procedimiento de reparación de proyección/ledger. | Una discrepancia no puede resolverse automáticamente. |
 
-**INV-P01 está resuelta conceptualmente por COM-PWA-V2-001. No congelar el esquema físico ni implementar el libro mientras INV-P02 a INV-P05 sigan sin resolución.**
+**INV-P01 está resuelta conceptualmente por COM-PWA-V2-001. INV-P06 queda resuelta por la regla de pieza indivisible del apartado 2. No congelar el esquema físico ni implementar el libro mientras INV-P02 a INV-P05 o INV-P07 sigan sin resolución.**
 
 ## 16. Criterio de aprobación
 
@@ -373,4 +374,4 @@ Podrá proponerse aprobación cuando:
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Primer contrato del libro único de inventario y estados de piezas para PWA V2 independiente. | Pendiente de auditoría |
-| 0.2 | 2026-12-21 | Resuelve INV-P01 por referencia a COM-PWA-V2-001; la venta confirmada es entidad separada y su salida de inventario debe ser atómica con `Sale` y `SaleLine`. | Pendiente de auditoría |
+| 0.2 | 2026-12-21 | Resuelve INV-P01 por referencia a COM-PWA-V2-001; la venta confirmada es entidad separada y su salida de inventario debe ser atómica con `Sale` y `SaleLine`. | Pendiente de auditoría |\n| 0.3 | 2026-12-21 | Precisa referencias de inventario por tipo y alinea confirmación y matriz transaccional con `Sale`, `SaleLine` y `SalesOrder.CONVERTED`; reconoce INV-P06 como resuelta y explicita INV-P07 como bloqueo. | Pendiente de auditoría |
