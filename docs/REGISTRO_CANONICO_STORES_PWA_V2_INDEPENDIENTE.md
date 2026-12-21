@@ -537,7 +537,6 @@ No se añaden al esquema inicial sin necesidad demostrada:
 - `attachments`;
 - `documents`;
 - `syncQueue`;
-- `users`;
 - `workspaces`;
 - `notifications`;
 - `backupBlobs`;
@@ -564,7 +563,7 @@ La autenticación individual local/offline ya fue aprobada para el MVP mediante 
 | RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
 | RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta y relación usuario/rol conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir índices/transacciones. | Crítico |
 
-**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05 o N09 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
+**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05, N09 o N13 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
 
 ## 13. Pruebas de aceptación del RCS
 
