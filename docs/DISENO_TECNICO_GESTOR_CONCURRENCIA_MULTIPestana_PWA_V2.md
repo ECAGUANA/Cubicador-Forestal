@@ -237,7 +237,7 @@ El estado de mantenimiento reside en el registro singleton `maintenance` dentro 
 Campos mínimos:
 - `maintenanceId`;
 - `kind`: `RESTORE`, `BACKUP_SNAPSHOT`, `SCHEMA_UPGRADE` o `REPAIR`;
-- `status`: `IDLE`, `REQUESTED`, `ACTIVE`, `COMPLETED`, `ABORTED` o `EXPIRED_REQUIRES_RECOVERY`;
+- `status`: `IDLE`, `ACTIVE` o `RECOVERY_REQUIRED`, conforme al RCS. `REQUESTED` es transitorio; una finalización/aborto verificado vuelve a `IDLE` y queda en auditoría; una interrupción ambigua pasa a `RECOVERY_REQUIRED`.
 - `ownerTabId` y `ownerInstallationId`;
 - `fencingToken`;
 - `acquiredAt`, `leaseUntil` y `lastHeartbeatAt`;
@@ -270,10 +270,10 @@ Toda transacción mutante ordinaria incluye `meta` en `readwrite` y valida el es
 
 ### 9.4 Pestaña propietaria cerrada o suspendida
 
-- Si cierra voluntariamente, registra `ABORTED` o `COMPLETED` según el resultado verificado.
+- Si cierra voluntariamente, registra el resultado en auditoría y retorna el registro a `IDLE` si el cierre fue seguro; si queda incertidumbre, pasa a `RECOVERY_REQUIRED`.
 - Si desaparece abruptamente, otra pestaña puede solicitar recuperación tras el vencimiento conservador del lease.
 - Antes de reanudar, revisa el estado de la tarea, sus checkpoints y el paquete/backup asociado.
-- Si no puede demostrar que es seguro continuar, establece `EXPIRED_REQUIRES_RECOVERY` y bloquea escrituras ordinarias hasta diagnóstico.
+- Si no puede demostrar que es seguro continuar, establece `RECOVERY_REQUIRED` y bloquea escrituras ordinarias hasta diagnóstico.
 - No borrar evidencia ni revertir commits confirmados automáticamente.
 
 ### 9.5 Backup consistente
