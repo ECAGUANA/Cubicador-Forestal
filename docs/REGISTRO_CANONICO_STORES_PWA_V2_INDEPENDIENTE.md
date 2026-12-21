@@ -79,12 +79,14 @@ La base inicia en versión IndexedDB 1 solo después de congelar este RCS y prob
 | 5 | `calculations` | `id` | `byPiece` sobre `pieceId`; `byPieceCreatedAt` compuesto [`pieceId`, `createdAt`]; `byMethod` sobre `methodId`; `byCreatedAt` sobre `createdAt` | Historial inmutable de cálculos. |
 | 6 | `inventoryOperations` | `id` | `byType` sobre `type`; `byStatus` sobre `status`; `byCreatedAt` sobre `createdAt`; `byReference` compuesto [`referenceType`, `referenceId`] | Cabecera del libro único de movimientos físicos. |
 | 7 | `inventoryEntries` | `id` | `byOperation` sobre `operationId`; `byPiece` sobre `pieceId`; `byPieceCreatedAt` compuesto [`pieceId`, `createdAt`]; `byLot` sobre `lotId` | Líneas tipadas del libro de movimientos. |
-| 8 | `salesOrders` | `id` | `byStatus` sobre `status`; `byClient` sobre `clientId`; `byCreatedAt` sobre `createdAt`; `byConfirmedAt` sobre `confirmedAt` | Órdenes y ciclo comercial hasta confirmación. |
-| 9 | `salesOrderLines` | `id` | `byOrder` sobre `orderId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Líneas de orden/venta, cada una referida a una pieza existente. |
-| 10 | `auditEvents` | `id` | `byEntity` compuesto [`entityType`, `entityId`]; `byEventType` sobre `eventType`; `byOccurredAt` sobre `occurredAt`; `byCommand` sobre `commandId` | Historial de eventos de auditoría. |
-| 11 | `commandReceipts` | `commandId` | `byCommittedAt` sobre `committedAt`; `byCommandType` sobre `commandType` | Resultado durable e idempotencia de comandos. |
+| 8 | `salesOrders` | `id` | `byStatus` sobre `status`; `byClient` sobre `clientId`; `byCreatedAt` sobre `createdAt`; `byConvertedAt` sobre `convertedAt` | Órdenes comerciales no convertidas. |
+| 9 | `salesOrderLines` | `id` | `byOrder` sobre `orderId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Líneas preliminares de orden. |
+| 10 | `sales` | `id` | `byOrder` UNIQUE sobre `orderId`; `byClient` sobre `clientId`; `byConfirmedAt` sobre `confirmedAt` | Cabeceras de ventas confirmadas, una por orden. |
+| 11 | `saleLines` | `id` | `bySale` sobre `saleId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Snapshots inmutables de líneas de venta confirmadas. |
+| 12 | `auditEvents` | `id` | `byEntity` compuesto [`entityType`, `entityId`]; `byEventType` sobre `eventType`; `byOccurredAt` sobre `occurredAt`; `byCommand` sobre `commandId` | Historial de eventos de auditoría. |
+| 13 | `commandReceipts` | `commandId` | `byCommittedAt` sobre `committedAt`; `byCommandType` sobre `commandType` | Resultado durable e idempotencia de comandos. |
 
-**Total propuesto: 11 stores.**
+**Total propuesto: 13 stores.**
 
 Este catálogo es deliberadamente mínimo. No se incluyen stores de migración V1, control A3, selector de base, ni copias comerciales históricas.
 
@@ -248,20 +250,20 @@ Reglas:
 Campos mínimos:
 - `id`;
 - `clientId`;
-- `status`: `OPEN`, `RESERVED`, `CONFIRMED`, `CANCELLED`;
+- `status`: `OPEN`, `RESERVED`, `CONVERTED`, `CANCELLED`;
 - `createdAt`, `updatedAt`;
-- `confirmedAt` opcional;
+- `convertedAt` opcional;
 - `version`;
-- totales/snapshots comerciales necesarios según política;
+- totales/snapshots preliminares necesarios según política;
 - `commandId` de última transición cuando aplique.
 
 Reglas:
 - Una orden no reserva automáticamente.
 - La reserva explícita genera operación `RESERVE`.
-- Confirmar orden genera salida `SALE_ISSUE` para cada pieza vendida.
-- La confirmación de orden, cambio de estado, operación de inventario y líneas se realizan en una transacción atómica de una base.
-- Una orden confirmada no puede volver a OPEN mediante edición simple; requiere flujo compensatorio definido.
-- `CONFIRMED` representa la venta confirmada en el MVP; no crear una entidad `sales` duplicada sin decisión funcional expresa.
+- Una orden puede permanecer abierta o cancelarse sin producir una venta.
+- La conversión comercial crea una entidad `Sale` independiente; `CONVERTED` solo indica que la orden originó una venta.
+- La conversión, creación de venta/líneas, salida de inventario y auditoría se realizan en una transacción atómica.
+- Una orden convertida no vuelve a OPEN mediante edición simple.
 
 ### 5.9 `salesOrderLines`
 
@@ -269,27 +271,64 @@ Campos mínimos:
 - `id`;
 - `orderId`;
 - `pieceId`;
-- `speciesId` (snapshot o referencia según política);
+- `speciesId`;
 - `lotId` opcional;
-- `calculationId` usado para comercialización;
-- `quantity` según unidad comercial;
-- `unitPricePerPT`;
-- `boardFeet` / PT comercial de la línea;
-- `lineTotal`;
-- snapshots de descripción/especie/método cuando sea necesario;
+- `calculationId` propuesto para comercialización;
+- PT/unidad comercial preliminar;
+- precio por PT preliminar;
+- importe preliminar;
 - `createdAt`, `updatedAt`;
 - `version`.
 
 Reglas:
-- La línea referencia pieza existente; no crea pieza.
-- Una venta/orden puede contener múltiples especies, lotes y métodos.
-- Precio por PT por línea.
-- El cálculo y los snapshots comerciales utilizados al confirmar se conservan.
-- La misma pieza no puede aparecer en dos órdenes confirmadas incompatibles.
-- La política de reserva y de edición de precio después de reservar debe definirse en el contrato de ventas.
-- El factor comercial aplicable se conserva como snapshot de la línea/cálculo; no se recalcula retrospectivamente.
+- La línea referencia una pieza existente; no crea pieza.
+- Una orden puede contener múltiples especies, lotes y métodos.
+- El precio y el importe son preliminares y editables según el contrato comercial.
+- La confirmación copia los valores aprobados a `saleLines` como snapshot inmutable.
+- La línea no crea movimientos de inventario.
 
-### 5.10 `auditEvents`
+### 5.10 `sales`
+
+Campos mínimos:
+- `id`;
+- `orderId` (único);
+- `clientId`;
+- `status` (creada directamente como `CONFIRMED`);
+- `confirmedAt`;
+- total y moneda conforme al contrato financiero;
+- snapshots del cliente y resumen comercial;
+- `commandId`;
+- `schemaVersion`.
+
+Reglas:
+- Solo existe después de confirmación comercial exitosa.
+- Una orden produce cero o una venta en el MVP.
+- Es inmutable después de confirmar; correcciones mediante proceso compensatorio.
+- La creación de la venta es atómica con las líneas, la salida de inventario, la conversión de la orden y la auditoría.
+
+### 5.11 `saleLines`
+
+Campos mínimos:
+- `id`;
+- `saleId`;
+- `sourceOrderLineId`;
+- `pieceId`;
+- `calculationId`;
+- snapshots de especie, lote, método y descripción necesarios;
+- PT confirmado;
+- precio unitario por PT;
+- importe confirmado;
+- moneda/unidad monetaria conforme al contrato financiero;
+- `createdAt`;
+- `schemaVersion`.
+
+Reglas:
+- Cada línea corresponde a una pieza física vendida.
+- Conserva el acuerdo comercial al momento de confirmar, sin depender de datos de catálogo editables.
+- Es inmutable después de confirmar.
+- La misma pieza no puede pertenecer a dos ventas confirmadas activas.
+
+### 5.12 `auditEvents`
 
 Campos mínimos:
 - `id`;
@@ -344,7 +383,7 @@ Reglas:
 | `migrationIssues` | Excluido | No existe staging de incidencias de migración. |
 | `CubicadorForestalControl` | Excluida | No se requiere selector/control entre dos bases. |
 | `pieceMovements` / `batchMovements` | Excluidos | Un único libro: `inventoryOperations` + `inventoryEntries`. |
-| `sales` separado | No incluido | La orden `CONFIRMED` representa la venta confirmada en el MVP; evitar duplicidad de autoridad. |
+| `sales` / `saleLines` | Incluidos | La decisión COM-PWA-V2-001 separa la orden de la venta confirmada; ambas entidades tienen responsabilidades distintas. |
 | `backupFiles` | Excluido | El archivo de backup se descarga/almacena externamente; no guardar blobs duplicados en la base operativa. |
 | `restoreStaging` | No incluido aún | La estrategia de restauración está pendiente; añadir solo si el diseño aprobado requiere staging persistente dentro de la misma base. |
 | `historicalV1` | Excluido | El JSON histórico se consulta en un visor aislado, fuera de stores operativos. |
@@ -385,6 +424,12 @@ IndexedDB no impone claves foráneas. Toda referencia debe validarse dentro de l
 - `inventoryEntries.operationId → inventoryOperations.id`;
 - `inventoryEntries.pieceId → pieces.id`;
 - `salesOrders.clientId → clients.id`;
+- `sales.orderId → salesOrders.id` (único);
+- `sales.clientId → clients.id`;
+- `saleLines.saleId → sales.id`;
+- `saleLines.sourceOrderLineId → salesOrderLines.id`;
+- `saleLines.pieceId → pieces.id`;
+- `saleLines.calculationId → calculations.id`;
 - `salesOrderLines.orderId → salesOrders.id`;
 - `salesOrderLines.pieceId → pieces.id`;
 - `salesOrderLines.speciesId → species.id`;
@@ -417,14 +462,15 @@ Los registros inmutables (calculations, inventoryOperations, inventoryEntries, a
 - `SOLD`
 - `VOIDED`
 
-### 9.2 Orden/venta
+### 9.2 Orden y venta
 
+Estados de orden:
 - `OPEN`
 - `RESERVED`
-- `CONFIRMED`
+- `CONVERTED`
 - `CANCELLED`
 
-No se declara entidad separada `Sale` para el MVP. La orden confirmada es la venta confirmada, conservando su identidad y líneas. Si un requisito posterior exige separar cotización, orden y comprobante de venta, se aprobará modelo adicional antes de crear stores.
+La venta es una entidad separada, creada únicamente al confirmar comercialmente una orden. La venta y sus líneas confirmadas son inmutables. No se usa `SalesOrder.CONFIRMED` como sustituto de `Sale`.
 
 ### 9.3 Operación de inventario
 
@@ -499,7 +545,7 @@ La necesidad futura de sincronización multi-dispositivo, autenticación, usuari
 
 | ID | Cuestión | Impacto |
 |---|---|---|
-| RCS-N01 | Confirmar si la orden CONFIRMED representa formalmente la venta o si existe entidad comprobante separada. | Alto |
+| RCS-N01 | Reflejar la decisión COM-PWA-V2-001: orden y venta son entidades separadas; incorporar `sales` y `saleLines`, y estado terminal de orden convertida. | Alto — decisión conceptual resuelta; diseño físico pendiente |
 | RCS-N02 | Definir estructura exacta de valores exactos, unidades y snapshots en Calculation y SalesOrderLine. | Alto |
 | RCS-N03 | Definir si Piece mantiene estado actual materializado o se deriva del ledger; si se materializa, especificar reconciliación. | Crítico |
 | RCS-N04 | Definir gramática de operación/entries, cantidades, reversión parcial y compensación. | Crítico |
@@ -512,7 +558,7 @@ La necesidad futura de sincronización multi-dispositivo, autenticación, usuari
 | RCS-N11 | Definir el formato de JSON histórico y sus límites. | Medio |
 | RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
 
-**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N01, N03, N04, N05 o N09 sin resolución documentada.**
+**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05 o N09 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001, pero requiere reflejo técnico completo.**
 
 ## 13. Pruebas de aceptación del RCS
 
@@ -542,7 +588,7 @@ Las pruebas son requisitos pendientes, no resultados ya obtenidos.
 ## 14. Criterio de aprobación
 
 Este RCS podrá proponerse para aprobación cuando:
-- todas las cuestiones críticas RCS-N01, N03, N04, N05 y N09 estén resueltas;
+- la decisión conceptual RCS-N01 esté reflejada en stores, relaciones, índices y transacciones; las cuestiones críticas N03, N04, N05 y N09 estén resueltas;
 - cada entidad tenga contrato completo de campos y tipos;
 - los índices estén justificados por consultas concretas;
 - el modelo ER coincida con los stores;
