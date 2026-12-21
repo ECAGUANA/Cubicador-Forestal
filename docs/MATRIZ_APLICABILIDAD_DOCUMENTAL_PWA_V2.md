@@ -1,6 +1,6 @@
 # Matriz de aplicabilidad documental — Cubicador Forestal PWA V2 independiente
 
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Estado:** BORRADOR — PENDIENTE DE REVISIÓN  
 **Rama:** `architecture/pwa-v2-independent`  
 **Criterio:** nueva instalación PWA V2 en origen propio, base IndexedDB independiente y vacía, sin migración de datos comerciales V1.
@@ -45,9 +45,9 @@ Esta matriz no borra ni invalida los documentos históricos. Clasifica su autori
 | `AUDITORIA_INDEPENDIENTE_ENMIENDA_A4_PWA_V2.md` | HISTÓRICO | Mantener como evidencia de riesgos detectados en la arquitectura anterior. No declarar resueltos los hallazgos solo por cambiar de arquitectura; mapear individualmente los que sigan aplicando a V2. |
 | `PROPUESTA_CIERRE_AUD_A3_01_02_PWA_V2.md` | HISTÓRICO | La propuesta de paquete coordinado control+dominio y fencing V1 deja de ser el camino operativo. Conservar los análisis de backup, recuperación y shells antiguos que sean reutilizables. |
 | `ESTUDIO_VIABILIDAD_BASE_V2_INDEPENDIENTE_PWA.md` | VIGENTE CON MODIFICACIONES | Es antecedente principal de la elección de origen independiente. Debe reconciliarse con esta enmienda: la arquitectura seleccionada es subdominio propio, arranque vacío y visor JSON histórico opcional; no se debe asumir que todas las alternativas o recomendaciones del estudio siguen vigentes. |
-| `ARQUITECTURA_FUNCIONAL_PWA_V2.md` | VIGENTE CON MODIFICACIONES | Conservar flujo funcional, reglas de inventario, ventas/órdenes, piezas, correcciones, auditoría y autoría. Eliminar dependencia de migración, piezas históricas `SOLD` generadas desde ventas V1 y cualquier supuesto de activación V1→V2. |
-| `MODELO_DATOS_Y_MIGRACION_PWA_V2.md` | VIGENTE CON MODIFICACIONES | Conservar entidades de dominio necesarias (especies, clientes, piezas, cálculos, operaciones de inventario, órdenes, líneas, auditoría e idempotencia). Rediseñar bootstrap, stores y metadatos. Retirar stores/estados dedicados exclusivamente a staging, lotes, registros y conciliación de migración V1, salvo justificación nueva. |
-| `REGISTRO_CANONICO_STORES_PWA_V2.md` | VIGENTE CON MODIFICACIONES | No usarlo sin revisión. Crear revisión canónica para una sola base V2. Reconciliar stores, claves, índices, dataGeneration, idempotencia, auditoría y backup. Eliminar contratos de activación atómica entre bases, staging/migration stores y supuestos de V1 cuando ya no tengan finalidad. |
+| `ARQUITECTURA_FUNCIONAL_PWA_V2.md` | VIGENTE CON MODIFICACIONES — actualización 0.2 aplicada | Alineada con la instalación independiente sin migración y con entidades `SalesOrder`/`Sale` separadas. La especificación de venta confirmada prevalece sobre cualquier formulación anterior que agrupe orden/venta. |
+| `MODELO_DATOS_Y_MIGRACION_PWA_V2.md` | REFERENCIA HISTÓRICA DE DOMINIO — NO ESQUEMA FÍSICO | Se añadió nota de alcance: conservar como referencia de entidades y diagnóstico del legado; no ejecutar migración ni reutilizar sus stores físicos. La separación orden/venta de COM-PWA-V2-001 y RCS v0.3 prevalece sobre `SalesOrder.CONFIRMED`. |
+| `REGISTRO_CANONICO_STORES_PWA_V2.md` | VIGENTE CON MODIFICACIONES | No usarlo sin revisión. La nueva propuesta de una sola base está en `REGISTRO_CANONICO_STORES_PWA_V2_INDEPENDIENTE.md` v0.3, aún pendiente de auditoría y aprobación. |
 | `DISENO_TECNICO_GESTOR_INDEXEDDB_PWA_V2.md` | VIGENTE CON MODIFICACIONES | Mantener apertura, schema validation, transacciones, `versionchange`, `blocked`, `onversionchange`, manejo de errores y única fuente de verdad. Reemplazar selector/bootstrapping de control A3 y apertura de V1 por apertura de la única base V2. |
 | `DISENO_TECNICO_GESTOR_TRANSACCIONES_IDEMPOTENCIA_PWA_V2.md` | VIGENTE CON MODIFICACIONES | Mantener validación transaccional, recibos idempotentes y commit conjunto del recibo/efecto. Eliminar coordinación de activación/migración entre bases y redefinir los límites de transacción para dominio V2. |
 | `DISENO_TECNICO_GESTOR_RESPALDOS_RESTAURACION_PWA_V2.md` | VIGENTE CON MODIFICACIONES | Mantener manifiesto, canonicalización, hashes, validación, snapshot y restauración. Rediseñar para una sola base operativa, sin paquete coordinado A3 de control+dominio. Definir staging, recuperación y habilitación post-restauración. |
@@ -57,6 +57,9 @@ Esta matriz no borra ni invalida los documentos históricos. Clasifica su autori
 | `SEGUNDA_AUDITORIA_CRUZADA_POST_ENMIENDA_A2_PWA_V2.md` | HISTÓRICO | Evidencia de revisión documental de A2; no acredita la nueva arquitectura independiente. |
 | `SEGUIMIENTO_AUDITORIA_A2_HALLAZGOS_01_02_PWA_V2.md` | HISTÓRICO | Mantener trazabilidad de A2. Reevaluar cualquier control que continúe aplicando a la persistencia V2. |
 | `ENMIENDA_ARQUITECTONICA_V2_BASE_INDEPENDIENTE_PWA.md` | VIGENTE CON MODIFICACIONES | Documento rector propuesto para la nueva dirección. Aún no aprobado; subordinado a decisiones expresas y sujeto a auditoría independiente. |
+| `CONTRATO_ORDENES_VENTAS_PWA_V2.md` (COM-PWA-V2-001) | VIGENTE — PROPUESTA NORMATIVA | Formaliza la orden como intención comercial y la venta como entidad separada creada solo al confirmar. Pendiente de auditoría técnica y aprobación. |
+| `CONTRATO_LIBRO_INVENTARIO_ESTADOS_PIEZAS_PWA_V2.md` (INV-PWA-V2-001) | VIGENTE — PROPUESTA NORMATIVA | Define ledger único, proyección de estados y ciclo físico. v0.3; pendiente de resolver devoluciones, secuencia, lotes, ajustes y reparación. |
+| `REGISTRO_CANONICO_STORES_PWA_V2_INDEPENDIENTE.md` (RCS-PWA-V2-INDEPENDIENTE) | VIGENTE — PROPUESTA TÉCNICA | RCS v0.3 con 13 stores, incluyendo `sales` y `saleLines`; pendiente de auditoría cruzada y aprobación. |
 | `MOTOR MATEMÁTICO V2` y sus decisiones aprobadas | VIGENTE | Conservar cinco métodos, fórmulas, validaciones, unidades, precisión y trazabilidad. No incluir factor 270. No alterar código del motor en esta fase. |
 
 ## 4. Componentes transversales que siguen vigentes
@@ -146,4 +149,4 @@ La nueva arquitectura no puede pasar a implementación hasta que los documentos 
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Primera clasificación de documentos para V2 independiente y sin migración comercial. | Borrador |
+| 0.1 | 2026-12-21 | Primera clasificación de documentos para V2 independiente y sin migración comercial. | Borrador |\n| 0.2 | 2026-12-21 | Incorpora COM-PWA-V2-001 e INV-PWA-V2-001, registra RCS v0.3 y precisa el alcance histórico del modelo de migración. | Pendiente de revisión |
