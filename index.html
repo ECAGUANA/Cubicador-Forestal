@@ -30,7 +30,7 @@
  body.printing #reportOverlay .report-total{font-size:14pt}
  @page{size:A4 landscape;margin:10mm}
  body{background:#fff}header,.nav,.no-print,footer{display:none!important}main{padding:0}.panel{box-shadow:none;border:0;padding:0}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:4px 3px;white-space:normal}.pagebreak{page-break-after:always}}
-</style>
+.formula-number{font-size:1.28em;font-weight:750;letter-spacing:.01em;color:#203f2a;display:inline-block;line-height:1.05;vertical-align:-.02em}.display-equation mn{font-size:1.35em;font-weight:750}.math-equation .formula-number{font-size:1.3em}.worked-content .formula-number{font-size:1.22em}.math-development .formula-number{font-size:1.28em}</style>
 </head>
 <body>
 <header><h1>🌳 Cubicador Forestal</h1><p>Troncas · Cuartones UNODC · Ventas integradas · Trabajo sin conexión</p></header>
@@ -159,10 +159,16 @@ function doyleDiagram(readings,meanCm,length,lengthUnit){
  const a=readings[0],b=readings[1];
  return '<div class="calc-illustration"><svg viewBox="0 0 500 205" role="img" aria-label="Tronca y dos mediciones cruzadas del diámetro menor"><defs><marker id="doyleArrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7" fill="#285b38"/></marker></defs><text x="250" y="16" text-anchor="middle" font-size="13" font-weight="bold" fill="#285b38">LONGITUD: '+fmt(length)+' '+escapeHTML(lengthUnit)+'</text><path d="M75 66 L425 66 L425 126 L75 126 Z" fill="#d8b58a" stroke="#795638" stroke-width="3"/><ellipse cx="75" cy="96" rx="15" ry="30" fill="#c99b68" stroke="#795638" stroke-width="3"/><ellipse cx="425" cy="96" rx="15" ry="30" fill="#bd8955" stroke="#795638" stroke-width="3"/><path d="M75 43H425" stroke="#285b38" stroke-width="2" marker-start="url(#doyleArrow)" marker-end="url(#doyleArrow)"/><text x="250" y="38" text-anchor="middle" font-size="11" fill="#285b38">TRONCA</text><circle cx="425" cy="96" r="35" fill="#d6a875" stroke="#795638" stroke-width="2"/><path d="M390 96H460 M425 61V131" stroke="#285b38" stroke-width="2" marker-start="url(#doyleArrow)" marker-end="url(#doyleArrow)"/><text x="425" y="151" text-anchor="middle" font-size="11" font-weight="bold" fill="#285b38">DOS LECTURAS CRUZADAS</text><text x="425" y="168" text-anchor="middle" font-size="11" fill="#513a24">'+escapeHTML(a.value)+' '+escapeHTML(a.unit)+' / '+escapeHTML(b.value)+' '+escapeHTML(b.unit)+'</text><text x="425" y="185" text-anchor="middle" font-size="11" fill="#513a24">Promedio: '+fmt(meanCm)+' cm</text><text x="75" y="157" text-anchor="middle" font-size="11" fill="#513a24">Vista lateral</text></svg></div>';
 }
+function emphasizeFormulaNumbers(html){
+ return String(html).split(/(<[^>]+>)/g).map(part=>{
+  if(part.startsWith('<'))return part;
+  return part.replace(/(^|[^\\w])([0-9]+(?:[.,][0-9]+)?)(?![\\w])/g,'$1<span class="formula-number">$2</span>');
+ }).join('');
+}
 function calculationDetails(title,formula,lines,diagram=''){
- const rendered=mathDisplay(title);
+ const rendered=emphasizeFormulaNumbers(mathDisplay(title));
  const headings=/doyle/i.test(title)?['Mediciones originales','Conversión individual a pulgadas','Diámetro menor promedio','Validación del diámetro','Conversión de longitud','Fórmula y sustitución','Desarrollo de operaciones','Resultado obtenido']:['Datos medidos y promedios','Fórmula aplicada','Sustitución de valores','Desarrollo de operaciones','Resultado obtenido','Conversión comercial'];
- const steps=lines.map((x,i)=>'<li class="worked-item"><strong>'+ (headings[i]||('Paso '+(i+1))) +'</strong><div class="worked-content">'+x+'</div></li>').join('');
+ const steps=lines.map((x,i)=>'<li class="worked-item"><strong>'+ (headings[i]||('Paso '+(i+1))) +'</strong><div class="worked-content">'+emphasizeFormulaNumbers(x)+'</div></li>').join('');
  return `<details class="calc-details"><summary>Ver desarrollo matemático · ${escapeHTML(title)}</summary><div class="calc-body"><div class="calc-layout"><div class="calc-explanation"><p class="calc-method">Fórmula matemática</p><div class="math-development">${rendered}<div class="math-legend">${/smalian/i.test(title)?'DM y Dm = diámetros promedio (m); L = longitud (m); V = volumen (m³r); PT = pies tablares.':/doyle/i.test(title)?'D = diámetro menor sin corteza (pulg); L = longitud (pie); PT = pies tablares estimados.':/unodc/i.test(title)?'DAP = diámetro a 1,30 m (m); Hc = altura comercial (m); f = factor de forma; V = volumen (m³).':'E = espesor (m); A = ancho (m); L = longitud (m); V = volumen (m³); FC = factor comercial (PT/m³).'}</div></div>${diagram?'<div class="calc-illustration" style="display:block!important;visibility:visible!important;width:100%;max-width:100%;margin:12px 0;position:static">'+diagram.replace('<div class="calc-illustration">','').replace(/<\/div>$/,'')+'</div>':''}<h3 class="worked-heading">Desarrollo del cálculo</h3><ol class="worked-list">${steps}</ol></div></div><p class="hint">Cálculo interno con fracciones exactas; el redondeo se aplica únicamente a la presentación final.</p></div></details>`;
 }
 function displayRational(pair,digits=2){const n=Number(pair[0])/Number(pair[1]);return n.toLocaleString('es-BO',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});}
@@ -361,13 +367,15 @@ function reportHTML(title,sales){
        const vol=Number(x.volume)||0,pt=Number(x.pt)||0,dm=d1/100,dn=d2/100,lm=x.lengthUnit==='m'?L:(x.lengthUnit==='ft'?L*0.3048:L/100);
        const meanTerm=(dm*dm+dn*dn)/2;
        formula='<div class="math-equation"><i>V</i> = 0,7854 × ((DM² + Dm²) ÷ 2) × L</div><div class="math-equation"><i>PT</i> = V × '+fmtMeasure(factor)+'</div><div class="math-legend"><b>Variables:</b> DM = diámetro mayor promedio; Dm = diámetro menor promedio; L = longitud; V = volumen en m³r; PT = pies tablares.</div>';
+       const majorReads=(x.majorReadings||[]).map((r,i)=>'Lectura '+(i+1)+': '+escapeHTML(r.value)+' '+escapeHTML(r.unit)).join('; ');
+       const minorReads=(x.minorReadings||[]).map((r,i)=>'Lectura '+(i+1)+': '+escapeHTML(r.value)+' '+escapeHTML(r.unit)).join('; ');
+       const dmsq=dm*dm,dnsq=dn*dn,areaResult=0.7854*meanTerm,volumeResult=areaResult*lm;
        calcHtml='<div class="worked-steps">'+
-        '<div><b>1. Datos medidos y promedios</b><p>Diámetro mayor promedio: <strong>'+fmtMeasure(d1)+' cm</strong> ('+fmtMeasure(dm)+' m).</p><p>Diámetro menor promedio: <strong>'+fmtMeasure(d2)+' cm</strong> ('+fmtMeasure(dn)+' m).</p><p>Longitud: <strong>'+fmtMeasure(L)+' '+escapeHTML(x.lengthUnit||'m')+'</strong> ('+fmtMeasure(lm)+' m).</p></div>'+
-        '<div><b>2. Fórmula de Smalian</b><p>V = 0,7854 × ((DM² + Dm²) ÷ 2) × L</p></div>'+
-        '<div><b>3. Sustitución de valores</b><p>V = 0,7854 × (('+fmtMeasure(dm)+'² + '+fmtMeasure(dn)+'²) ÷ 2) × '+fmtMeasure(lm)+'</p></div>'+
-        '<div><b>4. Resolver cuadrados y promedio</b><p>V = 0,7854 × (('+fmtMeasure(dm*dm)+' + '+fmtMeasure(dn*dn)+') ÷ 2) × '+fmtMeasure(lm)+'</p><p>V = 0,7854 × '+fmtMeasure(meanTerm)+' × '+fmtMeasure(lm)+'</p></div>'+
-        '<div><b>5. Volumen obtenido</b><p class="math-result">'+fmtMeasure(vol)+' m³r</p></div>'+
-        '<div><b>6. Conversión comercial</b><p>PT = '+fmtMeasure(vol)+' × '+fmtMeasure(factor)+'</p><p class="math-result">'+fmtMeasure(pt)+' PT</p></div></div>';
+        '<div><b>1. Datos medidos y promedios</b><p><strong>Extremo A · diámetro mayor:</strong> '+(majorReads||'Lecturas originales no disponibles')+'. Promedio: <strong>'+fmtMeasure(d1)+' cm = '+fmtMeasure(dm)+' m</strong>.</p><p><strong>Extremo B · diámetro menor:</strong> '+(minorReads||'Lecturas originales no disponibles')+'. Promedio: <strong>'+fmtMeasure(d2)+' cm = '+fmtMeasure(dn)+' m</strong>.</p><p>Longitud: <strong>'+fmtMeasure(L)+' '+escapeHTML(x.lengthUnit||'m')+' = '+fmtMeasure(lm)+' m</strong>.</p></div>'+
+        '<div><b>2. Fórmula aplicada · valores sustituidos</b><p>V = 0,7854 × (('+fmtMeasure(dm)+' m)² + ('+fmtMeasure(dn)+' m)²) ÷ 2 × '+fmtMeasure(lm)+' m.</p></div>'+
+        '<div><b>3. Desarrollo de operaciones</b><p>DM² = '+fmtMeasure(dmsq)+' m²; Dm² = '+fmtMeasure(dnsq)+' m².</p><p>Promedio de cuadrados = ('+fmtMeasure(dmsq)+' + '+fmtMeasure(dnsq)+') ÷ 2 = '+fmtMeasure(meanTerm)+' m².</p><p>0,7854 × '+fmtMeasure(meanTerm)+' = '+fmtMeasure(areaResult)+' m².</p><p>'+fmtMeasure(areaResult)+' × '+fmtMeasure(lm)+' = '+fmtMeasure(volumeResult)+' m³r.</p></div>'+
+        '<div><b>4. Resultado obtenido</b><p class="math-result">'+fmtMeasure(vol)+' m³r.</p></div>'+
+        '<div><b>5. Conversión comercial</b><p>'+fmtMeasure(vol)+' m³r × '+fmtMeasure(factor)+' PT/m³r = <strong class="math-result">'+fmtMeasure(pt)+' PT</strong>.</p></div></div>'
      }else{
        const D=d2/2.54,Lft=x.lengthUnit==='ft'?L:(x.lengthUnit==='m'?L*3.280839895:L/30.48),pt=Number(x.pt)||0;
        formula='<div class="math-equation"><i>PT</i> = ((D − 4)² × L) ÷ 16</div><div class="math-legend"><b>Variables:</b> D = diámetro menor promedio sin corteza en pulg; L = longitud en pies; PT = pies tablares estimados. Conversión: 1 pulgada = 2,54 cm; 1 pie = 0,3048 m.</div>';
