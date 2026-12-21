@@ -275,20 +275,29 @@ function calculateTree(){
  try{
   const calc=CubicadorMotorV2.methods.UNODC_STANDING_TREE({circumference:String(circumference),circumferenceUnit,commercialHeight:String(height),heightUnit:'m',formFactor:String(factor)});
   const volumeExact={numerator:calc.exactValue.numerator,denominator:calc.exactValue.denominator};
-  const ptExact=CubicadorMotorV2.rational.mul(CubicadorMotorV2.rational.div(CubicadorMotorV2.decimal(volumeExact.numerator),CubicadorMotorV2.decimal(volumeExact.denominator)),CubicadorMotorV2.decimal(String(commercial)));
+  const volumeRational=CubicadorMotorV2.rational.div(CubicadorMotorV2.decimal(volumeExact.numerator),CubicadorMotorV2.decimal(volumeExact.denominator));
+  const ptExact=CubicadorMotorV2.rational.mul(volumeRational,CubicadorMotorV2.decimal(String(commercial)));
   const volume=Number(volumeExact.numerator)/Number(volumeExact.denominator),pt=Number(ptExact.n)/Number(ptExact.d);
   const dapCm=Number(calc.normalized.dapM[0])/Number(calc.normalized.dapM[1])*100;
-  const piOver4=Number(calc.normalized.piOver4[0])/Number(calc.normalized.piOver4[1]);
+  const dapM=dapCm/100,coefficient=0.7853981634;
+  const volumeShown=volume.toLocaleString('es-BO',{minimumFractionDigits:6,maximumFractionDigits:6});
+  const ptShown=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const n=(v,d=6)=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const step1=coefficient.toLocaleString('es-BO',{minimumFractionDigits:10,maximumFractionDigits:10})+' × ('+n(dapM,4)+' m)² × '+n(height,2)+' m × '+n(factor,4);
+  const squared=n(dapM*dapM,6);
+  const step2=n(coefficient,10)+' × '+n(dapM*dapM,6)+' × '+n(height,2)+' × '+n(factor,4);
+  const step3=n(coefficient*dapM*dapM,8)+' × '+n(height,2)+' × '+n(factor,4);
+  const step4=n(coefficient*dapM*dapM*height,8)+' × '+n(factor,4)+' = '+volumeShown+' m³';
+  const commercialVolume=volume.toLocaleString('es-BO',{minimumFractionDigits:6,maximumFractionDigits:6});
   const details=calculationDetails('UNODC · Árbol en pie','V = (π/4) × DAP² × Hc × f',[
-   'Circunferencia medida: <strong>'+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+'</strong>.',
-   'DAP calculado: <strong>'+fmt(dapCm)+' cm</strong> = '+fmt(dapCm/100)+' m. Se obtiene mediante DAP = C ÷ π.',
-   'Altura comercial: <strong>'+fmt(height)+' m</strong>.',
-   'Factor de forma aplicado: <strong>'+fmt(factor)+'</strong> (predeterminado UNODC: 0,75).',
-   'Sustitución: V = 0,78539816339744830961566084581987572104929234984378 × ('+fmt(dapCm/100)+' m)² × '+fmt(height)+' m × '+fmt(factor)+'.',
-   'Volumen obtenido: <strong>'+fmt(volume)+' m³</strong>.',
-   'Conversión comercial: '+fmt(volume)+' m³ × '+fmt(commercial)+' PT/m³ = <strong>'+fmt(pt)+' PT</strong>.'
+   'Circunferencia medida: <strong>'+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+'</strong>, tomada a 1,30 m de altura.',
+   'DAP = C ÷ π = '+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+' ÷ π = <strong>'+fmt(dapCm)+' cm</strong> ('+n(dapM,4)+' m).',
+   'V = (π/4) × DAP² × Hc × f = 0,7853981634 × DAP² × Hc × f.',
+   'V = '+step1+'.',
+   'DAP² = '+squared+' m². Entonces: V = '+step2+' = '+step3+' = '+step4+'.',
+   '<strong>Volumen sin redondear:</strong> '+commercialVolume+' m³.<br><strong>Conversión comercial:</strong> '+commercialVolume+' m³ × '+fmt(commercial)+' PT/m³ = <strong>'+ptShown+' PT</strong>.'
   ],treeDiagram(dapCm,circumference,height,circumferenceUnit));
-  $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">DAP calculado: '+fmt(dapCm)+' cm · '+fmt(volume)+' × '+fmt(commercial)+' PT/m³ = '+fmt(pt)+' PT</div>'+details;
+  $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">DAP calculado: '+fmt(dapCm)+' cm · '+commercialVolume+' m³ × '+fmt(commercial)+' PT/m³ = '+ptShown+' PT</div>'+details;
   return {calc,volume,pt,volumeExact,commercialExact:{numerator:ptExact.n.toString(),denominator:ptExact.d.toString()},dap:dapCm,circumference,circumferenceUnit,height,formFactor:factor,commercialFactor:commercial};
  }catch(e){$('treeResult').innerHTML='<span style="color:#a33a2d">'+escapeHTML(e.message)+'</span>';return null;}
 }
