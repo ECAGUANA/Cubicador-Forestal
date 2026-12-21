@@ -1,8 +1,8 @@
 # Arquitectura funcional — Cubicador Forestal PWA V2
 
-**Versión:** 0.2  
-**Estado:** decisiones funcionales aprobadas; aplicación independiente sin migración; especificación técnica pendiente de auditoría  
-**Rama:** `feature/pwa-v2-motor-matematico`  
+**Versión:** 0.3  
+**Estado:** decisiones funcionales aprobadas; autenticación individual local y autorización por roles aprobadas para el MVP; aplicación independiente sin migración; especificación técnica pendiente de auditoría  
+**Rama:** `architecture/pwa-v2-independent`  
 **Alcance:** PWA. No aplica al proyecto Android.
 
 ## 1. Objetivo
@@ -117,18 +117,44 @@ Estas decisiones aplican exclusivamente a la PWA V2. No autorizan cambios en `ma
 ## 12. Decisiones aprobadas adicionales
 
 4. **Arranque independiente:** la nueva PWA V2 comienza con una base vacía y no migra compradores, ventas, precios, especies, piezas ni movimientos de V1. La consulta de respaldos históricos, si se aprueba, será aislada y de solo lectura.
-5. **Autoría inicial:** mientras no exista autenticación de usuarios, cada instalación genera y conserva un identificador local de instalación (`installationId`). Los eventos registran ese identificador y fecha/hora; no se inventa un nombre de usuario ni se utiliza huella de hardware. La futura autenticación podrá añadir identidad de usuario sin reescribir el historial anterior.
+5. **Autoría y autenticación:** cada instalación conserva un `installationId`, y desde el MVP cada operación mutante registra además la identidad individual autenticada que la ejecutó. No se utiliza huella de hardware. La autenticación inicial es local y offline; sus límites de seguridad deben quedar documentados.
 
 Estas decisiones son aplicables exclusivamente a la PWA V2.
 
-## 12.1 Tratamiento del legado V1
+## 12.1 Identidad, autenticación y autorización del MVP
+
+Se aprueba incorporar desde la primera versión de PWA V2 autenticación individual de usuarios y control de permisos por roles. El funcionamiento inicial debe ser compatible con operación offline mediante autenticación local.
+
+Perfiles funcionales iniciales aprobados:
+- **Propietario:** administración general y autorizaciones críticas.
+- **Administrador:** gestión operativa, configuración y administración ordinaria de usuarios/permisos conforme a límites que se definan.
+- **Comercial:** gestión de órdenes y confirmación comercial de ventas.
+- **Inventario:** recepción, inspección, restitución de custodia y operaciones de inventario autorizadas.
+- **Auditor:** consulta de operaciones, evidencias e historial, sin capacidad de mutación.
+
+Los perfiles son una base funcional; el contrato de identidad/autorización debe precisar permisos atómicos, asignación de roles, restricciones de combinación, alta/baja de usuarios, recuperación de acceso, sesiones, registro de intentos y controles offline.
+
+Reglas obligatorias:
+1. Cada persona opera con una identidad individual. Se prohíben cuentas compartidas para operaciones de negocio.
+2. Cada comando mutante conserva el identificador del usuario autenticado que lo ejecutó, además del installationId y contexto temporal.
+3. La autenticación local permite identificar y controlar usuarios en la instalación, pero no equivale a una identidad verificada por servidor ni protege frente a un propietario del dispositivo que manipule el navegador, almacenamiento o código local.
+4. No se debe presentar la autorización local como garantía criptográfica o inviolable. El riesgo del dispositivo comprometido debe quedar explícito.
+5. La aplicación debe bloquear por defecto cualquier acción no autorizada y no permitir que la interfaz sea la única barrera de permisos.
+6. La regla de separación de responsabilidades de RET-PWA-V2-001 es obligatoria: quien confirmó una venta no puede aprobar por sí solo la restitución de custodia de esa misma venta.
+7. La excepción por falta de personal requiere autorización independiente, previa, trazable y evidencia reforzada; no se permite autoaprobación del usuario que confirmó la venta.
+8. El Auditor tiene acceso de lectura y no puede modificar ni aprobar operaciones.
+9. La asignación concreta de campos, stores, índices, credenciales y sesiones queda sujeta al contrato IAM y a una enmienda del RCS. No se crea un store por anticipado ni se autoriza código mediante esta decisión.
+
+La aprobación es arquitectónica/documental. No significa que la autenticación esté implementada.
+
+## 12.2 Tratamiento del legado V1
 
 V1 queda como legado no operativo. La nueva PWA no consulta su IndexedDB ni importa sus registros. Un respaldo JSON V1 podrá visualizarse únicamente mediante un visor independiente, aislado y de solo lectura, si se aprueba su contrato. Ningún dato del visor crea clientes, piezas, cálculos, órdenes, ventas ni movimientos operativos V2.
 
 ## 13. Próxima fase
 
 Antes de modificar la interfaz o el código:
-1. auditar y reconciliar contratos, modelo de datos, stores y transacciones de la instalación independiente;
+1. crear y auditar IAM-PWA-V2-001; reconciliar identidad, permisos, modelo de datos, stores y transacciones con RCS, RET, INV y COM;
 2. cerrar las reglas de devolución, compensación, secuencia durable y backup/restauración;
 3. completar la auditoría independiente y aprobar formalmente la arquitectura;
 4. solicitar autorización expresa para implementar por etapas y probar en dispositivo;
@@ -139,4 +165,5 @@ Antes de modificar la interfaz o el código:
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.2 | 2026-12-21 | Alinea el flujo funcional con la separación orden/venta y la instalación independiente sin migración comercial V1. | Pendiente de auditoría cruzada |
+| 0.2 | 2026-12-21 | Alinea el flujo funcional con la separación orden/venta y la instalación independiente sin migración comercial V1. | Histórico |
+| 0.3 | 2026-12-21 | Aprueba autenticación individual local/offline y autorización por roles desde el MVP; incorpora perfiles funcionales y controles de separación de responsabilidades; corrige rama documental. | Pendiente de contrato IAM y auditoría cruzada |
