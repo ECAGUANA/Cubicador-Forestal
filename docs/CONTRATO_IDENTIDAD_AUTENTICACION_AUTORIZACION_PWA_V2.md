@@ -1,8 +1,8 @@
 # Contrato de identidad, autenticación y autorización — Cubicador Forestal PWA V2
 
 **Identificador:** IAM-PWA-V2-001  
-**Versión:** 0.4  
-**Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; diseño técnico y RCS pendientes  
+**Versión:** 0.5  
+**Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; propuesta de persistencia IAM incorporada en RCS 1.0; perfil criptográfico, recuperación y auditoría pendientes  
 **Rama:** architecture/pwa-v2-independent  
 **Ámbito:** PWA V2 independiente. No aplica al proyecto Android.
 
@@ -178,7 +178,7 @@ Condiciones obligatorias:
 5. Una vez confirmado el bootstrap, el registro público/inicial de propietarios queda cerrado de forma permanente para el flujo ordinario. El asistente de primer propietario no vuelve a aparecer en una instalación ya configurada.
 6. Después del bootstrap, solo una identidad `OWNER` autorizada puede crear y administrar cuentas posteriores y asignar roles conforme a los permisos y límites aprobados. No existe auto-registro ni autoasignación de roles.
 7. La política no impone un único OWNER de por vida: un OWNER autorizado puede crear otra cuenta y asignarle OWNER si está autorizado para ello.
-8. La pérdida, eliminación o corrupción de la base local no debe interpretarse automáticamente como autorización para repetir el bootstrap. El comportamiento debe ser fail-closed y depender de un procedimiento de recuperación aprobado.
+8. Si sobreviven datos o marcadores que indiquen un bootstrap previo, la pérdida, eliminación parcial o corrupción de la base no debe interpretarse como autorización para repetirlo: se debe entrar en recuperación fail-closed. Sin embargo, la eliminación total de IndexedDB y de todos los marcadores del mismo origen es indistinguible, para una PWA puramente offline, de una instalación nueva; esta limitación queda abierta en RCS-N14 y no puede prometerse una detección absoluta sin un ancla de confianza externa o preaprovisionada.
 9. La marca local de bootstrap no es inviolable frente a quien controla el dispositivo o puede borrar/modificar el almacenamiento del navegador. Esta limitación debe declararse; no se puede prometer un bloqueo criptográficamente irreversible sin una autoridad externa o mecanismo de recuperación confiable.
 
 **Estado:** procedimiento de bootstrap y cierre del registro público aprobados funcionalmente por el usuario. Persistencia, atomicidad, recuperación y controles técnicos pendientes.
@@ -197,7 +197,7 @@ La solución debe permitir iniciar sesión sin conexión en la instalación auto
 - comportamiento ante pérdida, reinstalación o restauración de la base;
 - protección de secretos y separación entre credenciales y datos de negocio.
 
-No se fija aquí un algoritmo, parámetros criptográficos ni mecanismo de recuperación definitivo. Deben seleccionarse y probarse en el diseño técnico, utilizando capacidades criptográficas mantenidas por la plataforma cuando corresponda.
+No se fija aquí un algoritmo, parámetros criptográficos ni mecanismo de recuperación definitivo. Deben seleccionarse y probarse en el diseño técnico, utilizando capacidades criptográficas mantenidas por la plataforma cuando corresponda. La propuesta de persistencia separa el perfil de usuario (`users`) del verificador (`userCredentials`) y las asignaciones (`userRoleAssignments`); el detalle está en RCS-PWA-V2-INDEPENDIENTE §5.14–5.16 y sigue sin aprobación técnica.
 
 ## 8. Límites de seguridad de autenticación local
 
@@ -237,8 +237,33 @@ Los eventos históricos no se reescriben al desactivar usuarios. No se permite b
 7. Semántica de autenticación al restaurar un backup en otra instalación.
 8. Atribución de operaciones cuando una sesión expira durante un comando.
 9. Modelo de autorización de excepciones y prevención de reutilización.
-10. Stores, campos, claves e índices necesarios, sujetos a enmienda del RCS.
-11. Pruebas de manipulación local, permisos, concurrencia y separación de responsabilidades.
+10. Validar la propuesta de persistencia `users`, `userCredentials`, `userRoleAssignments` y los registros `identityBootstrap`/`identitySecurity` en `meta`, conforme a RCS §5.14–5.16.
+11. Definir el identificador de acceso (`loginId`) y sus reglas de normalización/unicidad.
+12. Seleccionar y probar el perfil criptográfico de credenciales, límites de intentos, bloqueo y recuperación.
+13. Definir invalidación de sesiones locales entre pestañas mediante `authGeneration`, y los controles de reautenticación.
+14. Resolver RCS-N14: la PWA offline no puede detectar el borrado total de todos los datos locales del origen sin un ancla de confianza externa/preaprovisionada.
+15. Pruebas de manipulación local, permisos, concurrencia y separación de responsabilidades.
+
+
+### 10.1 Propuesta técnica de persistencia (pendiente de aprobación)
+
+La propuesta de RCS 1.0 separa tres responsabilidades:
+
+- `users`: identidad, identificador de acceso, nombre visible y estado de cuenta.
+- `userCredentials`: verificador derivado, salt, versión/parámetros del mecanismo de derivación y contadores/bloqueo de intentos.
+- `userRoleAssignments`: asignaciones explícitas de roles con estado ACTIVE/REVOKED y atribución de quién asignó/revocó.
+
+El estado de bootstrap y el control de invalidación se ubican como registros singleton en `meta`:
+- `identityBootstrap`: `NOT_STARTED`, `COMPLETED` o `RECOVERY_REQUIRED`, con referencia al primer OWNER y al comando de bootstrap.
+- `identitySecurity`: `authGeneration`, incrementado al cambiar cuentas, credenciales o roles.
+
+No se propone un store durable de sesiones. Las sesiones permanecen en memoria; tras recarga se requiere autenticación. Las pestañas deben detectar cambios de `authGeneration` y reautenticar antes de comandos protegidos. La validación final de generación y permisos debe ocurrir dentro de la transacción del comando, no solo en la interfaz.
+
+La primera cuenta OWNER se crea mediante una transacción que incluye `meta`, `users`, `userCredentials`, `userRoleAssignments`, `auditEvents` y `commandReceipts`. La transacción verifica que el bootstrap esté en `NOT_STARTED`, crea la identidad y su credencial, asigna OWNER, cierra el bootstrap y registra auditoría/recibo. Si cualquier paso falla, no debe quedar una cuenta parcial ni habilitarse el sistema.
+
+Las cuentas posteriores se crean o administran únicamente mediante comandos autorizados por una identidad OWNER. La asignación/revocación de roles conserva auditoría, impide autoasignación y evita dejar la instalación sin al menos un OWNER activo. El detalle de stores, campos, índices y pruebas está en RCS §5.14–5.16 y §7.
+
+Esta sección es una propuesta técnica para revisión; no aprueba stores, parámetros criptográficos, implementación ni congelación del esquema.
 
 ## 11. Pruebas de aceptación propuestas
 
@@ -263,7 +288,12 @@ Los eventos históricos no se reescriben al desactivar usuarios. No se permite b
 | IAM-T17 | Intentar auto-registro de OWNER después del bootstrap | Rechazo. |
 | IAM-T18 | OWNER autorizado crea una cuenta posterior | Permitido con actor, permisos, asignaciones y auditoría trazables. |
 | IAM-T19 | ADMIN intenta crear o administrar cuentas posteriores | Rechazo. |
-| IAM-T20 | Base local ausente/corrupta tras bootstrap | No reabrir automáticamente el bootstrap; entrar en recuperación controlada/fail-closed. |
+| IAM-T20 | Base local ausente/corrupta tras bootstrap | Si sobreviven marcadores de instalación previa, entrar en recuperación controlada/fail-closed; el borrado total del origen queda sujeto a RCS-N14. |
+| IAM-T21 | Dos pestañas ejecutan bootstrap simultáneamente | Solo una crea el primer OWNER; la otra rechaza al observar bootstrap COMPLETED. |
+| IAM-T22 | Falta verificador para cuenta ACTIVE | Rechazo de autenticación; no generar credencial por defecto. |
+| IAM-T23 | Se revoca un rol mientras otra pestaña mantiene sesión | `authGeneration` invalida la sesión antigua antes de una nueva mutación. |
+| IAM-T24 | Intentar desactivar o quitar OWNER al último propietario activo | Rechazo. |
+| IAM-T25 | Se elimina todo el almacenamiento local del origen | El sistema no puede distinguir por sí solo este caso de una instalación nueva; no afirmar protección absoluta sin ancla externa. |
 
 Las pruebas no se han ejecutado. Son criterios propuestos.
 
@@ -272,6 +302,8 @@ Las pruebas no se han ejecutado. Son criterios propuestos.
 IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 
 - se cierre la matriz de permisos atómicos;
+- se valide y cierre la propuesta de persistencia RCS-N13;
+- se resuelva RCS-N14 y el límite de detección de borrado total del origen;
 - se resuelva el alta y recuperación del Propietario;
 - se seleccione y pruebe el esquema de credenciales;
 - se definan sesiones, bloqueo y ciclo de vida de usuarios;
@@ -289,4 +321,5 @@ IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 | 0.1 | 2026-12-21 | Contrato inicial; incorpora autenticación individual local/offline, perfiles funcionales, separación de responsabilidades y límites de seguridad aprobados para el MVP. | Propuesta inicial |
 | 0.2 | 2026-12-21 | Descompone la matriz preliminar en permisos atómicos, asignación por rol, restricciones contextuales y recomendación de roles múltiples por usuario. | Pendiente de revisión y aprobación de matriz |
 | 0.3 | 2026-12-21 | Registra aprobación funcional de múltiples roles simultáneos por usuario, unión explícita de permisos y restricciones de separación por identidad individual. | Decisión funcional aprobada; diseño técnico pendiente |
-| 0.4 | 2026-12-21 | Registra aprobación del bootstrap guiado del primer OWNER, cierre del registro público posterior, administración de cuentas por OWNER autorizado y controles fail-closed ante pérdida de la base. | Decisión funcional aprobada; diseño técnico pendiente |
+| 0.4 | 2026-12-21 | Registra aprobación del bootstrap guiado del primer OWNER, cierre del registro público posterior, administración de cuentas por OWNER autorizado y controles fail-closed ante pérdida de la base. | Histórico |
+| 0.5 | 2026-12-21 | Incorpora propuesta de persistencia separada para usuarios, verificadores y asignaciones de roles; referencia `authGeneration`, transacción atómica de bootstrap y límite técnico ante borrado total del almacenamiento local (RCS-N14). No aprueba perfil criptográfico ni implementación. | Propuesta técnica; pendiente de decisión y auditoría |
