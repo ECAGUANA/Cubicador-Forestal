@@ -75,6 +75,26 @@ Matriz de decisión:
 
 Si hay conflicto, preservar todas las fuentes mediante backups separados. No fusionar ventas o líneas automáticamente.
 
+## 5.0 Contrato normativo de staging y activación (A3)
+
+La autoridad de requisitos es la Especificación Técnica A3; el catálogo físico lo gobierna el Registro Canónico v0.3. Este diseño no crea stores ni modifica claves/indexes.
+
+**Destino:** el prototipo de referencia utilizará una base IndexedDB paralela aislada, identificada de forma única por instalación/intento. Es una arquitectura candidata, no una decisión de implementación aprobada. El destino mantiene su propio `meta`, `dataGeneration`, esquema, recibos de lote y registros de migración. Ninguna consulta operativa accede al destino antes de activación.
+
+**Registro de control:** el selector vive en una base IndexedDB de control separada (`CubicadorForestalControl`, nombre lógico propuesto), no en el catálogo de stores de dominio. Su registro de activación contiene como mínimo installationId, activationId, estado, sourceDatabaseName, targetDatabaseName, targetSchemaId/schemaVersion, targetDataGeneration, migrationId, fencingToken y marcas temporales/evidencias. Estados y protocolo completos: Especificación Técnica A3, C.2.
+
+**Secuencia obligatoria:**
+1. PREPARED: destino completo, manifiesto y conciliaciones listos; mantenimiento exclusivo adquirido en fuente.
+2. QUIESCING: comandos nuevos bloqueados; comandos en curso terminados/abortados; pestañas notificadas y conexiones cerradas cooperativamente.
+3. SOURCE_FENCED: `meta` de fuente marca `RETIRED_READ_ONLY` con activationId/fencingToken. Toda transacción mutante valida ese estado en su propia transacción y rechaza escrituras.
+4. SELECTOR_SWITCHED: registro de control apunta al destino en estado VERIFYING_TARGET; esto no habilita operaciones.
+5. VERIFYING_TARGET: abrir destino y verificar schema, migrationId, generación, manifiesto, conciliaciones y build; registrar acuse durable del arranque.
+6. COMMITTED: solo después del acuse, registrar activación comprometida. Pestañas revalidan control y base antes de habilitar comandos.
+
+IndexedDB no ofrece atomicidad entre bases distintas. Por tanto, no se afirmará que el selector y las bases cambian en una única transacción. Cualquier interrupción después de SOURCE_FENCED y antes de COMMITTED deja la aplicación en recuperación de solo lectura; no se reactiva automáticamente la fuente ni se habilita el destino por inferencia. La fuente se conserva retirada y el destino se preserva para diagnóstico/reanudación.
+
+**No confundir estados:** `migrationStatus=COMMITTED` del proceso de conversión y `activationStatus=COMMITTED` del registro de control son estados distintos. El primero acredita conversión/conciliación; el segundo acredita cambio de base activa y arranque verificado.
+
 ## 5. Modelo de staging y stores auxiliares
 
 El catálogo de persistencia se rige por el Registro Canónico v0.3. Incluye stores operativos, `meta`, `commandReceipts`, `legacyState` y evidencia durable de migración (`migrationRuns`, `migrationBatches`, `migrationRecords`, `migrationIssues`). Toda transacción mutante incluye `meta` en readwrite; los lotes se registran en `migrationBatches` y no en `meta`/`commandReceipts`.
