@@ -219,7 +219,7 @@ Contrato:
 
 Si dos comandos se confirman secuencialmente, cada uno observa/actualiza el marcador dentro de su transacción. No calcular generación en memoria.
 
-**Pendiente:** decidir si se mantiene un contador global o por dominio. Propuesta inicial: contador global simple para reducir riesgo de invalidación incompleta; medir impacto de refresco antes de fragmentarlo.
+**Decisión RCS v0.3:** se adopta contador global monotónico en `meta` para el MVP. Se incrementa atómicamente en toda transacción mutante que altere datos cubiertos por snapshot. Queda pendiente medir contención y coste de invalidación; no queda pendiente la elección global vs por dominio.
 
 ## 9. Exclusión de tareas de mantenimiento
 
@@ -438,7 +438,7 @@ Criterio: todas las pruebas críticas CON-02, CON-03, CON-08, CON-11 a CON-18 y 
 
 ## 17. Riesgos y decisiones pendientes
 
-1. **Store de control compartido — RESUELTO EN RCS v0.3:** usar `meta` en todas las transacciones mutantes y en mantenimiento; demostrar solapamiento transaccional real en prototipo.
+1. **Store de control compartido — DECISIÓN DOCUMENTAL RESUELTA EN RCS v0.3:** usar `meta` en todas las transacciones mutantes y en mantenimiento; demostrar solapamiento transaccional real en prototipo.
 2. **Fencing monotónico:** definir cómo incrementar token de manera segura y atómica, incluso tras restauración/recuperación.
 3. **Lease y reloj:** definir duración/renovación y política ante reloj atrasado/adelantado. El lease nunca sustituye inspección y fencing.
 4. **dataGeneration — RESUELTO PARA MVP EN RCS v0.3:** contador global en `meta`; medir coste de contención y demostrar cobertura de todas las mutaciones.
