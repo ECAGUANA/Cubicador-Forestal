@@ -43,7 +43,7 @@ Una venta representa la operación comercial que fue confirmada expresamente.
 - Tiene identidad propia e inmutable.
 - Conserva los datos comerciales vigentes al confirmar: cliente, piezas, cálculos referenciados, cantidades, PT, precio unitario, importes y snapshots descriptivos necesarios.
 - Se relaciona con la orden que la originó.
-- La confirmación de venta genera la salida de inventario correspondiente, de forma atómica con la creación de la venta y sus líneas.
+- La confirmación de venta genera la salida de inventario correspondiente, de forma atómica con la creación de la venta y sus líneas. **En el mismo instante de confirmación se transfiere oficialmente la custodia de cada pieza al comprador**; la carga, transporte o salida física posterior del predio son actos logísticos y no aplazan esa transferencia.
 - No se crea una venta por el mero hecho de crear, editar o reservar una orden.
 - Una venta confirmada no se elimina ni se convierte nuevamente en orden abierta mediante edición simple.
 
