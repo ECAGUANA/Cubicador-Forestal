@@ -185,9 +185,17 @@ Migrar desde `CubicadorForestalDB` versión 1, store `state`, hacia versión 2 c
 - `salesOrders`
 - `salesOrderLines`
 - `auditEvents`
+- `meta`
+- `commandReceipts`
+- `migrationRuns`
+- `migrationBatches`
+- `migrationRecords`
+- `migrationIssues`
 - `legacyState`
 
-El cambio de versión y creación de stores ocurre en `onupgradeneeded`; el traspaso de datos debe ejecutarse con estrategia controlada y verificación. No borrar `legacyState` en la primera versión.
+El cambio de versión y creación de stores ocurre en `onupgradeneeded`; el traspaso de datos debe ejecutarse con estrategia controlada y verificación. `legacyState` conserva el keyPath físico `key` definido por A1; cada snapshot usa `key === snapshotId` (UUID estable), siendo `snapshotId` el identificador lógico. No borrar `legacyState` en la primera versión.
+
+El catálogo, claves e índices se rigen por `REGISTRO_CANONICO_STORES_PWA_V2.md` v0.3. `meta` es el store de control compartido: todas las transacciones mutantes incluyen `meta` en modo `readwrite` y actualizan `dataGeneration` global atómicamente cuando modifican datos cubiertos. Los cuatro stores de evidencia de migración se conservan como trazabilidad durable. No se crea `coordination` ni `migrationStaging` en el esquema base.
 
 **Importante:** la PWA funciona en navegador y puede tener pestañas abiertas. Manejar `versionchange`, cerrar conexiones antiguas y solicitar recarga si otra pestaña bloquea la actualización. Evitar depender de localStorage como almacenamiento alternativo silencioso para datos transaccionales.
 
