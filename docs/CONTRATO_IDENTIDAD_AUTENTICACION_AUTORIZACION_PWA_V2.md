@@ -1,7 +1,7 @@
 # Contrato de identidad, autenticación y autorización — Cubicador Forestal PWA V2
 
 **Identificador:** IAM-PWA-V2-001  
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; diseño técnico y RCS pendientes  
 **Rama:** architecture/pwa-v2-independent  
 **Ámbito:** PWA V2 independiente. No aplica al proyecto Android.
@@ -149,13 +149,20 @@ Condiciones mínimas:
 5. Los permisos se deniegan por defecto si falta identidad autenticada, permiso explícito, referencia válida o contexto suficiente.
 6. Un cambio de rol o desactivación no modifica eventos históricos ni invalida la atribución original.
 
-### 6.4 Cardinalidad de roles — recomendación pendiente de aprobación
+### 6.4 Cardinalidad de roles — decisión funcional aprobada
 
-Se propone permitir más de un rol por usuario, con unión explícita de permisos, porque una instalación pequeña puede tener personal que cubra varias funciones. Esta acumulación no elimina las restricciones contextuales: una persona con roles COMMERCIAL e INVENTORY sigue siendo una sola identidad y no puede confirmar y verificar la restitución de la misma venta.
+Un usuario puede tener uno o varios roles simultáneamente. Los permisos efectivos resultan de la unión explícita de los permisos concedidos por sus roles asignados.
 
-La asignación de varios roles debe quedar registrada, ser explícita y revisable. No se permite que un usuario se asigne roles a sí mismo.
+Condiciones obligatorias:
 
-**Estado:** matriz propuesta para revisión del usuario; no aprobada técnicamente ni implementada.
+1. La asignación de cada rol debe ser explícita, trazable y revisable.
+2. Un usuario no puede asignarse roles a sí mismo ni elevar sus propios permisos.
+3. La acumulación de roles no crea identidades distintas ni elimina restricciones contextuales.
+4. Una persona con roles COMMERCIAL e INVENTORY sigue siendo una sola identidad y no puede confirmar y verificar la restitución de la misma venta.
+5. La separación de responsabilidades se comprueba por identificador individual de usuario, no por rol, nombre visible ni sesión.
+6. La retirada o modificación de roles afecta autorizaciones futuras conforme a la política de sesiones; no reescribe la autoría histórica.
+
+**Estado:** cardinalidad múltiple aprobada funcionalmente por el usuario; diseño de persistencia, ciclo de vida de sesiones y controles técnicos pendientes.
 
 ## 7. Autenticación local y operación offline
 
@@ -256,3 +263,4 @@ IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Contrato inicial; incorpora autenticación individual local/offline, perfiles funcionales, separación de responsabilidades y límites de seguridad aprobados para el MVP. | Propuesta inicial |
 | 0.2 | 2026-12-21 | Descompone la matriz preliminar en permisos atómicos, asignación por rol, restricciones contextuales y recomendación de roles múltiples por usuario. | Pendiente de revisión y aprobación de matriz |
+| 0.3 | 2026-12-21 | Registra aprobación funcional de múltiples roles simultáneos por usuario, unión explícita de permisos y restricciones de separación por identidad individual. | Decisión funcional aprobada; diseño técnico pendiente |
