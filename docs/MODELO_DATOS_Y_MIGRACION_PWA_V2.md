@@ -1,6 +1,6 @@
 # Modelo de datos y migración — Cubicador Forestal PWA V2
 
-**Estado:** diseño propuesto para revisión; no implementado  
+**Estado:** modelo propuesto; decisiones funcionales 1–3 aprobadas; cierre técnico pendiente  
 **Rama:** `feature/pwa-v2-motor-matematico`  
 **Ámbito:** exclusivamente PWA. No modifica ni describe el proyecto Android.
 
@@ -134,8 +134,9 @@ Restricción: una pieza no puede estar en dos órdenes con reserva activa ni en 
 ## 5. Reglas de edición y eliminación
 
 ### Editar
-- Disponible, sin reserva ni venta: permitir edición descriptiva.
-- Cambiar mediciones: crear nueva Calculation, conservar la anterior, recalcular con el mismo método salvo que el usuario inicie expresamente una nueva cubicación.
+- Pieza en estado AVAILABLE, sin reserva ni venta: permitir edición descriptiva.
+- Cambiar mediciones: decisión aprobada. Crear una nueva Calculation inmutable, conservar todas las versiones anteriores y actualizar `currentCalculationId`. Recalcular con el mismo método; no cambiar de método como efecto implícito de una edición.
+- La pieza ingresa inicialmente con una Calculation asociada. La operación RECEIPT/IN de ingreso inicial no impide corregirla mientras siga disponible y no tenga movimientos comerciales posteriores.
 - Reservada: bloquear edición; primero liberar la reserva.
 - Vendida: bloquear modificación de datos que afecten el documento comercial. Corregir mediante evento/operación compensatoria y mantener snapshot original.
 
@@ -197,14 +198,19 @@ El cambio de versión y creación de stores ocurre en `onupgradeneeded`; el tras
 - Respaldos deben incluir versión de esquema, fecha, stores y checksum/validación estructural; restauración se valida completamente antes de reemplazar datos.
 - Mantener un mecanismo de exportación del legado hasta aprobar la migración.
 
-## 10. Decisiones pendientes antes de implementación
+## 10. Decisiones funcionales aprobadas
 
-1. ¿El ingreso de una pieza debe ser inmediato al confirmar la cubicación, o debe existir una bandeja de cubicaciones pendientes de ingresar al inventario?
-2. ¿Se permite editar mediciones y recalcular una pieza disponible, conservando las versiones anteriores? Recomendado: sí, con historial.
-3. ¿Una orden reserva piezas inmediatamente o solo al confirmar una acción explícita de reserva? Recomendado: reserva explícita.
-4. ¿Las piezas históricas de ventas deben mostrarse en inventario como vendidas/importadas, sin reconstruir existencias previas? Recomendado: sí.
-5. ¿Se requiere responsable/usuario desde la primera versión o se registra inicialmente como dispositivo local? Debe definirse antes de cerrar auditoría.
+1. **Ingreso inmediato al inventario — APROBADO:** al confirmar la cubicación, crear Piece + Calculation + InventoryOperation(RECEIPT) + InventoryEntry(IN) en una única transacción. La pieza queda `AVAILABLE`.
+2. **Edición y recálculo — APROBADO:** se permite corregir mediciones de una pieza disponible. Cada recálculo crea una nueva Calculation inmutable y actualiza `currentCalculationId`; las versiones anteriores permanecen consultables. No se altera el método automáticamente.
+3. **Reserva explícita — APROBADO:** crear una orden no reserva ni descuenta piezas. La reserva es una acción explícita. Confirmar la venta registra la salida de inventario.
 
-## 11. Estado
+## 11. Decisiones aún pendientes
 
-Este documento define el modelo objetivo y el plan de migración para revisión. **No se modificó el código ni la base local.** No se autoriza aún la migración ni la implementación. Los métodos matemáticos aprobados permanecen congelados.
+4. **Migración de ventas históricas:** confirmar si las piezas de ventas existentes deben mostrarse en el inventario histórico como `SOLD`/migradas, sin reconstruir existencias anteriores. La propuesta técnica recomienda hacerlo, pero aún requiere aprobación expresa.
+5. **Responsable y autoría:** definir si la primera versión registra responsable/usuario desde el inicio o identifica inicialmente el dispositivo local. No inventar una identidad de usuario ni atribuir acciones a una persona sin autenticación.
+
+No iniciar implementación ni migración hasta resolver estas decisiones, cerrar las reglas de integridad y aprobar el plan de pruebas.
+
+## 12. Estado
+
+Este documento define el modelo objetivo y el plan de migración. Las decisiones funcionales 1–3 están aprobadas; las decisiones 4–5 y el cierre de integridad/migración siguen pendientes. **No se modificó el código ni la base local.** No se autoriza aún la migración ni la implementación. Los métodos matemáticos aprobados permanecen congelados.
