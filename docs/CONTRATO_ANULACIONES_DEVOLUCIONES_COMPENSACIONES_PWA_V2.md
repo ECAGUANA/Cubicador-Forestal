@@ -1,7 +1,7 @@
 # Contrato de cancelaciones de venta, devoluciones y compensaciones — PWA V2
 
 **Identificador:** RET-PWA-V2-001  
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** PROPUESTA NORMATIVA — incorpora decisión sobre transferencia de custodia; pendiente de revisión y aprobación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Ámbito:** Cubicador Forestal PWA V2 independiente. No aplica al proyecto Android.
@@ -194,6 +194,27 @@ Campos adicionales que se proponen para evaluación —no aprobados ni incorpora
 
 No se define aquí almacenamiento binario de fotografías ni se autoriza guardar archivos dentro de IndexedDB. Las referencias de evidencia deberán alinearse con el contrato de backup y archivos.
 
+
+### 10.1 Separación de responsabilidades y autorización
+
+La recepción y verificación de la restitución de custodia después de una venta confirmada debe realizarla un responsable autorizado distinto de la persona que confirmó esa venta. La separación de funciones es el control obligatorio por defecto: quien confirmó la operación no puede aprobar por sí solo el reingreso de la misma pieza.
+
+Capacidades funcionales mínimas propuestas —no equivalen todavía a roles técnicos implementados—:
+
+| Capacidad | Permiso mínimo | Restricción |
+|---|---|---|
+| Confirmar venta | Ejecutar la confirmación comercial y transferir la custodia al comprador. | No puede aprobar por sí sola la restitución de custodia de esa misma venta. |
+| Recibir y verificar restitución | Identificar físicamente la pieza, constatar su ubicación/recepción, documentar la restitución de custodia y registrar la inspección. | Debe corresponder a una identidad distinta de quien confirmó la venta. |
+| Autorizar excepción de separación | Aprobar un control compensatorio cuando la dotación de personal impida que una segunda persona realice la recepción/verificación. | Debe ser una identidad distinta de quien confirmó la venta y dejar autorización trazable antes del reingreso. |
+
+**Excepción por falta de personal:** si no existe otra persona disponible para recibir y verificar, no se permite omitir silenciosamente el control ni que el mismo usuario se autoapruebe. Antes de cambiar la pieza a `AVAILABLE`, debe existir una autorización independiente y trazable de la excepción, acompañada de evidencia reforzada de identidad, ubicación, condición y restitución de custodia. La autorización debe provenir de otra identidad con capacidad suficiente. Si no puede obtenerse esa autorización independiente, la pieza permanece no disponible.
+
+El registro de auditoría debe conservar, como mínimo, el identificador de quien confirmó la venta, el de quien recibió/verificó la restitución, y —si se usa la excepción— el de quien la autorizó, además del motivo, fecha y referencias de evidencia. No basta con guardar nombres escritos libremente.
+
+La separación se aplica tanto a la cancelación de venta confirmada con reingreso como a la devolución física posterior a la transferencia de custodia. La inspección debe quedar documentada antes de determinar `AVAILABLE` o `VOIDED`.
+
+La asignación de estas capacidades a los roles concretos de identidad/autorización, así como sus índices/campos de persistencia, queda pendiente de alineación con el contrato de identidad, auditoría y el RCS. Este apartado no autoriza crear roles, stores ni campos en código.
+
 ## 11. Referencias obligatorias por tipo de operación
 
 Propuesta inicial para completar INV-P05 e INV-P12:
@@ -264,19 +285,24 @@ Pruebas requeridas; **no ejecutadas**.
 | RET-T16 | Devolución parcial de una pieza física | Rechazo en MVP; la pieza es indivisible. |
 | RET-T17 | Devolución de una pieza previamente compensada | Rechazo por compensación ya consumada. |
 | RET-T18 | Restauración de backup con compensación sin referencia original | Instalación no operativa hasta diagnóstico. |
+| RET-T19 | La misma persona confirma la venta e intenta recibir/verificar su restitución | Rechazo; se exige una identidad distinta. |
+| RET-T20 | La restitución la verifica una persona distinta de quien confirmó la venta | Se admite si se cumplen las demás evidencias y validaciones. |
+| RET-T21 | No hay personal disponible para separar recepción/verificación | No se reingresa hasta contar con autorización independiente de excepción y evidencia reforzada. |
+| RET-T22 | El mismo usuario intenta autoaprobar la excepción | Rechazo; la autorización debe proceder de otra identidad. |
+| RET-T23 | No existe autorización independiente ni evidencia suficiente en la excepción | Rechazo; la pieza permanece no disponible. |
 
 ## 15. Decisiones que requieren confirmación antes de cerrar RET-PWA-V2-001
 
 Este borrador adopta propuestas conservadoras para evitar disponibilidad falsa. Los siguientes puntos no se consideran aprobados:
 
 1. **Constancia de transferencia de custodia:** definir qué evidencia mínima registra la confirmación de venta y la aceptación del comprador. La regla de negocio ya está decidida: la custodia se transfiere al confirmar la venta. La carga/salida física es logística posterior.
-2. **Restitución de custodia tras cancelar:** definir quién puede aceptar la restitución y qué evidencia mínima se exige, incluso cuando la pieza nunca salió físicamente del predio.
-3. **Inspección de retorno:** definir responsable, criterios objetivos de comercializable/no comercializable y evidencia mínima.
+2. **Evidencia de restitución de custodia:** definir el conjunto mínimo de evidencias y criterios verificables, incluso cuando la pieza nunca salió físicamente del predio. La recepción/verificación por una persona distinta de quien confirmó la venta es una regla aprobada; la excepción exige autorización independiente y trazable conforme al §10.1.
+3. **Inspección de retorno:** definir criterios objetivos de comercializable/no comercializable y evidencia mínima. La recepción/verificación debe quedar asignada a la capacidad descrita en §10.1.
 4. **Pieza dañada:** decidir si `VOIDED` es suficiente para el MVP o si se necesita una condición persistente de cuarentena/reparación. No se debe agregar estado sin necesidad operativa demostrada.
 5. **Anulación comercial:** definir el registro autoritativo del efecto comercial/financiero sin mutar ni borrar la venta original. El RCS actual no lo resuelve.
 6. **Devoluciones múltiples:** confirmar si una misma pieza puede retornar más de una vez después de una reventa. El modelo actual permite historial de ventas, pero la cadena de compensaciones debe especificarse para cada ciclo.
 7. **Evidencias:** definir si se almacenan como metadatos/referencias o si habrá un repositorio de archivos separado, y cómo se respaldan.
-8. **Autorización:** definir si toda anulación/devolución requiere rol y aprobación adicional, dado que el esquema de roles y permisos PWA debe ser consistente con la instalación independiente.
+8. **Mapeo de permisos:** asignar las capacidades de §10.1 a los roles concretos del contrato de identidad/autorización PWA y definir sus controles de persistencia. La separación de responsabilidades y la autorización independiente de excepción quedan decididas; su implementación técnica sigue pendiente.
 
 ## 16. Relación con los bloqueantes de auditoría
 
@@ -307,4 +333,6 @@ Este contrato podrá proponerse para aprobación cuando:
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Borrador inicial de cancelación pre-despacho, devolución física y compensaciones parciales por pieza. | Histórico |\n| 0.2 | 2026-12-21 | Define que la custodia se transfiere al comprador al confirmar la venta; la carga/salida del predio es logística posterior. Sustituye la noción de cancelación pre-despacho por cancelación con restitución de custodia y reingreso compensatorio. | Pendiente de revisión |
+| 0.1 | 2026-12-21 | Borrador inicial de cancelación pre-despacho, devolución física y compensaciones parciales por pieza. | Histórico |
+| 0.2 | 2026-12-21 | Define que la custodia se transfiere al comprador al confirmar la venta; la carga/salida del predio es logística posterior. Sustituye la noción de cancelación pre-despacho por cancelación con restitución de custodia y reingreso compensatorio. | Histórico |
+| 0.3 | 2026-12-21 | Incorpora separación obligatoria de responsabilidades para recibir/verificar la restitución de custodia, excepción con autorización independiente y evidencia reforzada, capacidades funcionales mínimas y pruebas RET-T19 a RET-T23. Repara el salto de línea literal del registro de cambios. | Pendiente de revisión |
