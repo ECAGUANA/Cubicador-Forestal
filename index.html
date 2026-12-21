@@ -323,7 +323,7 @@ function reportHTML(title,sales){
      calc='Medidas originales: espesor '+fmtMeasure(x.thickness)+'; ancho '+fmtMeasure(x.width)+'; longitud '+fmtMeasure(x.length)+'. Equivalencias: '+fmtMeasure(e)+' pulgadas × '+fmtMeasure(a)+' pulgadas × '+fmtMeasure(l)+' pies. Resultado: '+fmtMeasure(x.pt)+' PT.';
      calcHtml='<p>'+escapeHTML(calc)+'</p>';
    }
-   formula=mathDisplay(x.method==='smalian'?'Smalian':x.method==='doyle'?'Doyle':x.method==='unodc'?'UNODC':x.method==='A'?'Método A':'Método B')+formula;
+   formula=mathDisplay(x.method==='smalian'?'Smalian':x.method==='doyle'?'Doyle':x.method==='UNODC_STANDING_TREE'?'UNODC':x.method==='SAWN_METHOD_A'?'Método A':'Método B')+formula;
    return '<div class="calc-card"><div class="calc-graphic">'+graphic+'</div><div class="calc-text"><b>Fórmula matemática</b><div class="formula-display">'+formula+'</div><b>Desarrollo del cálculo</b>'+calcHtml+'<small>Precio aplicado: '+money(x.price)+'/PT · Importe: '+money(x.amount)+'</small></div></div>';
  }
  function lineTable(lines){
