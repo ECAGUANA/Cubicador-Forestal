@@ -79,7 +79,7 @@ La base inicia en versión IndexedDB 1 solo después de congelar este RCS y prob
 | 5 | `calculations` | `id` | `byPiece` sobre `pieceId`; `byPieceCreatedAt` compuesto [`pieceId`, `createdAt`]; `byMethod` sobre `methodId`; `byCreatedAt` sobre `createdAt` | Historial inmutable de cálculos. |
 | 6 | `inventoryOperations` | `id` | `byType` sobre `type`; `byStatus` sobre `status`; `byCreatedAt` sobre `createdAt`; `byReference` compuesto [`referenceType`, `referenceId`] | Cabecera del libro único de movimientos físicos. |
 | 7 | `inventoryEntries` | `id` | `byOperation` sobre `operationId`; `byPiece` sobre `pieceId`; `byPieceCreatedAt` compuesto [`pieceId`, `createdAt`]; `byLot` sobre `lotId` | Líneas tipadas del libro de movimientos. |
-| 8 | `salesOrders` | `id` | `byStatus` sobre `status`; `byClient` sobre `clientId`; `byCreatedAt` sobre `createdAt`; `byConvertedAt` sobre `convertedAt` | Órdenes comerciales no convertidas. |
+| 8 | `salesOrders` | `id` | `byStatus` sobre `status`; `byClient` sobre `clientId`; `byCreatedAt` sobre `createdAt`; `byConvertedAt` sobre `convertedAt` | Órdenes comerciales en todos sus estados, incluida la conversión. |
 | 9 | `salesOrderLines` | `id` | `byOrder` sobre `orderId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Líneas preliminares de orden. |
 | 10 | `sales` | `id` | `byOrder` UNIQUE sobre `orderId`; `byClient` sobre `clientId`; `byConfirmedAt` sobre `confirmedAt` | Cabeceras de ventas confirmadas, una por orden. |
 | 11 | `saleLines` | `id` | `bySale` sobre `saleId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Snapshots inmutables de líneas de venta confirmadas. |
@@ -328,7 +328,7 @@ Reglas:
 - Es inmutable después de confirmar.
 - La misma pieza no puede pertenecer a dos ventas confirmadas activas.
 
-### 5.12 `auditEvents`
+### 5.10 `auditEvents`
 
 Campos mínimos:
 - `id`;
@@ -404,9 +404,9 @@ Toda transacción mutante incluye `meta` readwrite, valida `runtime.operationalS
 | Crear orden | `meta`, `salesOrders`, `salesOrderLines`, `auditEvents`, `commandReceipts` | Líneas referencian piezas existentes; no reserva automática. |
 | Reservar orden | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Todas las piezas disponibles; reserva atómica; si una falla, abortar todo. |
 | Liberar reserva | `meta`, `salesOrders`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Solo reserva vigente; liberar con operación explícita. |
-| Confirmar venta | `meta`, `salesOrders`, `salesOrderLines`, `pieces`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Estado orden y salida inventario atómicos; no doble venta de pieza. |
+| Confirmar venta | `meta`, `clients`, `salesOrders`, `salesOrderLines`, `sales`, `saleLines`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Crear Sale/SaleLines, convertir orden y registrar salida de inventario en una transacción atómica; no doble venta de pieza. |
 | Cancelar orden abierta | `meta`, `salesOrders`, `auditEvents`, `commandReceipts` | No hay reserva activa o se libera atómicamente. |
-| Revertir operación confirmada | `meta`, `pieces`, `salesOrders`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Operación compensatoria; no borrar historial. |
+| Revertir operación confirmada | `meta`, `pieces`, `sales`, `saleLines`, `salesOrders`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Operación compensatoria; no borrar venta ni historial. |
 | Backup snapshot | `meta` + todos los stores del snapshot, readonly | Snapshot coherente; comandos nuevos pueden requerir pausa breve durable. |
 | Restauración | Por definir | Validar paquete antes de aplicar; procedimiento recuperable; no habilitar hasta verificación. |
 
@@ -558,13 +558,13 @@ La necesidad futura de sincronización multi-dispositivo, autenticación, usuari
 | RCS-N11 | Definir el formato de JSON histórico y sus límites. | Medio |
 | RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
 
-**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05 o N09 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001, pero requiere reflejo técnico completo.**
+**No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05 o N09 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
 
 ## 13. Pruebas de aceptación del RCS
 
 | ID | Prueba | Resultado |
 |---|---|---|
-| RCS-T01 | Crear base V2 en origen limpio | Solo 11 stores aprobados; sin datos comerciales heredados. |
+| RCS-T01 | Crear base V2 en origen limpio | Solo los 13 stores aprobados; sin datos comerciales heredados. |
 | RCS-T02 | Intentar abrir base V1 desde el código V2 | No forma parte del flujo; ninguna dependencia operativa. |
 | RCS-T03 | Fallo de IndexedDB al guardar | No fallback localStorage; comando falla sin éxito falso. |
 | RCS-T04 | Registrar pieza con cubicación | Calculation, Piece, operación RECEIPT y línea IN se confirman juntos. |
