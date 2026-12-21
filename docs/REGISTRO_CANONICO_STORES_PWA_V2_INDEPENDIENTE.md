@@ -545,7 +545,7 @@ La necesidad futura de sincronización multi-dispositivo, autenticación, usuari
 
 | ID | Cuestión | Impacto |
 |---|---|---|
-| RCS-N01 | Reflejar la decisión COM-PWA-V2-001: orden y venta son entidades separadas; incorporar `sales` y `saleLines`, y estado terminal de orden convertida. | Alto — decisión conceptual resuelta; diseño físico pendiente |
+| RCS-N01 | Verificar que la separación orden/venta de COM-PWA-V2-001 esté implementada coherentemente en stores, relaciones, índices y transacciones. | Concepto resuelto; verificación técnica pendiente |
 | RCS-N02 | Definir estructura exacta de valores exactos, unidades y snapshots en Calculation y SalesOrderLine. | Alto |
 | RCS-N03 | Definir si Piece mantiene estado actual materializado o se deriva del ledger; si se materializa, especificar reconciliación. | Crítico |
 | RCS-N04 | Definir gramática de operación/entries, cantidades, reversión parcial y compensación. | Crítico |
@@ -564,7 +564,7 @@ La necesidad futura de sincronización multi-dispositivo, autenticación, usuari
 
 | ID | Prueba | Resultado |
 |---|---|---|
-| RCS-T01 | Crear base V2 en origen limpio | Solo los 13 stores aprobados; sin datos comerciales heredados. |
+| RCS-T01 | Crear base V2 en origen limpio | Solo los 13 stores propuestos para el esquema; sin datos comerciales heredados. |
 | RCS-T02 | Intentar abrir base V1 desde el código V2 | No forma parte del flujo; ninguna dependencia operativa. |
 | RCS-T03 | Fallo de IndexedDB al guardar | No fallback localStorage; comando falla sin éxito falso. |
 | RCS-T04 | Registrar pieza con cubicación | Calculation, Piece, operación RECEIPT y línea IN se confirman juntos. |
