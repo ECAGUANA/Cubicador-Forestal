@@ -1,6 +1,6 @@
 # Arquitectura funcional — Cubicador Forestal PWA V2
 
-**Estado:** propuesta funcional acordada para diseño  
+**Estado:** decisiones funcionales principales aprobadas; diseño pendiente de cierre técnico  
 **Rama:** `feature/pwa-v2-motor-matematico`  
 **Alcance:** PWA. No aplica al proyecto Android.
 
@@ -21,7 +21,7 @@ Separar la cubicación, el inventario y la comercialización. Una pieza se calcu
 
 Cubicador → pieza registrada → Inventario disponible → Orden comercial → Venta confirmada → salida de inventario.
 
-La orden no debe descontar existencias definitivamente. La confirmación de la venta es la que genera la salida. Si se implementa reserva, esta debe ser explícita, temporal y liberable al cancelar la orden.
+La creación de una orden no reserva ni descuenta existencias. La reserva es una acción explícita, temporal y liberable al cancelar la orden. La confirmación de la venta genera la salida de inventario.
 
 ## 4. Identidad y trazabilidad de pieza
 
@@ -99,7 +99,15 @@ Los reportes consultan las fuentes de datos del módulo; no mantienen copias ind
 8. Las operaciones que afectan simultáneamente venta e inventario deben ser atómicas: ambas se confirman o ninguna se confirma.
 9. Los métodos y cálculos matemáticos aprobados no se alteran como parte de esta reorganización.
 
-## 11. Próxima fase
+## 11. Decisiones aprobadas
+
+1. **Ingreso inmediato:** al confirmar una cubicación, se crea la pieza y se registra en inventario como `AVAILABLE`.
+2. **Corrección de mediciones:** se permite editar y recalcular una pieza disponible. Cada recálculo crea una nueva versión inmutable de `Calculation`; las versiones anteriores se conservan. La identidad de la pieza no cambia.
+3. **Órdenes y reservas:** crear una orden no reserva piezas automáticamente. La reserva requiere una acción explícita. Confirmar la venta genera la salida de inventario.
+
+Estas decisiones aplican exclusivamente a la PWA V2. No autorizan cambios en `main`, no alteran los métodos matemáticos aprobados y no implican todavía autorización para implementar.
+
+## 12. Próxima fase
 
 Antes de modificar la interfaz o el código:
 1. auditar el modelo actual de datos y persistencia IndexedDB;
