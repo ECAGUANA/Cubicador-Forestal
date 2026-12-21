@@ -2,7 +2,7 @@
 
 **Identificador:** COM-PWA-V2-001  
 **Versión:** 0.4  
-**Estado:** PROPUESTA NORMATIVA — separación orden/venta aprobada; contrato pendiente de auditoría y aprobación técnica  
+**Estado:** PROPUESTA NORMATIVA — auditoría cruzada documental 0.1 completada; pendientes técnicos y aprobación formal  
 **Rama:** `architecture/pwa-v2-independent`  
 **Ámbito:** Cubicador Forestal PWA V2 independiente. No aplica al proyecto Android.
 
