@@ -1,6 +1,6 @@
 # Arquitectura funcional — Cubicador Forestal PWA V2
 
-**Estado:** decisiones funcionales principales aprobadas; diseño pendiente de cierre técnico  
+**Estado:** decisiones funcionales aprobadas; especificación técnica y migración pendientes de auditoría  
 **Rama:** `feature/pwa-v2-motor-matematico`  
 **Alcance:** PWA. No aplica al proyecto Android.
 
@@ -36,7 +36,8 @@ La pieza conserva, como mínimo:
 - fecha de registro;
 - lote/procedencia y referencia;
 - estado actual;
-- historial de cambios y movimientos.
+- historial de cambios y movimientos;
+- origen del registro (nuevo o migrado) y contexto de autoría disponible.
 
 Los cinco métodos aprobados y sus reglas matemáticas permanecen intactos: UNODC_STANDING_TREE, SMALIAN_LOG, SAWN_METHOD_A, SAWN_METHOD_B y DOYLE_LOG. Este documento no modifica fórmulas, precisión, redondeo ni parámetros matemáticos aprobados.
 
@@ -95,7 +96,7 @@ Los reportes consultan las fuentes de datos del módulo; no mantienen copias ind
 4. Solo la venta confirmada produce salida de inventario.
 5. Toda edición, eliminación lógica, anulación o reversión queda auditada.
 6. No se destruyen registros vinculados a movimientos comerciales.
-7. El historial conserva los valores anteriores y el responsable.
+7. El historial conserva los valores anteriores, fecha/hora y contexto de autoría disponible. En la primera versión, si no existe autenticación, se identifica la instalación/dispositivo; no se atribuye la acción a una persona.
 8. Las operaciones que afectan simultáneamente venta e inventario deben ser atómicas: ambas se confirman o ninguna se confirma.
 9. Los métodos y cálculos matemáticos aprobados no se alteran como parte de esta reorganización.
 
@@ -107,7 +108,14 @@ Los reportes consultan las fuentes de datos del módulo; no mantienen copias ind
 
 Estas decisiones aplican exclusivamente a la PWA V2. No autorizan cambios en `main`, no alteran los métodos matemáticos aprobados y no implican todavía autorización para implementar.
 
-## 12. Próxima fase
+## 12. Decisiones aprobadas adicionales
+
+4. **Ventas históricas:** las piezas contenidas en ventas del modelo anterior se migran y muestran como históricas con estado `SOLD` y procedencia `MIGRATED_SALE`. No se reconstruyen existencias anteriores ni se presume que haya stock disponible no documentado.
+5. **Autoría inicial:** mientras no exista autenticación de usuarios, cada instalación genera y conserva un identificador local de instalación (`installationId`). Los eventos registran ese identificador y fecha/hora; no se inventa un nombre de usuario ni se utiliza huella de hardware. La futura autenticación podrá añadir identidad de usuario sin reescribir el historial anterior.
+
+Estas decisiones son aplicables exclusivamente a la PWA V2.
+
+## 13. Próxima fase
 
 Antes de modificar la interfaz o el código:
 1. auditar el modelo actual de datos y persistencia IndexedDB;
