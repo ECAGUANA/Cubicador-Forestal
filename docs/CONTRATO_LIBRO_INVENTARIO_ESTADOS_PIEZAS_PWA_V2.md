@@ -354,7 +354,7 @@ Estas pruebas están definidas, no ejecutadas.
 | INV-P03 | Definir secuencia durable por pieza para ordenar movimientos y detectar huecos. | Timestamp/UUID no bastan para reconstrucción. |
 | INV-P04 | Definir si lotId es entidad propia o identificador descriptivo externo. | Evita inventario paralelo por lote. |
 | INV-P05 | Definir semántica de ADJUSTMENT y compensación de operaciones parciales. | Evita operaciones ambiguas. |
-| INV-P06 | Confirmar la política de una pieza = una unidad indivisible de inventario en MVP. | Define cardinalidad y cantidades. |
+| INV-P06 | Resuelto: una pieza es una unidad indivisible y cada línea de inventario tiene `quantity = 1` en el MVP. | La cardinalidad física y la cantidad discreta quedan fijadas; no se admiten fracciones. |
 | INV-P07 | Definir procedimiento de reparación de proyección/ledger. | Una discrepancia no puede resolverse automáticamente. |
 | INV-P08 | Cerrar el catálogo de estados de `inventoryOperations.status` y su relación con inmutabilidad/commit. | Evita estados persistidos ambiguos o no alcanzables. |
 
