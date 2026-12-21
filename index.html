@@ -174,17 +174,21 @@ function calculationDetails(title,formula,lines,diagram=''){
   const summary='<div class="smalian-simple-summary"><h3>Cómo se calculó esta pieza</h3><p>'+lines[0]+' '+lines[2]+'</p><p>'+lines[1]+' '+lines[3]+'</p><p>'+lines[4]+'</p><p>'+lines[6]+'</p><p class="smalian-simple-commercial">'+lines[7]+'</p></div>';
   return `<details class="calc-details"><summary>Ver desarrollo matemático · ${escapeHTML(title)}</summary><div class="calc-body smalian-simple"><p class="calc-method">Fórmula matemática</p><div class="math-development">${rendered}<div class="math-legend">${legend}</div></div>${illustration}${summary}<p class="hint">Cálculo interno con fracciones exactas; el redondeo se aplica únicamente a la presentación final.</p></div></details>`;
  }
- if(/doyle/i.test(title)){
-  const summary='<div class="smalian-simple-summary doyle-simple-summary"><h3>Cómo se calculó esta pieza</h3>'+
-   '<p><b>Mediciones:</b> '+lines[0]+'</p>'+
-   '<p><b>Conversión y promedio:</b> '+lines[1]+' '+lines[2]+'</p>'+
-   '<p><b>Validación:</b> '+lines[3]+' '+lines[4]+'</p>'+
-   '<p><b>Resultado:</b> '+lines[5]+' '+lines[6]+' '+lines[7]+'</p></div>';
-  return `<details class="calc-details"><summary>Ver desarrollo matemático · ${escapeHTML(title)}</summary><div class="calc-body smalian-simple doyle-simple"><p class="calc-method">Fórmula matemática</p><div class="math-development">${rendered}<div class="math-legend">${legend}</div></div>${illustration}${summary}<p class="hint">Cálculo interno con fracciones exactas; el redondeo se aplica únicamente a la presentación final.</p></div></details>`;
- }
- const compactLines=lines.map(x=>'<p>'+emphasizeFormulaNumbers(x)+'</p>').join('');
- const compactTitle=/UNODC/i.test(title)?'Cómo se calculó este árbol':/Método A|Método B/i.test(title)?'Cómo se calculó este cuartón':'Cómo se calculó esta pieza';
- return `<details class="calc-details"><summary>Ver desarrollo matemático · ${escapeHTML(title)}</summary><div class="calc-body universal-compact"><p class="calc-method">Fórmula matemática</p><div class="math-development">${rendered}<div class="math-legend">${legend}</div></div>${illustration}<section class="universal-compact-summary"><h3>${compactTitle}</h3>${compactLines}</section><p class="hint">Cálculo interno con fracciones exactas; el redondeo se aplica únicamente a la presentación final.</p></div></details>`;
+ const compactTitle=/UNODC/i.test(title)?'Cómo se calculó este árbol':/Método A|Método B/i.test(title)?'Cómo se calculó este cuartón':/Doyle/i.test(title)?'Cómo se calculó esta tronca':'Cómo se calculó esta pieza';
+ let summaryLines=[];
+ if(/smalian/i.test(title)){
+  summaryLines=[lines[0]+' '+lines[2],lines[1]+' '+lines[3],lines[4],lines[6],lines[7]];
+ }else if(/doyle/i.test(title)){
+  summaryLines=['Mediciones: '+lines[0], 'Conversión y promedio: '+lines[1]+' '+lines[2], 'Validación y longitud: '+lines[3]+' '+lines[4], 'Cálculo: '+lines[5]+' '+lines[6], lines[7]];
+ }else if(/UNODC/i.test(title)){
+  summaryLines=['Medición: '+lines[0], 'Conversión y DAP: '+lines[1], 'Fórmula: '+lines[2], 'Sustitución y operación: '+lines[3]+' '+lines[4], lines[5]];
+ }else if(/Método A/i.test(title)){
+  summaryLines=[lines[0],lines[1],lines[2],lines[3],lines[5]];
+ }else if(/Método B/i.test(title)){
+  summaryLines=[lines[0],lines[1],lines[2],lines[3],lines[4]];
+ }else summaryLines=lines;
+ const compactLines=summaryLines.map(x=>'<p>'+emphasizeFormulaNumbers(x)+'</p>').join('');
+ return `<details class="calc-details"><summary>Ver desarrollo matemático · ${escapeHTML(title)}</summary><div class="calc-body smalian-simple universal-compact"><p class="calc-method">Fórmula matemática</p><div class="math-development">${rendered}<div class="math-legend">${legend}</div></div>${illustration}<section class="smalian-simple-summary universal-compact-summary"><h3>${compactTitle}</h3>${compactLines}</section><p class="hint">Cálculo interno con fracciones exactas; el redondeo se aplica únicamente a la presentación final.</p></div></details>`;
 }
 function displayRational(pair,digits=2){const n=Number(pair[0])/Number(pair[1]);return n.toLocaleString('es-BO',{minimumFractionDigits:Number.isInteger(n)?0:digits,maximumFractionDigits:digits});}
 function readingDetail(readings){return readings.map((r,i)=>`Lectura ${i+1}: ${escapeHTML(r.value)} ${escapeHTML(r.unit)}`).join('; ');}
@@ -319,22 +323,14 @@ function calculateTree(){
   const volume=Number(volumeExact.numerator)/Number(volumeExact.denominator),pt=Number(ptExact.n)/Number(ptExact.d);
   const dapCm=Number(calc.normalized.dapM[0])/Number(calc.normalized.dapM[1])*100;
   const dapM=dapCm/100,coefficient=0.7853981633974483,coefficientText='0.78539816339744830961566084581987572104929234984378';
-  const volumeShown=fmt(volume);
-  const ptShown=pt.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const n=(v,d=2)=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const step1='0,79 × ('+n(dapM)+' m)² × '+n(height)+' m × '+n(factor);
-  const squared=n(dapM*dapM);
-  const step2='0,79 × '+n(dapM*dapM)+' × '+n(height)+' × '+n(factor);
-  const step3=n(coefficient*dapM*dapM)+' × '+n(height)+' × '+n(factor);
-  const step4=n(coefficient*dapM*dapM*height)+' × '+n(factor)+' = '+volumeShown+' m³';
-  const commercialVolume=fmt(volume);
+  const volumeShown=fmt(volume),ptShown=fmt(pt),n=(v)=>Number(v).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const dapShown=n(dapM),dapCmShown=n(dapCm),heightShown=n(height),factorShown=n(factor);
   const details=calculationDetails('UNODC · Árbol en pie','V = (π/4) × DAP² × Hc × f',[
    'Circunferencia medida: <strong>'+fmt(circumference)+' '+escapeHTML(circumferenceUnit)+'</strong>, tomada a 1,30 m de altura.',
-   'Circunferencia normalizada: C = '+n(Number(calc.normalized.circumferenceM[0])/Number(calc.normalized.circumferenceM[1]))+' m. DAP = C ÷ π = <strong>'+n(dapM)+' m</strong> ('+n(dapCm)+' cm).',
-   'V = (π/4) × DAP² × Hc × f = 0,7853981634 × DAP² × Hc × f.',
-   'V = '+step1+'.',
-   'DAP² = '+squared+' m². Entonces: V = '+step2+' = '+step3+' = '+step4+'.',
-   '<strong>Volumen sin redondear:</strong> '+commercialVolume+' m³.<br><strong>Conversión comercial:</strong> '+commercialVolume+' m³ × '+fmt(commercial)+' PT/m³ = <strong>'+ptShown+' PT</strong>.'
+   'DAP calculado: C ÷ π = <strong>'+dapCmShown+' cm</strong> = '+dapShown+' m.',
+   'V = (π/4) × DAP² × Hc × f; coeficiente mostrado: 0,79.',
+   'V = 0,79 × ('+dapShown+' m)² × '+heightShown+' m × '+factorShown+' = '+volumeShown+' m³.',
+   'Volumen: <strong>'+volumeShown+' m³</strong>. Conversión comercial: '+volumeShown+' m³ × '+fmt(commercial)+' PT/m³ = <strong>'+ptShown+' PT</strong>.'
   ],treeDiagram(dapCm,circumference,height,circumferenceUnit));
   $('treeResult').innerHTML='<strong>'+fmt(volume)+' m³</strong><div class="hint">DAP calculado: '+fmt(dapCm)+' cm · '+commercialVolume+' m³ × '+fmt(commercial)+' PT/m³ = '+ptShown+' PT</div>'+details;
   return {calc,volume,pt,volumeExact,commercialExact:{numerator:ptExact.n.toString(),denominator:ptExact.d.toString()},dap:dapCm,circumference,circumferenceUnit,height,formFactor:factor,commercialFactor:commercial};
