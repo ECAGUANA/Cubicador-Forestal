@@ -208,7 +208,7 @@ No aplicar “last write wins” silencioso a mediciones, reservas, ventas, prec
 
 ## 8. Generación de datos e invalidación de proyecciones
 
-**Decisión RCS-PWA-V2-INDEPENDIENTE v0.3:** `dataGeneration` es un contador global monotónico almacenado en `meta`. Cada transacción mutante que altere datos cubiertos por snapshot lo incrementa dentro de la misma transacción readwrite que modifica esos datos. No se calcula en memoria ni reemplaza auditoría/recibos. La contención global se medirá en prototipo.
+**Decisión RCS-PWA-V2-INDEPENDIENTE v0.4:** `dataGeneration` es un contador global monotónico almacenado en `meta`. Cada transacción mutante que altere datos cubiertos por snapshot lo incrementa dentro de la misma transacción readwrite que modifica esos datos. No se calcula en memoria ni reemplaza auditoría/recibos. La contención global se medirá en prototipo.
 
 Contrato:
 - toda transacción de dominio que modifique datos incrementa generación en la misma transacción;
@@ -220,7 +220,7 @@ Contrato:
 
 Si dos comandos se confirman secuencialmente, cada uno observa/actualiza el marcador dentro de su transacción. No calcular generación en memoria.
 
-**Decisión RCS-PWA-V2-INDEPENDIENTE v0.3:** se adopta contador global monotónico en `meta` para el MVP. Se incrementa atómicamente en toda transacción mutante que altere datos cubiertos por snapshot. Queda pendiente medir contención y coste de invalidación; no queda pendiente la elección global vs por dominio.
+**Decisión RCS-PWA-V2-INDEPENDIENTE v0.4:** se adopta contador global monotónico en `meta` para el MVP. Se incrementa atómicamente en toda transacción mutante que altere datos cubiertos por snapshot. Queda pendiente medir contención y coste de invalidación; no queda pendiente la elección global vs por dominio.
 
 ## 9. Exclusión de tareas de mantenimiento
 
@@ -261,7 +261,7 @@ Toda transacción de comando ordinario debe leer y validar el estado de mantenim
 - la adquisición de mantenimiento debe coordinarse con un store/registro de control que esté incluido en el alcance de todas las transacciones mutantes;
 - ambos caminos deben solaparse sobre ese store para que IndexedDB los serialice.
 
-**Decisión RCS-PWA-V2-INDEPENDIENTE v0.3 adoptada:** `meta` es el store de control compartido. Toda transacción mutante de aplicación incluye `meta` en modo `readwrite`; adquisición, renovación, recuperación y finalización de mantenimiento también escriben `meta`. Ambas rutas se solapan transaccionalmente y IndexedDB arbitra su orden. No se crea `coordination` para el MVP. La corrección de este protocolo debe probarse con transacciones reales; la notificación por BroadcastChannel no sustituye el arbitraje.
+**Decisión RCS-PWA-V2-INDEPENDIENTE v0.4 adoptada:** `meta` es el store de control compartido. Toda transacción mutante de aplicación incluye `meta` en modo `readwrite`; adquisición, renovación, recuperación y finalización de mantenimiento también escriben `meta`. Ambas rutas se solapan transaccionalmente y IndexedDB arbitra su orden. No se crea `coordination` para el MVP. La corrección de este protocolo debe probarse con transacciones reales; la notificación por BroadcastChannel no sustituye el arbitraje.
 
 El conjunto exacto de stores de cada comando comercial se toma de COM-PWA-V2-001 y de la matriz del gestor de transacciones, alineados con el RCS independiente. Confirmar una venta incluye `sales` y `saleLines`, además de orden, pieza, cálculo, libro de inventario, auditoría y recibo; la concurrencia entre pestañas no puede omitir ninguno de esos stores.
 
@@ -457,10 +457,10 @@ Criterio: todas las pruebas críticas CON-02, CON-03, CON-08, CON-11 a CON-18 y 
 
 ## 17. Riesgos y decisiones pendientes
 
-1. **Store de control compartido — DECISIÓN DOCUMENTAL RESUELTA EN RCS-PWA-V2-INDEPENDIENTE v0.3:** usar `meta` en todas las transacciones mutantes y en mantenimiento; demostrar solapamiento transaccional real en prototipo.
+1. **Store de control compartido — DECISIÓN DOCUMENTAL RESUELTA EN RCS-PWA-V2-INDEPENDIENTE v0.4:** usar `meta` en todas las transacciones mutantes y en mantenimiento; demostrar solapamiento transaccional real en prototipo.
 2. **Fencing monotónico:** definir cómo incrementar token de manera segura y atómica, incluso tras restauración/recuperación.
 3. **Lease y reloj:** definir duración/renovación y política ante reloj atrasado/adelantado. El lease nunca sustituye inspección y fencing.
-4. **dataGeneration — RESUELTO PARA MVP EN RCS-PWA-V2-INDEPENDIENTE v0.3:** contador global en `meta`; medir coste de contención y demostrar cobertura de todas las mutaciones.
+4. **dataGeneration — RESUELTO PARA MVP EN RCS-PWA-V2-INDEPENDIENTE v0.4:** contador global en `meta`; medir coste de contención y demostrar cobertura de todas las mutaciones.
 5. **Web Locks:** comprobar soporte en navegadores objetivo; mantener fallback correcto sin esa API.
 6. **Shell/Service Worker:** fijar matriz de compatibilidad entre appBuildId, protocolo y schemaVersion.
 7. **Volumen:** medir frecuencia de mensajes, refrescos y coste de invalidación global.
