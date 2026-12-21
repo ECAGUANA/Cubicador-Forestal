@@ -1,7 +1,7 @@
 # Contrato de cancelaciones de venta, devoluciones y compensaciones — PWA V2
 
 **Identificador:** RET-PWA-V2-001  
-**Versión:** 0.3  
+**Versión:** 0.4  
 **Estado:** PROPUESTA NORMATIVA — incorpora decisión sobre transferencia de custodia; pendiente de revisión y aprobación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Ámbito:** Cubicador Forestal PWA V2 independiente. No aplica al proyecto Android.
@@ -337,4 +337,4 @@ Este contrato podrá proponerse para aprobación cuando:
 | 0.1 | 2026-12-21 | Borrador inicial de cancelación pre-despacho, devolución física y compensaciones parciales por pieza. | Histórico |
 | 0.2 | 2026-12-21 | Define que la custodia se transfiere al comprador al confirmar la venta; la carga/salida del predio es logística posterior. Sustituye la noción de cancelación pre-despacho por cancelación con restitución de custodia y reingreso compensatorio. | Histórico |
 | 0.3 | 2026-12-21 | Incorpora separación obligatoria de responsabilidades para recibir/verificar la restitución de custodia, excepción con autorización independiente y evidencia reforzada, capacidades funcionales mínimas y pruebas RET-T19 a RET-T23. Repara el salto de línea literal del registro de cambios. | Histórico |
-| 0.4 | 2026-12-21 | Vincula IAM-PWA-V2-001; exige atribución mediante actorUserId autenticado e instalación, y autorización dentro del comando/transacción para restituciones y devoluciones. | Pendiente de auditoría cruzada
+| 0.4 | 2026-12-21 | Vincula IAM-PWA-V2-001; exige atribución mediante actorUserId autenticado e instalación, y autorización dentro del comando/transacción para restituciones y devoluciones. | Pendiente de auditoría cruzada |
