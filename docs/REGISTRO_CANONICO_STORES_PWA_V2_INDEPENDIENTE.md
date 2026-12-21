@@ -328,7 +328,7 @@ Reglas:
 - Es inmutable después de confirmar.
 - La misma pieza no puede pertenecer a dos ventas confirmadas activas.
 
-### 5.10 `auditEvents`
+### 5.12 `auditEvents`
 
 Campos mínimos:
 - `id`;
@@ -349,7 +349,7 @@ Reglas:
 - Los datos del evento deben permitir reconstruir qué entidad cambió y por qué, sin duplicar indiscriminadamente payloads completos.
 - La retención y exportación se definen en política de auditoría/backup.
 
-### 5.11 `commandReceipts`
+### 5.13 `commandReceipts`
 
 **KeyPath:** `commandId`.
 
