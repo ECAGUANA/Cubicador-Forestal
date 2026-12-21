@@ -103,11 +103,11 @@ Registros mínimos propuestos:
 | `installation` | `key`, `installationId`, `createdAt`, `updatedAt` | Identidad aleatoria de esta instalación local. |
 | `database` | `key`, `databaseName`, `schemaVersion`, `createdAt`, `updatedAt` | Identidad y versión de esquema. |
 | `runtime` | `key`, `appBuildId`, `contractVersion`, `operationalStatus`, `dataGeneration`, `updatedAt` | Compatibilidad y estado operativo. |
-| `maintenance` | `key`, `status`, `maintenanceId`, `kind`, `fencingToken`, `ownerTabId`, `leaseUntil`, `updatedAt` | Exclusión durable de tareas exclusivas. |
+| `maintenance` | `key`, `status`, `maintenanceId`, `kind`, `fencingToken`, `ownerTabId`, `ownerInstallationId`, `acquiredAt`, `leaseUntil`, `lastHeartbeatAt`, `phase`, `progress`, `backupId`/`sourceFingerprint` cuando aplique, `updatedAt` | Exclusión durable de tareas exclusivas. |
 
 Estados de `runtime.operationalStatus` propuestos: `READY`, `UPDATE_REQUIRED`, `RECOVERY_REQUIRED`, `READ_ONLY_DIAGNOSTIC`.
 
-Estados de mantenimiento propuestos: `IDLE`, `ACTIVE`, `RECOVERY_REQUIRED`.
+Estados de mantenimiento propuestos: `IDLE`, `ACTIVE`, `RECOVERY_REQUIRED`. `REQUESTED` es transitorio y no se persiste; finalización o aborto verificados retornan a `IDLE` y se auditan; la incertidumbre bloqueante usa `RECOVERY_REQUIRED`.
 
 Tipos de mantenimiento previstos: `BACKUP_SNAPSHOT`, `RESTORE`, `SCHEMA_UPGRADE`, `REPAIR`.
 
