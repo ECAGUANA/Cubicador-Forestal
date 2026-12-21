@@ -144,7 +144,7 @@ La validación de pertenencia y unicidad debe realizarse dentro de la misma tran
 
 ## 6. Metadatos técnicos en `meta`
 
-**Contrato canónico RCS v0.3:** `meta` es el store de control compartido del MVP. Toda transacción mutante de aplicación debe incluirlo en modo `readwrite`, validar mantenimiento/recoveryEpoch dentro de esa transacción y, si modifica datos cubiertos por snapshots, incrementar `dataGeneration` atómicamente. Las operaciones de mantenimiento también escriben en `meta`. No se crea `coordination`.
+**Contrato canónico RCS-PWA-V2-INDEPENDIENTE v0.3:** `meta` es el store de control compartido del MVP. Toda transacción mutante de aplicación debe incluirlo en modo `readwrite`, validar `maintenance.status` y `fencingToken` dentro de esa transacción; `recoveryEpoch` no forma parte del RCS v0.3 y no debe exigirse hasta que se apruebe su incorporación y, si modifica datos cubiertos por snapshots, incrementar `dataGeneration` atómicamente. Las operaciones de mantenimiento también escriben en `meta`. No se crea `coordination`.
 
 Cada valor se almacena como registro `{ key, value }`. El gestor puede garantizar la existencia de claves técnicas, pero no debe sobrescribir estados de negocio o migración ya existentes.
 
@@ -366,11 +366,11 @@ Las pruebas deben ejecutarse en navegadores objetivo reales, incluyendo interrup
 2. Decidir si `pieceCode` es globalmente único o requiere clave compuesta.
 3. Definir normalización de nombres y si especies/compradores pueden tener nombres duplicados.
 4. Definir si una orden puede contener dos líneas para la misma pieza.
-5. Propagar y probar el contrato RCS v0.3: `meta` en todas las transacciones mutantes, `dataGeneration` global y propiedad exclusiva por clave. Definir la versión estructural exacta de los stores de migración y validar el coste de contención.
-6. Acordar política de instalación nueva sin datos V1.
-7. Perfilado de backups V1 y de estados locales de IndexedDB/localStorage, como exige la especificación A1.
+5. Propagar y probar RCS-PWA-V2-INDEPENDIENTE v0.3: los 13 stores, `meta` en todas las transacciones mutantes, `dataGeneration` global, índices únicos y esquema de `commandReceipts`; medir la contención.
+6. Definir el catálogo inicial de especies y la política de normalización de nombres.
+7. Definir el contrato de backup/restauración de la única base V2, incluida la conservación/renovación del `fencingToken` y la decisión sobre `recoveryEpoch`.
 8. Verificar soporte real de opciones de durabilidad y APIs de navegador; no asumir compatibilidad uniforme.
-9. Definir si el primer esquema V2 se crea en la misma base preservando el store `state`, o si una estrategia alternativa resulta necesaria tras pruebas de upgrade.
+9. Probar la creación del esquema inicial vacío y upgrades posteriores sin conservar stores V1.
 
 ### 15.2 Riesgos técnicos
 
@@ -385,7 +385,7 @@ Las pruebas deben ejecutarse en navegadores objetivo reales, incluyendo interrup
 
 Este diseño se considerará listo para revisión cuando:
 - los pendientes que afectan a stores, claves e índices estén resueltos;
-- las interfaces coincidan con los diseños de transacciones, migración y concurrencia;
+- las interfaces coincidan con los diseños de transacciones y concurrencia para la base independiente;
 - las pruebas IDB-01 a IDB-20 tengan implementación de prueba definida;
 - exista revisión de compatibilidad con el código real de la rama.
 
