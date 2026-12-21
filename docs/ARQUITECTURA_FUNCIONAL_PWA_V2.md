@@ -133,4 +133,10 @@ Antes de modificar la interfaz o el código:
 3. completar la auditoría independiente y aprobar formalmente la arquitectura;
 4. solicitar autorización expresa para implementar por etapas y probar en dispositivo;
 5. mantener `main` sin cambios hasta aprobación explícita.
-\n\n## 14. Registro de cambios\n\n| Versión | Fecha | Cambio | Estado |\n|---|---|---|---|\n| 0.2 | 2026-12-21 | Alinea el flujo funcional con la separación orden/venta y la instalación independiente sin migración comercial V1. | Pendiente de auditoría cruzada |\n
+
+
+## 14. Registro de cambios
+
+| Versión | Fecha | Cambio | Estado |
+|---|---|---|---|
+| 0.2 | 2026-12-21 | Alinea el flujo funcional con la separación orden/venta y la instalación independiente sin migración comercial V1. | Pendiente de auditoría cruzada |
