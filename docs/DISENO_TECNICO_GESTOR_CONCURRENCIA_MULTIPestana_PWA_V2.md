@@ -2,8 +2,8 @@
 
 **Estado:** propuesta de diseño para revisión; no implementada ni aprobada para producción  
 **Ámbito:** exclusivamente Cubicador Forestal PWA V2 independiente  
-**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.3; los catálogos históricos de migración no definen el alcance de stores de esta instalación. Las secciones 9.1 (barrera A3 entre bases) y 10 (migración V1→V2) se conservan solo como antecedentes históricos y no son protocolos operativos de esta PWA independiente.
-**Rama objetivo:** `feature/pwa-v2-motor-matematico`  
+**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.4; los catálogos históricos de migración no definen el alcance de stores de esta instalación. Las secciones 9.1 (barrera A3 entre bases) y 10 (migración V1→V2) se conservan solo como antecedentes históricos y no son protocolos operativos de esta PWA independiente.
+**Rama objetivo:** `architecture/pwa-v2-independent`  
 **Documentos relacionados:** gestor IndexedDB, gestor de transacciones/idempotencia, gestor de respaldos/restauración, motor de migración V1 → V2 y especificación técnica A1.  
 **Restricciones:** no modificar `main`, código de aplicación, `index.html`, motor matemático ni datos locales. Android queda fuera del alcance.
 
