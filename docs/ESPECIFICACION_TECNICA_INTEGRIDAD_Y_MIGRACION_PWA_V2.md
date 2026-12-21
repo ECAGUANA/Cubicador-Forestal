@@ -598,6 +598,8 @@ La activación se compone de etapas persistentes, no de una única escritura pre
 3. Una pestaña que reanude desde suspensión debe consultar el registro de control antes de habilitar comandos. Si su base ya no es la seleccionada o está retirada, cierra la conexión y no escribe.
 4. BroadcastChannel es solo notificación. La autoridad es el registro durable de control más el estado de `meta` de cada base.
 5. Si no puede demostrarse que las pestañas antiguas están cercadas por el estado de la fuente y por validación transaccional, no se activa V2.
+6. **Compatibilidad obligatoria del shell legado:** no se puede presumir que la PWA V1 consulte la base de control ni valide `meta`. Antes de cualquier migración real debe existir una versión puente de la aplicación y del Service Worker que consulte el registro de control y respete el fencing; debe haberse desplegado y verificado en todas las instalaciones que se pretenda migrar. Si la versión actualmente instalada no tiene esa capacidad, el protocolo no puede garantizar que una pestaña antigua no vuelva a escribir. En ese caso, la migración queda bloqueada hasta una actualización compatible y una verificación de clientes activos. No intentar resolver esta carencia solo con BroadcastChannel ni con una actualización estructural de IndexedDB.
+7. La prueba de versión puente debe incluir cliente offline, pestaña suspendida, actualización pendiente del Service Worker y apertura de una pestaña nueva desde caché antigua. Cualquier cliente no compatible impide cercar la fuente y bloquea la activación.
 
 ### C.2.6 Criterio de COMMITTED
 
