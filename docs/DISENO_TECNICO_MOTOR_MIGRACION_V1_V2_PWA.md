@@ -95,6 +95,10 @@ IndexedDB no ofrece atomicidad entre bases distintas. Por tanto, no se afirmará
 
 **No confundir estados:** `migrationStatus=COMMITTED` del proceso de conversión y `activationStatus=COMMITTED` del registro de control son estados distintos. El primero acredita conversión/conciliación; el segundo acredita cambio de base activa y arranque verificado.
 
+### 5.0.1 Gate de compatibilidad del shell legado
+
+No iniciar quiesce ni activación hasta verificar que la versión puente de PWA y Service Worker está desplegada y que los clientes activos/recuperables consultan el registro de control. El código V1 actualmente auditado no debe presumirse compatible con el selector A3. Clientes offline, suspendidos o con shell antiguo bloquean la activación; se exige actualización/verificación o procedimiento seguro de cierre antes de continuar. Si no se puede demostrar que todos los clientes capaces de escribir están cercados, no se migra.
+
 ## 5. Modelo de staging y stores auxiliares
 
 El catálogo de persistencia se rige por el Registro Canónico v0.3. Incluye stores operativos, `meta`, `commandReceipts`, `legacyState` y evidencia durable de migración (`migrationRuns`, `migrationBatches`, `migrationRecords`, `migrationIssues`). Toda transacción mutante incluye `meta` en readwrite; los lotes se registran en `migrationBatches` y no en `meta`/`commandReceipts`.
