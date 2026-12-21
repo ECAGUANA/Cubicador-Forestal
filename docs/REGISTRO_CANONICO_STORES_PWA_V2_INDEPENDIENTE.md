@@ -1,7 +1,7 @@
 # Registro Canónico de Stores — PWA V2 Independiente
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
-**Versión:** 0.8  
+**Versión:** 0.9  
 **Estado:** PROPUESTA TÉCNICA — auditoría cruzada documental 0.1 completada; NO aprobada para implementación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
@@ -400,7 +400,7 @@ Toda transacción mutante incluye `meta` readwrite, valida `runtime.operationalS
 
 | Comando | Stores incluidos (mínimo) | Invariantes |
 |---|---|---|
-| Bootstrap inicial | `meta` | Inicializar installation/database/runtime/maintenance una sola vez; estado READY solo tras validación. |
+| Bootstrap inicial | `meta` + estructura IAM por definir en RCS-N13 | En instalación nueva, crear la primera cuenta OWNER y cerrar el registro inicial en una sola operación lógica atómica; no habilitar comandos de negocio antes de validar el bootstrap. El store/estructura exacta queda pendiente, sin aprobar un store nuevo. |
 | Crear especie | `meta`, `species`, `auditEvents`, `commandReceipts` | Normalización, estado activo y unicidad si se aprueba. |
 | Crear cliente | `meta`, `clients`, `auditEvents`, `commandReceipts` | ID único; no asumir nombre único. |
 | Registrar cubicación/pieza | `meta`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `auditEvents`, `commandReceipts` | Cálculo persistido, pieza y recepción de inventario atómicos. |
@@ -543,7 +543,7 @@ No se añaden al esquema inicial sin necesidad demostrada:
 - `restoreStaging`;
 - `historicalImports`.
 
-La autenticación individual local/offline ya fue aprobada para el MVP mediante IAM-PWA-V2-001. Por tanto, el modelo persistente debe representar usuarios, credenciales/verificadores y estado de cuenta, pero este RCS todavía no decide si se requiere un store `users` dedicado o una estructura alternativa. Esa decisión debe documentarse mediante enmienda de este RCS antes de congelar el esquema. La sincronización multi-dispositivo, workspaces y archivos adjuntos siguen siendo extensiones no aprobadas.
+La autenticación individual local/offline y el procedimiento funcional de bootstrap ya fueron aprobados para el MVP mediante IAM-PWA-V2-001. Por tanto, el modelo persistente debe representar usuarios, credenciales/verificadores, estado de cuenta, asignaciones múltiples de roles y el estado de bootstrap/cierre del registro público. Este RCS todavía no decide si se requiere un store `users` dedicado o una estructura alternativa, ni dónde residirá el marcador de bootstrap. La primera cuenta OWNER debe crearse antes de habilitar operaciones de negocio; la creación y administración de cuentas posteriores queda reservada a una identidad OWNER autorizada. La pérdida o corrupción de la base no debe reabrir automáticamente el bootstrap: se requiere recuperación controlada y fail-closed. La marca local no puede considerarse inviolable frente a quien controla el dispositivo. Estas decisiones deben documentarse mediante enmienda de este RCS antes de congelar el esquema. La sincronización multi-dispositivo, workspaces y archivos adjuntos siguen siendo extensiones no aprobadas.
 
 ## 12. Cuestiones abiertas que bloquean congelación
 
@@ -561,7 +561,7 @@ La autenticación individual local/offline ya fue aprobada para el MVP mediante 
 | RCS-N10 | Definir el catálogo inicial de especies y si comienza vacío. | Medio |
 | RCS-N11 | Definir el formato de JSON histórico y sus límites. | Medio |
 | RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
-| RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta, múltiples roles y asignaciones conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir claves, índices, ciclo de vida y transacciones. La cardinalidad múltiple y unión explícita de permisos están aprobadas funcionalmente. | Crítico |
+| RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta, múltiples roles y asignaciones conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir claves, índices, ciclo de vida y transacciones. Incorporar el estado durable del bootstrap/cierre del registro público, la creación atómica del primer OWNER, la administración posterior exclusiva por OWNER autorizado y la recuperación fail-closed sin reapertura automática. La cardinalidad múltiple, unión explícita de permisos y procedimiento funcional de bootstrap están aprobados; la estructura física sigue pendiente. | Crítico |
 
 **No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05, N09 o N13 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
 
@@ -616,3 +616,4 @@ Este RCS podrá proponerse para aprobación cuando:
 | 0.6 | 2026-12-21 | Reconoce la autenticación individual local/offline aprobada para el MVP; retira users de la lista de extensiones futuras y abre RCS-N13 para diseñar su persistencia sin aprobar aún un store. | Pendiente de auditoría
 | 0.7 | 2026-12-21 | Incorpora explícitamente RCS-N13 como bloqueo crítico de persistencia IAM; no aprueba stores ni campos. | Pendiente de diseño y auditoría
 | 0.8 | 2026-12-21 | Consolida RCS-N13 para reflejar múltiples roles por usuario y unión explícita de permisos aprobadas funcionalmente; elimina duplicidad de la cuestión abierta. | Pendiente de diseño y auditoría |
+| 0.9 | 2026-12-21 | Incorpora los requisitos funcionales aprobados para bootstrap del primer OWNER, cierre del registro público, administración posterior por OWNER autorizado y recuperación fail-closed; no aprueba stores ni estructura física IAM. | Pendiente de diseño y auditoría |
