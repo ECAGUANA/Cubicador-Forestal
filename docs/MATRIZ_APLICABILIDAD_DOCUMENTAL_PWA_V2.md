@@ -150,4 +150,5 @@ La nueva arquitectura no puede pasar a implementación hasta que los documentos 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Primera clasificación de documentos para V2 independiente y sin migración comercial. | Borrador |
-| 0.2 | 2026-12-21 | Incorpora COM-PWA-V2-001 e INV-PWA-V2-001, registra RCS-PWA-V2-INDEPENDIENTE v0.4 y precisa el alcance histórico del modelo de migración. | Pendiente de revisión |
+| 0.2 | 2026-12-21 | Incorpora COM-PWA-V2-001 e INV-PWA-V2-001, registra RCS-PWA-V2-INDEPENDIENTE v0.4 y precisa el alcance histórico del modelo de migración. | Propuesta histórica |
+| 0.3 | 2026-12-21 | Actualiza la matriz con los resultados y documentos de la auditoría cruzada de órdenes, ventas e inventario. | Pendiente de revisión |
