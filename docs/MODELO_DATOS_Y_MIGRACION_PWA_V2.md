@@ -69,7 +69,7 @@ Instantánea inmutable de una cubicación:
 - `normalizedSnapshot` (valores normalizados)
 - `resultSnapshot` (volumen, PT y demás resultados pertinentes)
 - `formulaVersion`, `engineVersion`
-- `createdAt`, `createdBy` (nullable hasta incorporar autenticación), `installationId` (nullable hasta incorporar autenticación), `installationId` (identificador local de instalación)
+- `createdAt`, `createdBy` (nullable hasta incorporar autenticación), `installationId` (identificador local de instalación)
 
 Si se corrigen mediciones, crear una nueva Calculation y actualizar `currentCalculationId`; no sobrescribir la instantánea anterior.
 
@@ -81,7 +81,7 @@ Cabecera de cada operación:
 - `status` (POSTED, VOIDED)
 - `referenceType`, `referenceId` (orden/venta asociada, nullable)
 - `reason`
-- `createdAt`, `createdBy`
+- `createdAt`, `createdBy` (nullable hasta incorporar autenticación), `installationId`
 
 ### 3.6 InventoryEntry
 Líneas tipadas de la operación:
