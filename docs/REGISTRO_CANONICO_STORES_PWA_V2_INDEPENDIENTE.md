@@ -615,3 +615,4 @@ Este RCS podrá proponerse para aprobación cuando:
 | 0.4 | 2026-12-21 | Alinea commandReceipts con el gestor de transacciones, agrega reservedByOrderId, quantity discreta 1, referencia de operación por tipo e índices únicos de líneas. | Propuesta histórica |
 | 0.5 | 2026-12-21 | Completa el registro singleton de mantenimiento y alinea sus campos/estados con el gestor de concurrencia. | Histórico |
 | 0.6 | 2026-12-21 | Reconoce la autenticación individual local/offline aprobada para el MVP; retira users de la lista de extensiones futuras y abre RCS-N13 para diseñar su persistencia sin aprobar aún un store. | Pendiente de auditoría
+| 0.7 | 2026-12-21 | Incorpora explícitamente RCS-N13 como bloqueo crítico de persistencia IAM; no aprueba stores ni campos. | Pendiente de diseño y auditoría
