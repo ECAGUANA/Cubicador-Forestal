@@ -325,7 +325,7 @@ Este contrato podrá proponerse para aprobación cuando:
 - los campos e índices propuestos se integren al RCS sin crear un segundo libro de inventario;
 - las transacciones se alineen con idempotencia, concurrencia, auditoría y backup/restauración;
 - una auditoría cruzada posterior no encuentre contradicciones críticas;
-- los escenarios RET-T01 a RET-T18 se ejecuten en un prototipo aislado con IndexedDB real.
+- los escenarios RET-T01 a RET-T23 se ejecuten en un prototipo aislado con IndexedDB real.
 
 **Estado actual: propuesta inicial. No aprobada, no congelada y no implementada.**
 
