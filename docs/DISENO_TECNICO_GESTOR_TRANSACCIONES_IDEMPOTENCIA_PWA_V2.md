@@ -22,6 +22,8 @@ Definir cómo se ejecutan comandos de negocio que modifican varios registros rel
 
 El componente se apoya en el Gestor IndexedDB V2. No reemplaza sus responsabilidades de apertura, versión de esquema ni ciclo de vida de conexión.
 
+**Aplicabilidad:** para la PWA V2 independiente rige la matriz de comandos de este documento alineada con COM-PWA-V2-001 e INV-PWA-V2-001. La sección 10 (idempotencia en migración V1→V2) es histórica y no aplicable al arranque vacío; no autoriza migración ni creación de stores de migración.
+
 ## 2. Principios obligatorios
 
 1. **Atomicidad:** una operación de negocio indivisible se persiste en una única transacción IndexedDB que incluya todos los stores que modifica.
@@ -359,7 +361,7 @@ Las pruebas deben ejecutarse con IndexedDB real en navegadores objetivo y dos pe
 4. Definir catálogo cerrado de comandos y versión de contrato por comando.
 5. Determinar el resultado mínimo que se guarda en `resultSnapshot` y evitar duplicar datos sensibles.
 6. Definir qué campos de entidades requieren `expectedVersion`.
-7. Definir almacenamiento de recibos de lotes de migración.
+7. Los recibos de lotes de migración no aplican a la arquitectura independiente; conservar este punto solo como referencia histórica.
 8. Acordar comportamiento de reintento para errores de precondición: el mismo comando no se convierte automáticamente en una nueva intención tras cambiar el estado.
 9. Verificar la semántica de transacciones IndexedDB y comportamiento de dos pestañas en navegadores objetivo.
 
@@ -379,7 +381,7 @@ El diseño estará listo para aprobación cuando:
 - cada comando tenga lista de stores, precondiciones y resultado definido;
 - canonicalización y fingerprint tengan especificación compartida;
 - el diseño IndexedDB incorpore el store y sus índices;
-- los contratos de migración y concurrencia sean compatibles;
+- los contratos de concurrencia, backup/restauración y la arquitectura independiente sean compatibles; la migración V1→V2 queda fuera de alcance;
 - las pruebas TX-01 a TX-25 estén definidas y puedan ejecutarse sobre base sintética.
 
 **Este documento no autoriza cambios de código, migración, modificación de datos locales, cambios en `main) ni cambios al motor matemático.** La implementación requiere aprobación expresa posterior.
