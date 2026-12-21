@@ -77,14 +77,14 @@ Si hay conflicto, preservar todas las fuentes mediante backups separados. No fus
 
 ## 5. Modelo de staging y stores auxiliares
 
-El modelo operativo aprobado contiene `species`, `buyers`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `salesOrders`, `salesOrderLines), `auditEvents), `legacyState) y `meta). El diseño de transacciones propone `commandReceipts).
+El catálogo de persistencia se rige por el Registro Canónico v0.3. Incluye stores operativos, `meta`, `commandReceipts`, `legacyState` y evidencia durable de migración (`migrationRuns`, `migrationBatches`, `migrationRecords`, `migrationIssues`). Toda transacción mutante incluye `meta` en readwrite; los lotes se registran en `migrationBatches` y no en `meta`/`commandReceipts`.
 
-Para migración se propone añadir stores técnicos, sujetos a aprobación:
+Los siguientes stores de evidencia de migración forman parte del catálogo canónico; su presencia/versionado estructural debe definirse en el esquema aprobado:
 - `migrationRuns`: cabecera de cada intento;
 - `migrationBatches`: recibos por lote;
 - `migrationRecords`: mapa de procedencia por registro fuente;
 - `migrationIssues`: anomalías y excepciones detectadas;
-- `migrationStaging` o stores destino marcados por `migrationId): registros aún no activos.
+- Staging físico: **no se aprueba `migrationStaging` ni stores `*_staging` en la base activa**. Se prefiere base temporal/paralela aislada o staging externo al esquema activo; requiere prototipo y decisión posterior.
 
 No se recomienda mezclar datos staging con datos V2 activos sin una separación verificable. Hay dos alternativas:
 
@@ -112,7 +112,7 @@ o un mecanismo determinista equivalente aprobado.
 
 No usar índices de array como identidad si el array puede reordenarse o mutar entre backups. Si no hay ID de línea, el índice estable se acompaña de hash del snapshot de línea y ubicación dentro de venta.
 
-Store `migrationRecords) propuesto:
+Store `migrationRecords` (registro durable del catálogo canónico):
 - `migrationId);
 - `sourceRecordKey);
 - `sourceType);
@@ -219,7 +219,7 @@ No se permite comenzar conversión real si:
 
 1. Deshabilitar temporalmente nuevos comandos de escritura en la instalación objeto de migración.
 2. Identificar y seleccionar explícitamente la fuente.
-3. Capturar snapshot completo y metadatos.
+3. Capturar snapshot completo y metadatos; cada transacción de preparación/registro que escriba en la base activa incluye `meta` readwrite y actualiza `dataGeneration` cuando modifique datos cubiertos.
 4. Crear backup de origen.
 5. Reabrir archivo externo y validar digest/conteos.
 6. Registrar consentimiento/confirmación de inicio de migración.
