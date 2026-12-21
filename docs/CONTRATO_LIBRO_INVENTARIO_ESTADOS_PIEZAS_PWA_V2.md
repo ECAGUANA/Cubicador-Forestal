@@ -322,8 +322,8 @@ Estas pruebas están definidas, no ejecutadas.
 | INV-T06 | Reservar varias piezas y una no está disponible | Aborta todo el comando. |
 | INV-T07 | Liberar reserva de su orden | Pieza AVAILABLE y RELEASE. |
 | INV-T08 | Intentar liberar reserva de otra orden | Rechazo. |
-| INV-T09 | Confirmar venta de pieza AVAILABLE | OUT y SOLD atómicos. |
-| INV-T10 | Confirmar venta de pieza RESERVED por esa orden | OUT y SOLD; orden confirmada. |
+| INV-T09 | Confirmar venta de pieza AVAILABLE | Crear Sale/SaleLine, registrar OUT y marcar SOLD en una sola transacción atómica. |
+| INV-T10 | Confirmar venta de pieza RESERVED por esa orden | Crear Sale/SaleLine, registrar OUT y marcar SOLD atómicamente; la orden queda convertida. |
 | INV-T11 | Confirmar venta de pieza RESERVED por otra orden | Rechazo. |
 | INV-T12 | Dos pestañas confirman venta de la misma pieza | Solo una confirma. |
 | INV-T13 | Reintentar comando confirmado con mismo fingerprint | Replay; no duplica movimientos. |
@@ -352,7 +352,7 @@ Estas pruebas están definidas, no ejecutadas.
 | INV-P06 | Confirmar la política de una pieza = una unidad indivisible de inventario en MVP. | Define cardinalidad y cantidades. |
 | INV-P07 | Definir procedimiento de reparación de proyección/ledger. | Una discrepancia no puede resolverse automáticamente. |
 
-**No congelar el esquema físico ni implementar el libro mientras INV-P01 a INV-P05 sigan sin resolución.**
+**INV-P01 está resuelta conceptualmente por COM-PWA-V2-001. No congelar el esquema físico ni implementar el libro mientras INV-P02 a INV-P05 sigan sin resolución.**
 
 ## 16. Criterio de aprobación
 
