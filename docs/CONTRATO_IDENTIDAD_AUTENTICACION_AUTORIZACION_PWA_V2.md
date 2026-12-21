@@ -1,7 +1,7 @@
 # Contrato de identidad, autenticación y autorización — Cubicador Forestal PWA V2
 
 **Identificador:** IAM-PWA-V2-001  
-**Versión:** 0.1  
+**Versión:** 0.2  
 **Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; diseño técnico y RCS pendientes  
 **Rama:** architecture/pwa-v2-independent  
 **Ámbito:** PWA V2 independiente. No aplica al proyecto Android.
@@ -73,23 +73,89 @@ Cuando no sea posible la separación ordinaria:
 
 El contrato técnico deberá precisar cómo se garantiza la independencia de la autorización y cómo se evita reutilizar una aprobación para otras piezas u operaciones.
 
-## 6. Matriz funcional preliminar de permisos
+## 6. Catálogo y matriz de permisos atómicos — propuesta
 
-Esta matriz expresa el alcance funcional inicial; no es todavía una matriz técnica exhaustiva.
+La autorización se evalúa mediante permisos explícitos y contexto de la operación. La pertenencia a un rol no debe sustituir las validaciones de dominio ni las restricciones de separación de responsabilidades.
 
-| Capacidad | OWNER | ADMIN | COMMERCIAL | INVENTORY | AUDITOR |
+### 6.1 Catálogo de permisos
+
+| Código | Permiso | Alcance |
+|---|---|---|
+| IAM-P01 | `catalog.read` | Consultar especies, clientes y catálogos operativos. |
+| IAM-P02 | `reports.read` | Consultar reportes y paneles. |
+| IAM-P03 | `audit.read` | Consultar historial, eventos y evidencias disponibles. |
+| IAM-P04 | `species.manage` | Crear, editar y desactivar especies conforme a sus referencias. |
+| IAM-P05 | `clients.manage` | Crear, editar y desactivar clientes. |
+| IAM-P06 | `orders.create` | Crear órdenes. |
+| IAM-P07 | `orders.edit` | Editar órdenes que todavía admitan cambios. |
+| IAM-P08 | `orders.cancel` | Cancelar órdenes y liberar reservas conforme a COM/INV. |
+| IAM-P09 | `orders.reserve` | Reservar explícitamente piezas para una orden. |
+| IAM-P10 | `orders.release` | Liberar reservas válidas. |
+| IAM-P11 | `sales.confirm` | Confirmar comercialmente una orden y transferir custodia. |
+| IAM-P12 | `inventory.receive` | Registrar recepción/alta de piezas mediante el flujo autorizado. |
+| IAM-P13 | `inventory.adjust` | Registrar ajustes de inventario autorizados, con causa y evidencia. |
+| IAM-P14 | `inventory.void` | Registrar baja lógica/VOID conforme al contrato de inventario. |
+| IAM-P15 | `returns.receive_verify` | Recibir, identificar e inspeccionar una pieza cuya custodia se restituye. |
+| IAM-P16 | `returns.exception.authorize` | Autorizar previamente una excepción a la separación ordinaria de funciones. |
+| IAM-P17 | `users.manage` | Crear, editar y desactivar cuentas, sin alterar autoría histórica. |
+| IAM-P18 | `roles.assign` | Asignar roles dentro de los límites permitidos. |
+| IAM-P19 | `security.configure` | Administrar parámetros de seguridad no secretos y políticas locales aprobadas. |
+| IAM-P20 | `backup.manage` | Ejecutar y administrar procedimientos autorizados de backup/restauración. |
+
+No existe permiso para editar, borrar, sustituir ni reescribir eventos históricos de auditoría. Las correcciones se registran como nuevos eventos.
+
+### 6.2 Asignación preliminar por rol
+
+Leyenda: **Sí** = concedido por defecto; **Cond.** = solo con autorización explícita y límites adicionales; **No** = no concedido por defecto.
+
+| Permiso | OWNER | ADMIN | COMMERCIAL | INVENTORY | AUDITOR |
 |---|---:|---:|---:|---:|---:|
-| Consultar operaciones y reportes | Sí | Sí | Sí | Sí | Sí |
-| Administrar configuración general | Sí | Según alcance | No | No | No |
-| Administrar usuarios y asignaciones ordinarias | Sí | Según límites | No | No | No |
-| Crear/editar órdenes | Sí | Sí | Sí | No | No |
-| Confirmar ventas | Sí | Según autorización explícita | Sí | No | No |
-| Ejecutar recepción/inspección de restituciones | Sí, si está autorizado y no es el confirmador | Según permiso y separación | No por defecto | Sí | No |
-| Aprobar excepción de separación | Sí, si es identidad independiente | Solo con permiso expreso e independencia | No por defecto | No por defecto | No |
-| Registrar operaciones ordinarias de inventario | Sí | Sí | No | Sí | No |
-| Modificar o borrar auditoría | No | No | No | No | No |
+| `catalog.read` | Sí | Sí | Sí | Sí | Sí |
+| `reports.read` | Sí | Sí | Sí | Sí | Sí |
+| `audit.read` | Sí | Sí | Cond. | Cond. | Sí |
+| `species.manage` | Sí | Sí | No | No | No |
+| `clients.manage` | Sí | Sí | Sí | No | No |
+| `orders.create` | Sí | Sí | Sí | No | No |
+| `orders.edit` | Sí | Sí | Sí | No | No |
+| `orders.cancel` | Sí | Sí | Sí | No | No |
+| `orders.reserve` | Sí | Sí | Sí | No | No |
+| `orders.release` | Sí | Sí | Sí | No | No |
+| `sales.confirm` | Sí | No | Sí | No | No |
+| `inventory.receive` | Sí | Sí | No | Sí | No |
+| `inventory.adjust` | Sí | Sí | No | Sí | No |
+| `inventory.void` | Sí | Cond. | No | Cond. | No |
+| `returns.receive_verify` | Cond. | Cond. | No | Sí | No |
+| `returns.exception.authorize` | Sí | Cond. | No | No | No |
+| `users.manage` | Sí | Cond. | No | No | No |
+| `roles.assign` | Sí | Cond. | No | No | No |
+| `security.configure` | Sí | Cond. | No | No | No |
+| `backup.manage` | Sí | Cond. | No | No | No |
 
-**Advertencia:** los permisos de OWNER y ADMIN no anulan las restricciones de separación de responsabilidades. Un rol elevado no permite autoaprobar una restitución ni borrar la trazabilidad. La matriz debe descomponerse en permisos atómicos y validaciones contextuales antes de implementación.
+Condiciones mínimas:
+- ADMIN no puede crear, modificar ni asignar el rol OWNER; tampoco puede elevarse sus propios permisos ni conceder permisos que no posee.
+- Solo OWNER puede asignar o retirar el rol OWNER y modificar la configuración crítica de seguridad.
+- Las acciones `inventory.void` y `returns.receive_verify` requieren motivo, validaciones de dominio y auditoría; la concesión del permiso no omite esos controles.
+- El permiso `returns.exception.authorize` exige una identidad distinta de quien confirmó la venta. El autorizador tampoco puede ser el mismo usuario que pretende aprobar su propia restitución.
+- La capacidad de OWNER o ADMIN no permite autoaprobar una restitución ni modificar/borrar auditoría.
+- AUDITOR conserva acceso de lectura; no recibe permisos mutantes ni de aprobación.
+- Las capacidades condicionales deben concederse de forma explícita y registrarse. No se interpretan como concesiones automáticas.
+
+### 6.3 Restricciones contextuales obligatorias
+
+1. El usuario que confirmó una venta no puede ejecutar `returns.receive_verify` para ninguna pieza de esa misma venta.
+2. La excepción a la separación debe autorizarse antes del reingreso y vincularse a una venta y a piezas concretas; no es un permiso reutilizable o genérico.
+3. El autorizador de la excepción debe ser distinto del confirmador. La autorización no reemplaza la recepción/verificación física ni la evidencia reforzada.
+4. La comprobación se realiza en la capa de dominio/transacción, no solo ocultando botones en la interfaz.
+5. Los permisos se deniegan por defecto si falta identidad autenticada, permiso explícito, referencia válida o contexto suficiente.
+6. Un cambio de rol o desactivación no modifica eventos históricos ni invalida la atribución original.
+
+### 6.4 Cardinalidad de roles — recomendación pendiente de aprobación
+
+Se propone permitir más de un rol por usuario, con unión explícita de permisos, porque una instalación pequeña puede tener personal que cubra varias funciones. Esta acumulación no elimina las restricciones contextuales: una persona con roles COMMERCIAL e INVENTORY sigue siendo una sola identidad y no puede confirmar y verificar la restitución de la misma venta.
+
+La asignación de varios roles debe quedar registrada, ser explícita y revisable. No se permite que un usuario se asigne roles a sí mismo.
+
+**Estado:** matriz propuesta para revisión del usuario; no aprobada técnicamente ni implementada.
 
 ## 7. Autenticación local y operación offline
 
@@ -188,4 +254,4 @@ IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Contrato inicial; incorpora autenticación individual local/offline, perfiles funcionales, separación de responsabilidades y límites de seguridad aprobados para el MVP. | Pendiente de diseño técnico y auditoría |
+| 0.1 | 2026-12-21 | Contrato inicial; incorpora autenticación individual local/offline, perfiles funcionales, separación de responsabilidades y límites de seguridad aprobados para el MVP. | Propuesta inicial |\n| 0.2 | 2026-12-21 | Descompone la matriz preliminar en permisos atómicos, asignación por rol, restricciones contextuales y recomendación de roles múltiples por usuario. | Pendiente de revisión y aprobación de matriz |
