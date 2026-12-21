@@ -16,7 +16,7 @@ La decisión de separar orden y venta fue confirmada expresamente por el usuario
 
 > Una orden puede existir sin convertirse en venta. La venta nace únicamente cuando la operación se confirma comercialmente.
 
-Esta decisión resuelve la cuestión INV-P01 del contrato `INV-PWA-V2-001). No significa que el presente contrato ni el esquema físico estén aprobados para implementación.
+Esta decisión resuelve la cuestión INV-P01 del contrato `INV-PWA-V2-001`.  No significa que el presente contrato ni el esquema físico estén aprobados para implementación.
 
 Este documento es subordinado a la arquitectura funcional PWA V2, a la enmienda de independencia y a los contratos de inventario, persistencia, transacciones, auditoría y backup/restauración.
 
