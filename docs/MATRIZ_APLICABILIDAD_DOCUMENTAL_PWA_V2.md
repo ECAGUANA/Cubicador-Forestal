@@ -59,7 +59,7 @@ Esta matriz no borra ni invalida los documentos históricos. Clasifica su autori
 | `ENMIENDA_ARQUITECTONICA_V2_BASE_INDEPENDIENTE_PWA.md` | VIGENTE CON MODIFICACIONES | Documento rector propuesto para la nueva dirección. Aún no aprobado; subordinado a decisiones expresas y sujeto a auditoría independiente. |
 | `CONTRATO_ORDENES_VENTAS_PWA_V2.md` (COM-PWA-V2-001) | VIGENTE — PROPUESTA NORMATIVA | Formaliza la orden como intención comercial y la venta como entidad separada creada solo al confirmar. Pendiente de auditoría técnica y aprobación. |
 | `CONTRATO_LIBRO_INVENTARIO_ESTADOS_PIEZAS_PWA_V2.md` (INV-PWA-V2-001) | VIGENTE — PROPUESTA NORMATIVA | Define ledger único, proyección de estados y ciclo físico. v0.3; pendiente de resolver devoluciones, secuencia, lotes, ajustes y reparación. |
-| `REGISTRO_CANONICO_STORES_PWA_V2_INDEPENDIENTE.md` (RCS-PWA-V2-INDEPENDIENTE) | VIGENTE — PROPUESTA TÉCNICA | RCS-PWA-V2-INDEPENDIENTE v0.4 con 13 stores, incluyendo `sales` y `saleLines`; pendiente de auditoría cruzada y aprobación. |
+| `REGISTRO_CANONICO_STORES_PWA_V2_INDEPENDIENTE.md` (RCS-PWA-V2-INDEPENDIENTE) | VIGENTE — PROPUESTA TÉCNICA | RCS-PWA-V2-INDEPENDIENTE v0.5 con 13 stores, incluyendo `sales` y `saleLines`; pendiente de auditoría cruzada y aprobación. |
 | `MOTOR MATEMÁTICO V2` y sus decisiones aprobadas | VIGENTE | Conservar cinco métodos, fórmulas, validaciones, unidades, precisión y trazabilidad. No incluir factor 270. No alterar código del motor en esta fase. |
 
 ## 4. Componentes transversales que siguen vigentes
@@ -150,6 +150,6 @@ La nueva arquitectura no puede pasar a implementación hasta que los documentos 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 2026-12-21 | Primera clasificación de documentos para V2 independiente y sin migración comercial. | Borrador |
-| 0.2 | 2026-12-21 | Incorpora COM-PWA-V2-001 e INV-PWA-V2-001, registra RCS-PWA-V2-INDEPENDIENTE v0.4 y precisa el alcance histórico del modelo de migración. | Propuesta histórica |
+| 0.2 | 2026-12-21 | Incorpora COM-PWA-V2-001 e INV-PWA-V2-001, registra RCS-PWA-V2-INDEPENDIENTE v0.5 y precisa el alcance histórico del modelo de migración. | Propuesta histórica |
 | 0.3 | 2026-12-21 | Actualiza la matriz con los resultados y documentos de la auditoría cruzada de órdenes, ventas e inventario. | Propuesta histórica |
 | 0.4 | 2026-12-21 | Actualiza la autoridad del RCS a v0.5 e incorpora la armonización del ciclo de mantenimiento. | Pendiente de revisión |
