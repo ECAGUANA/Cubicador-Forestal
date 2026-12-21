@@ -1,6 +1,6 @@
 # Modelo de datos y migración — Cubicador Forestal PWA V2
 
-**Estado:** modelo propuesto; decisiones funcionales 1–3 aprobadas; cierre técnico pendiente  
+**Estado:** decisiones funcionales 1–5 aprobadas; auditoría técnica y plan de migración pendientes  
 **Rama:** `feature/pwa-v2-motor-matematico`  
 **Ámbito:** exclusivamente PWA. No modifica ni describe el proyecto Android.
 
@@ -69,7 +69,7 @@ Instantánea inmutable de una cubicación:
 - `normalizedSnapshot` (valores normalizados)
 - `resultSnapshot` (volumen, PT y demás resultados pertinentes)
 - `formulaVersion`, `engineVersion`
-- `createdAt`, `createdBy` (nullable si no hay autenticación)
+- `createdAt`, `createdBy` (nullable hasta incorporar autenticación), `installationId` (nullable hasta incorporar autenticación), `installationId` (identificador local de instalación)
 
 Si se corrigen mediciones, crear una nueva Calculation y actualizar `currentCalculationId`; no sobrescribir la instantánea anterior.
 
@@ -118,7 +118,9 @@ Restricción: una pieza no puede estar en dos órdenes con reserva activa ni en 
 - `action` (CREATE, UPDATE, SOFT_DELETE, RESTORE, RESERVE, RELEASE, CONFIRM, VOID, REVERSAL)
 - `beforeSnapshot`, `afterSnapshot`
 - `reason`
-- `createdAt`, `createdBy`
+- `createdAt`, `createdBy` (nullable hasta incorporar autenticación), `installationId`
+
+En la primera versión, `installationId` identifica una instalación de la PWA y no representa a una persona ni debe derivarse de una huella de hardware. Se genera una vez mediante UUID aleatorio, se persiste localmente y se incluye en eventos de auditoría. La fecha/hora se registra en formato ISO 8601. Cuando exista autenticación, se añadirá el identificador de usuario para eventos nuevos; no se reescribirá la autoría histórica.
 
 ## 4. Relaciones
 
@@ -163,7 +165,7 @@ La migración debe ser no destructiva, repetible y transaccional:
 2. Leer `state/main` sin modificarlo.
 3. Para cada línea histórica de venta, crear una pieza con ID determinista de migración derivado de sale.id + line.id (o índice estable si line.id no existe); registrar la venta original como confirmada y la salida correspondiente.
 4. Copiar comprador, especie, lote, fecha, precio, PT, importe, método, lecturas, mediciones, unidades y snapshots disponibles.
-5. Marcar procedencia como `MIGRATED_SALE`; no inferir que esas piezas estaban disponibles antes de su venta.
+5. Marcar procedencia como `MIGRATED_SALE` y estado `SOLD`; estas piezas se mostrarán en el historial de inventario como vendidas/migradas. No inferir que esas piezas estaban disponibles antes de su venta ni reconstruir existencias previas.
 6. Compradores y precios se migran sin alterar claves ni importes históricos.
 7. Registros actuales no incluidos en ventas no existen en el modelo legado y no se pueden reconstruir por inferencia.
 8. Ejecutar conciliación: número de ventas, número de líneas/piezas, totales monetarios, PT, volúmenes, compradores y claves de especies antes/después.
@@ -204,13 +206,26 @@ El cambio de versión y creación de stores ocurre en `onupgradeneeded`; el tras
 2. **Edición y recálculo — APROBADO:** se permite corregir mediciones de una pieza disponible. Cada recálculo crea una nueva Calculation inmutable y actualiza `currentCalculationId`; las versiones anteriores permanecen consultables. No se altera el método automáticamente.
 3. **Reserva explícita — APROBADO:** crear una orden no reserva ni descuenta piezas. La reserva es una acción explícita. Confirmar la venta registra la salida de inventario.
 
-## 11. Decisiones aún pendientes
+## 11. Decisiones funcionales aprobadas
 
-4. **Migración de ventas históricas:** confirmar si las piezas de ventas existentes deben mostrarse en el inventario histórico como `SOLD`/migradas, sin reconstruir existencias anteriores. La propuesta técnica recomienda hacerlo, pero aún requiere aprobación expresa.
-5. **Responsable y autoría:** definir si la primera versión registra responsable/usuario desde el inicio o identifica inicialmente el dispositivo local. No inventar una identidad de usuario ni atribuir acciones a una persona sin autenticación.
+1. **Ingreso inmediato al inventario:** al confirmar la cubicación, crear Piece + Calculation + InventoryOperation(RECEIPT) + InventoryEntry(IN) en una única transacción. La pieza queda `AVAILABLE`.
+2. **Edición y recálculo:** se permite corregir mediciones de una pieza disponible. Cada recálculo crea una nueva Calculation inmutable y actualiza `currentCalculationId`; las versiones anteriores permanecen consultables. No se altera el método automáticamente.
+3. **Reserva explícita:** crear una orden no reserva ni descuenta piezas. La reserva es una acción explícita. Confirmar la venta registra la salida de inventario.
+4. **Migración de ventas históricas:** las piezas existentes dentro de ventas se migran como registros históricos `SOLD` con procedencia `MIGRATED_SALE`. No se reconstruyen existencias anteriores ni se infiere stock disponible.
+5. **Autoría inicial:** mientras no exista autenticación, cada instalación de la PWA conserva un `installationId` UUID aleatorio persistido localmente. Los eventos registran `installationId` y fecha/hora ISO 8601. No se atribuyen acciones a personas ni se utiliza una huella de hardware. La futura autenticación añadirá `createdBy` a los eventos nuevos, sin reescribir el historial previo.
 
-No iniciar implementación ni migración hasta resolver estas decisiones, cerrar las reglas de integridad y aprobar el plan de pruebas.
+## 12. Pendientes técnicos para cierre
 
-## 12. Estado
+Las decisiones funcionales 1–5 están aprobadas. Antes de implementar aún se debe:
+- auditar restricciones e índices únicos necesarios para impedir doble reserva/venta;
+- especificar idempotencia y recuperación ante cierre de pestaña o interrupción durante migración;
+- definir estrategia exacta para migración atómica por fases, dado que `onupgradeneeded` no debe contener operaciones asíncronas externas;
+- definir conciliaciones obligatorias y umbrales: conteos, importes, PT, volúmenes y referencias;
+- diseñar pruebas de migración, rollback, concurrencia entre pestañas y restauración de respaldos;
+- resolver el tratamiento de anulaciones/reversiones y la disponibilidad física posterior de una pieza devuelta.
 
-Este documento define el modelo objetivo y el plan de migración. Las decisiones funcionales 1–3 están aprobadas; las decisiones 4–5 y el cierre de integridad/migración siguen pendientes. **No se modificó el código ni la base local.** No se autoriza aún la migración ni la implementación. Los métodos matemáticos aprobados permanecen congelados.
+No iniciar implementación ni migración hasta cerrar estos puntos y aprobar el plan de pruebas.
+
+## 13. Estado
+
+Las cinco decisiones funcionales están aprobadas. El modelo sigue en etapa de especificación técnica: **no se modificó el código ni la base local y no se ejecutó ninguna migración**. Los métodos matemáticos aprobados permanecen congelados.
