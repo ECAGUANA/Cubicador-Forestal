@@ -1,8 +1,8 @@
 # Contrato de identidad, autenticación y autorización — Cubicador Forestal PWA V2
 
 **Identificador:** IAM-PWA-V2-001  
-**Versión:** 0.6  
-**Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas; propuesta de persistencia IAM y atribución incorporadas en RCS 1.1; perfil criptográfico, recuperación y auditoría pendientes  
+**Versión:** 0.7  
+**Estado:** PROPUESTA NORMATIVA — decisiones funcionales aprobadas, incluido identificador de acceso y aceptación del límite offline RCS-N14; propuesta de persistencia IAM y atribución incorporadas en RCS 1.2; perfil criptográfico, recuperación y auditoría pendientes  
 **Rama:** architecture/pwa-v2-independent  
 **Ámbito:** PWA V2 independiente. No aplica al proyecto Android.
 
@@ -28,10 +28,13 @@ La aprobación de este contrato no autoriza implementación, creación de stores
 12. Al completarse el bootstrap, queda cerrado el registro público/inicial de propietarios y no puede volver a habilitarse mediante el flujo ordinario.
 13. Las cuentas posteriores solo pueden ser creadas y administradas por una identidad OWNER autorizada, con atribución y auditoría. La asignación del rol OWNER también queda reservada a OWNER.
 14. El bootstrap y el cierre del registro público son decisiones funcionales; su persistencia, atomicidad y recuperación quedan pendientes de diseño técnico.
+15. El identificador de acceso será un nombre de usuario (`loginId`) único e independiente del nombre personal visible.
+16. La unicidad del `loginId` se evaluará ignorando espacios iniciales/finales y diferencias entre mayúsculas y minúsculas. El cambio de `loginId` no será libre: requerirá un procedimiento autorizado, autenticado, auditado y definido técnicamente.
 
 ## 3. Principios de identidad
 
 - **Identidad individual:** cada cuenta corresponde a una persona y tiene un identificador estable e inmutable.
+- **Identificador de acceso:** cada cuenta tiene un `loginId` único, independiente del nombre visible; su comparación ignora espacios iniciales/finales y diferencias entre mayúsculas/minúsculas. Su modificación solo se permite mediante procedimiento autorizado y auditado.
 - **No compartir credenciales:** las cuentas no pueden ser utilizadas por varias personas.
 - **Autoría verificable dentro de la instalación:** los eventos guardan el identificador de usuario autenticado; no basta un nombre escrito libremente.
 - **Instalación identificada:** se conserva installationId como contexto adicional, no como sustituto del usuario.
@@ -238,10 +241,10 @@ Los eventos históricos no se reescriben al desactivar usuarios. No se permite b
 8. Atribución de operaciones cuando una sesión expira durante un comando.
 9. Modelo de autorización de excepciones y prevención de reutilización.
 10. Validar la propuesta de persistencia `users`, `userCredentials`, `userRoleAssignments` y los registros `identityBootstrap`/`identitySecurity` en `meta`, conforme a RCS §5.14–5.16.
-11. Definir el identificador de acceso (`loginId`) y sus reglas de normalización/unicidad.
+11. Precisar la normalización técnica del `loginId` para comparación insensible a mayúsculas/minúsculas, preservando la regla aprobada de recorte de espacios iniciales/finales; definir gramática, caracteres admitidos y tratamiento Unicode sin alterar el criterio funcional aprobado.
 12. Seleccionar y probar el perfil criptográfico de credenciales, límites de intentos, bloqueo y recuperación.
 13. Definir invalidación de sesiones locales entre pestañas mediante `authGeneration`, y los controles de reautenticación.
-14. Resolver RCS-N14: la PWA offline no puede detectar el borrado total de todos los datos locales del origen sin un ancla de confianza externa/preaprovisionada.
+14. Incorporar en diseño, interfaz y documentación la limitación RCS-N14 aceptada: el borrado total del origen no puede detectarse desde una PWA puramente offline; no prometer protección absoluta.
 15. Pruebas de manipulación local, permisos, concurrencia y separación de responsabilidades.
 
 
@@ -249,7 +252,7 @@ Los eventos históricos no se reescriben al desactivar usuarios. No se permite b
 
 La propuesta de RCS 1.0 separa tres responsabilidades:
 
-- `users`: identidad, identificador de acceso, nombre visible y estado de cuenta.
+- `users`: identidad, `loginId` único e independiente del nombre visible, nombre visible y estado de cuenta. La unicidad se evalúa sobre el identificador normalizado según la regla funcional aprobada: recorte de espacios iniciales/finales y comparación sin distinguir mayúsculas/minúsculas.
 - `userCredentials`: verificador derivado, salt, versión/parámetros del mecanismo de derivación y contadores/bloqueo de intentos.
 - `userRoleAssignments`: asignaciones explícitas de roles con estado ACTIVE/REVOKED y atribución de quién asignó/revocó.
 
@@ -293,7 +296,9 @@ Esta sección es una propuesta técnica para revisión; no aprueba stores, pará
 | IAM-T22 | Falta verificador para cuenta ACTIVE | Rechazo de autenticación; no generar credencial por defecto. |
 | IAM-T23 | Se revoca un rol mientras otra pestaña mantiene sesión | `authGeneration` invalida la sesión antigua antes de una nueva mutación. |
 | IAM-T24 | Intentar desactivar o quitar OWNER al último propietario activo | Rechazo. |
-| IAM-T25 | Se elimina todo el almacenamiento local del origen | El sistema no puede distinguir por sí solo este caso de una instalación nueva; no afirmar protección absoluta sin ancla externa. |
+| IAM-T25 | Se elimina todo el almacenamiento local del origen | El sistema no puede distinguir por sí solo este caso de una instalación nueva; limitación aceptada y documentada, sin afirmar protección absoluta. |
+| IAM-T26 | Registrar `loginId` con espacios iniciales/finales o variación de mayúsculas respecto de uno existente | Se detecta colisión tras aplicar la normalización aprobada y se rechaza el duplicado. |
+| IAM-T27 | Intentar cambiar libremente el `loginId` desde el perfil ordinario | Rechazo; el cambio solo se permite mediante procedimiento autorizado y auditado. |
 
 Las pruebas no se han ejecutado. Son criterios propuestos.
 
@@ -303,7 +308,7 @@ IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 
 - se cierre la matriz de permisos atómicos;
 - se valide y cierre la propuesta de persistencia RCS-N13;
-- se resuelva RCS-N14 y el límite de detección de borrado total del origen;
+- se mantenga documentada y aplicada la limitación RCS-N14 aceptada funcionalmente, sin presentar la protección local como inviolable;
 - se resuelva el alta y recuperación del Propietario;
 - se seleccione y pruebe el esquema de credenciales;
 - se definan sesiones, bloqueo y ciclo de vida de usuarios;
@@ -323,4 +328,5 @@ IAM-PWA-V2-001 podrá proponerse para aprobación técnica cuando:
 | 0.3 | 2026-12-21 | Registra aprobación funcional de múltiples roles simultáneos por usuario, unión explícita de permisos y restricciones de separación por identidad individual. | Decisión funcional aprobada; diseño técnico pendiente |
 | 0.4 | 2026-12-21 | Registra aprobación del bootstrap guiado del primer OWNER, cierre del registro público posterior, administración de cuentas por OWNER autorizado y controles fail-closed ante pérdida de la base. | Histórico |
 | 0.5 | 2026-12-21 | Incorpora propuesta de persistencia separada para usuarios, verificadores y asignaciones de roles; referencia `authGeneration`, transacción atómica de bootstrap y límite técnico ante borrado total del almacenamiento local (RCS-N14). No aprueba perfil criptográfico ni implementación. | Histórico |
-| 0.6 | 2026-12-21 | Alinea la propuesta IAM con los campos de atribución `actorUserId` y `createdByUserId` propuestos en RCS 1.1; mantiene RCS-N06 abierto para auditoría cruzada. | Propuesta técnica; pendiente de decisión y auditoría |
+| 0.6 | 2026-12-21 | Alinea la propuesta IAM con los campos de atribución `actorUserId` y `createdByUserId` propuestos en RCS 1.1; mantiene RCS-N06 abierto para auditoría cruzada. | Histórico |
+| 0.7 | 2026-12-21 | Registra la aprobación funcional del `loginId` único, independiente del nombre visible, con comparación sin distinguir mayúsculas/minúsculas y recorte de espacios periféricos; el cambio requiere procedimiento autorizado. Registra la aceptación expresa del límite offline RCS-N14 y actualiza criterios y pruebas. No aprueba perfil criptográfico, recuperación, implementación ni congelación. | Decisiones funcionales aprobadas; diseño técnico y auditoría pendientes |
