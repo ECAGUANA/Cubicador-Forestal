@@ -18,7 +18,7 @@ La decisión de separar orden y venta fue confirmada expresamente por el usuario
 
 Esta decisión resuelve la cuestión INV-P01 del contrato `INV-PWA-V2-001`.  No significa que el presente contrato ni el esquema físico estén aprobados para implementación.
 
-Este documento es subordinado a la arquitectura funcional PWA V2, a la enmienda de independencia y a los contratos de inventario, persistencia, transacciones, auditoría y backup/restauración.
+Este documento es subordinado a la arquitectura funcional PWA V2, a la enmienda de independencia y a los contratos IAM-PWA-V2-001 (identidad/autorización), inventario, persistencia, transacciones, auditoría y backup/restauración.
 
 **No autoriza:** cambios de código, creación de la base productiva, migración/importación de datos, publicación, despliegue, cambios en `main` ni modificación de los métodos matemáticos.
 
@@ -202,7 +202,7 @@ En la misma transacción deben:
 3. Crear una operación `SALE_ISSUE` y sus líneas `OUT` en el libro único de inventario para todas las piezas vendidas; la operación referencia `referenceType = SALE` y `referenceId = saleId`.
 4. Actualizar las proyecciones de estado de las piezas a `SOLD`.
 5. Marcar la orden como convertida/terminal según el estado definitivo aprobado.
-6. Registrar eventos de auditoría correlacionados para orden, venta y operación de inventario.
+6. Registrar eventos de auditoría correlacionados para orden, venta y operación de inventario, atribuidos al actorUserId autenticado y al installationId de origen.
 7. Registrar el recibo idempotente del comando.
 8. Incrementar `meta.runtime.dataGeneration` una sola vez.
 
@@ -252,7 +252,7 @@ queda pendiente de un contrato de devoluciones/anulaciones y de la política con
 - Una orden cancelada o convertida no vuelve a edición ordinaria.
 - Una venta y sus líneas confirmadas son inmutables.
 - La corrección de un error comercial posterior a la confirmación se registra mediante operación compensatoria y nuevos registros relacionados; nunca se sobrescribe el snapshot original.
-- Los eventos de auditoría y recibos idempotentes acompañan cada comando mutante.
+- Los eventos de auditoría y recibos idempotentes acompañan cada comando mutante y conservan actorUserId más installationId; una etiqueta o nombre libre no sustituye la identidad autenticada.
 - No se borran ventas, líneas, operaciones de inventario ni eventos confirmados.
 
 ## 11. Idempotencia, concurrencia y atomicidad
@@ -371,7 +371,7 @@ Estas pruebas están definidas como requisitos; no han sido ejecutadas.
 | COM-P07 | Datos mínimos obligatorios de cliente y snapshots | Alinear con diccionario de datos |
 | COM-P08 | Secuencia durable por pieza en libro de inventario | Resolver en contrato de inventario; no se resuelve aquí |
 
-## 17. Auditoría cruzada requerida
+## 17. Identidad y autorización\n\nToda mutación de órdenes o ventas requiere una sesión individual autenticada y un permiso explícito conforme a IAM-PWA-V2-001. La confirmación comercial registra el actorUserId que transfiere la custodia al comprador. Los permisos elevados no permiten omitir las restricciones contextuales de separación de responsabilidades establecidas por RET-PWA-V2-001. La validación debe realizarse en el comando/transacción de dominio, no solamente en la interfaz.\n\n## 18. Auditoría cruzada requerida
 
 Antes de proponer aprobación técnica, contrastar este contrato con:
 
@@ -391,4 +391,4 @@ La propuesta del Registro Canónico ya incorpora `sales` y `saleLines` y sustitu
 | 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |
 | 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con la propuesta RCS v0.2 vigente en esa revisión. | Pendiente de auditoría |
 | 0.3 | 2026-12-21 | Completa referencias de inventario y matrices de transacción para validación de referencias y cancelación de órdenes reservadas. | Pendiente de auditoría |
-| 0.4 | 2026-12-21 | Cierra el estado CONVERTED sin ambigüedad, fija nombres de idempotencia, actualiza índices únicos y alinea generación y stores con RCS independiente. | Pendiente de auditoría |
+| 0.4 | 2026-12-21 | Cierra el estado CONVERTED sin ambigüedad, fija nombres de idempotencia, actualiza índices únicos y alinea generación y stores con RCS independiente. | Histórico |\n| 0.5 | 2026-12-21 | Incorpora IAM-PWA-V2-001 como contrato subordinado; exige atribución individual de mutaciones y autorización en comandos de dominio. | Pendiente de auditoría cruzada
