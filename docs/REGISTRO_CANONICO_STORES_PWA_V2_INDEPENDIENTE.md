@@ -1,8 +1,8 @@
 # Registro Canónico de Stores — PWA V2 Independiente
 
 **Identificador:** RCS-PWA-V2-INDEPENDIENTE  
-**Versión:** 1.0  
-**Estado:** PROPUESTA TÉCNICA — diseño RCS-N13 incorporado como propuesta; RCS-N13 y RCS-N14 siguen abiertos; auditoría cruzada pendiente; NO aprobado para implementación  
+**Versión:** 1.1  
+**Estado:** PROPUESTA TÉCNICA — diseño RCS-N13 y atribución IAM incorporados como propuestas; RCS-N13 y RCS-N14 siguen abiertos; auditoría cruzada pendiente; NO aprobado para implementación  
 **Rama:** `architecture/pwa-v2-independent`  
 **Base propuesta:** `CubicadorForestalV2DB`  
 **Versión inicial propuesta de IndexedDB:** `1`  
@@ -83,8 +83,8 @@ La base inicia en versión IndexedDB 1 solo después de congelar este RCS y prob
 | 9 | `salesOrderLines` | `id` | `byOrder` sobre `orderId`; `byOrderPiece` UNIQUE compuesto [`orderId`, `pieceId`]; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Líneas preliminares de orden; una pieza no se duplica dentro de la misma orden. |
 | 10 | `sales` | `id` | `byOrder` UNIQUE sobre `orderId`; `byClient` sobre `clientId`; `byConfirmedAt` sobre `confirmedAt` | Cabeceras de ventas confirmadas, una por orden. |
 | 11 | `saleLines` | `id` | `bySale` sobre `saleId`; `bySourceOrderLine` UNIQUE sobre `sourceOrderLineId`; `byPiece` sobre `pieceId`; `bySpecies` sobre `speciesId`; `byLot` sobre `lotId` | Snapshots inmutables de líneas de venta confirmadas. |
-| 12 | `auditEvents` | `id` | `byEntity` compuesto [`entityType`, `entityId`]; `byEventType` sobre `eventType`; `byOccurredAt` sobre `occurredAt`; `byCommand` sobre `commandId` | Historial de eventos de auditoría. |
-| 13 | `commandReceipts` | `commandId` | `byCommandType` sobre `commandType`; `byInstallation` sobre `installationId`; `byCommittedAt` sobre `committedAt`; `byResultId` sobre `resultId` cuando aplique | Resultado durable e idempotencia de comandos. |
+| 12 | `auditEvents` | `id` | `byEntity` compuesto [`entityType`, `entityId`]; `byEventType` sobre `eventType`; `byOccurredAt` sobre `occurredAt`; `byCommand` sobre `commandId`; `byActorUser` sobre `actorUserId` | Historial de eventos de auditoría con atribución individual. |
+| 13 | `commandReceipts` | `commandId` | `byCommandType` sobre `commandType`; `byInstallation` sobre `installationId`; `byCommittedAt` sobre `committedAt`; `byResultId` sobre `resultId` cuando aplique; `byActorUser` sobre `actorUserId` | Resultado durable e idempotencia de comandos con atribución individual. |
 | 14 | `users` | `id` | `byLoginId` UNIQUE sobre `normalizedLoginId`; `byStatus` sobre `status`; `byCreatedAt` sobre `createdAt` | Identidades individuales y estado de cuenta. |
 | 15 | `userCredentials` | `userId` | `byUpdatedAt` sobre `updatedAt` | Verificadores de credenciales y controles locales de intentos/bloqueo; separado del perfil de usuario. |
 | 16 | `userRoleAssignments` | `id` | `byUser` sobre `userId`; `byRole` sobre `roleCode`; `byUserStatus` compuesto [`userId`, `status`]; `byUserRole` compuesto [`userId`, `roleCode`] | Asignaciones explícitas de roles, con estado vigente e historial de revocación. |
@@ -219,10 +219,12 @@ Campos mínimos:
 - `reasonCode`/motivo cuando corresponda;
 - `reversesOperationId` opcional;
 - `commandId`;
+- `createdByUserId`;
 - `createdByInstallationId`;
 - `schemaVersion`.
 
 Reglas:
+- `createdByUserId` identifica al actor autenticado que ejecutó el comando; no se acepta nombre libre como sustituto.
 - Es la cabecera del único libro físico de movimientos.
 - Una operación y todas sus líneas se confirman o abortan juntas.
 - No crear tablas/ stores alternativos de movimientos de pieza o lote.
@@ -342,6 +344,7 @@ Campos mínimos:
 - `eventType`;
 - `occurredAt`;
 - `installationId`;
+- `actorUserId`;
 - `commandId` opcional;
 - `correlationId` opcional;
 - `beforeVersion`, `afterVersion` cuando aplique;
@@ -371,9 +374,11 @@ Campos mínimos:
 - `resultSnapshot` mínimo;
 - `committedAt`;
 - `installationId`;
+- `actorUserId`;
 - `schemaVersion`.
 
 Reglas:
+- `actorUserId` identifica al usuario autenticado que originó el comando; los comandos de bootstrap usan la identidad OWNER recién creada como actor de inicialización y deben distinguirse por tipo de comando.
 - Recibo y efecto de dominio se confirman en la misma transacción.
 - Mismo commandId + payloadFingerprint + commandVersion: replay del resultado confirmado.
 - Mismo commandId con payloadFingerprint o commandVersion diferente: rechazo `IDEMPOTENCY_KEY_REUSE_CONFLICT`.
@@ -445,7 +450,7 @@ Campos propuestos:
 - `roleCode`: uno de `OWNER`, `ADMIN`, `COMMERCIAL`, `INVENTORY`, `AUDITOR`;
 - `status`: `ACTIVE` o `REVOKED`;
 - `assignedAt`;
-- `assignedByUserId`;
+- `assignedByUserId` (ausente únicamente en la asignación inicial OWNER creada por bootstrap);
 - `revokedAt` y `revokedByUserId` cuando se revoque;
 - `version`.
 
@@ -647,7 +652,7 @@ La autenticación individual local/offline y el procedimiento funcional de boots
 | RCS-N03 | Definir si Piece mantiene estado actual materializado o se deriva del ledger; si se materializa, especificar reconciliación. | Crítico |
 | RCS-N04 | Definir gramática de operación/entries, cantidades, reversión parcial y compensación. | Crítico |
 | RCS-N05 | Definir transacciones completas para reservar/liberar/cancelar/confirmar. | Crítico |
-| RCS-N06 | Definir campos de instalación y autoría individual autenticada (actorUserId, createdByUserId y referencias relacionadas) con IAM. | Alto |
+| RCS-N06 | Auditar la propagación de `actorUserId`/`createdByUserId` en entidades, operaciones, recibos y eventos de todos los comandos, conforme a IAM. Esta versión propone los campos en `inventoryOperations`, `auditEvents` y `commandReceipts`; falta conciliación completa con COM, INV, RET y el modelo ER. | Alto — propuesta parcial |
 | RCS-N07 | Definir índices compuestos, opcionales y unicidad real. | Medio |
 | RCS-N08 | Definir retención de commandReceipts y auditEvents. | Medio |
 | RCS-N09 | Definir backup/restauración y metadatos no restaurables. | Crítico |
@@ -719,4 +724,5 @@ Este RCS podrá proponerse para aprobación cuando:
 | 0.7 | 2026-12-21 | Incorpora explícitamente RCS-N13 como bloqueo crítico de persistencia IAM; no aprueba stores ni campos. | Pendiente de diseño y auditoría
 | 0.8 | 2026-12-21 | Consolida RCS-N13 para reflejar múltiples roles por usuario y unión explícita de permisos aprobadas funcionalmente; elimina duplicidad de la cuestión abierta. | Pendiente de diseño y auditoría |
 | 0.9 | 2026-12-21 | Incorpora los requisitos funcionales aprobados para bootstrap del primer OWNER, cierre del registro público, administración posterior por OWNER autorizado y recuperación fail-closed; no aprueba stores ni estructura física IAM. | Histórico |
-| 1.0 | 2026-12-21 | Incorpora como propuesta técnica RCS-N13 tres stores IAM (`users`, `userCredentials`, `userRoleAssignments`), dos registros singleton en `meta`, transacciones de bootstrap/administración, invalidación por `authGeneration` y pruebas IAM; identifica RCS-N14 sobre imposibilidad de detectar borrado total del almacenamiento local offline. No aprueba implementación ni congelación. | Propuesta técnica; N13/N14 y auditoría pendientes |
+| 1.0 | 2026-12-21 | Incorpora como propuesta técnica RCS-N13 tres stores IAM (`users`, `userCredentials`, `userRoleAssignments`), dos registros singleton en `meta`, transacciones de bootstrap/administración, invalidación por `authGeneration` y pruebas IAM; identifica RCS-N14 sobre imposibilidad de detectar borrado total del almacenamiento local offline. No aprueba implementación ni congelación. | Histórico |
+| 1.1 | 2026-12-21 | Completa parcialmente la propuesta de atribución IAM: agrega `actorUserId` a `auditEvents` y `commandReceipts`, `createdByUserId` a `inventoryOperations`, índices por actor y excepción documentada para la asignación OWNER inicial. RCS-N06 sigue abierto para conciliación cruzada. | Propuesta técnica; auditoría pendiente |
