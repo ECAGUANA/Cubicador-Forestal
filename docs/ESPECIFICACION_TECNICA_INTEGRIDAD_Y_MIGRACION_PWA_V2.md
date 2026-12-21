@@ -441,3 +441,88 @@ No se autorizará migración real hasta que:
 - Se agregan pruebas A06–A08, C11–C12 y D06–D12.
 - No se cambian fórmulas, constantes, conversiones, precisión ni reglas de los cinco métodos matemáticos.
 - No se implementa código ni se ejecuta migración.
+
+
+---
+
+# Anexo B — Enmienda técnica A2: catálogo canónico, aislamiento de migración y exclusión de datos de prueba
+
+**Revisión:** A2  
+**Fecha:** 2026-12-21  
+**Origen:** `AUDITORIA_CRUZADA_POST_PROPAGACION_PWA_V2.md`, hallazgos AUD-X3-01 a AUD-X3-08.  
+**Estado:** enmienda documental incorporada para nueva auditoría. No implementada ni aprobada para ejecución.  
+**Ámbito:** exclusivamente Cubicador Forestal PWA V2.
+
+Esta enmienda complementa A1. No reescribe ni elimina A1. En caso de contradicción, A2 prevalece únicamente en los puntos que modifica expresamente. No altera decisiones funcionales de negocio ni métodos matemáticos.
+
+## B.1 Autoridad normativa del catálogo físico
+
+1. `REGISTRO_CANONICO_STORES_PWA_V2.md` v0.3 es la autoridad normativa del catálogo de object stores, claves primarias, keyPaths, índices y clasificación de stores del esquema activo PWA V2.
+2. Los documentos de diseño describen responsabilidades y transacciones, pero no pueden introducir stores, claves o índices incompatibles con el Registro. Toda modificación posterior del catálogo requiere actualizar primero el Registro y propagarla a los documentos dependientes.
+3. El esquema activo contempla, conforme al Registro v0.3, los stores de dominio y control: `meta`, `species`, `buyers`, `pieces`, `calculations`, `inventoryOperations`, `inventoryEntries`, `salesOrders`, `salesOrderLines`, `auditEvents`, `commandReceipts`, `migrationRuns`, `migrationBatches`, `migrationRecords`, `migrationIssues` y `legacyState`.
+4. Los cuatro stores de evidencia de migración son persistencia de trazabilidad, no equivalen a datos operativos parciales. Su retención y política de compactación siguen sujetas a decisión específica; no se purgan automáticamente al alcanzar `COMMITTED`.
+5. `legacyState` conserva keyPath físico `key`; para cada snapshot se exige `key === snapshotId`. El índice secundario `snapshotId` se considera redundante mientras mantenga esa igualdad; su permanencia requiere justificación de consulta y medición, no se presume necesaria.
+6. `meta` es control compartido. Toda transacción mutante cubierta por el contrato de integridad debe incluir `meta` en modo `readwrite` y actualizar `dataGeneration` atómicamente. Las matrices de transacciones deben listar `meta` explícitamente, no depender solo de una nota global.
+7. La versión física del esquema IndexedDB (`schemaVersion`) es distinta del estado/versión del proceso de migración (`migrationStatus`, `migrationId`, checkpoints). No usar uno como sustituto del otro.
+
+## B.2 Contrato de aislamiento de staging y activación
+
+1. Ningún registro de conversión parcial podrá ser visible para consultas, reportes, inventario, órdenes o ventas operativas.
+2. `migrationStaging` y stores con sufijo `_staging` no forman parte del esquema activo canónico. No se añadirán al catálogo activo sin una revisión explícita del Registro.
+3. La conversión debe ejecutarse en un destino aislado del modelo activo. Las alternativas permitidas para prototipo son una base IndexedDB paralela o un mecanismo externo equivalente que garantice aislamiento. No se declara elegida una alternativa hasta demostrarla en los navegadores objetivo.
+4. Antes de activación, el proceso debe validar el destino completo de forma independiente: esquema, relaciones, conteos, hashes, issues, conciliaciones y manifiesto. El resultado de validación se conserva como evidencia.
+5. La activación exige un selector único y explícito de modelo/base activa. El diseño debe demostrar cómo se cambia ese selector sin que ninguna pestaña mezcle lecturas o escrituras entre el modelo anterior y el nuevo. Si no puede demostrarse una transición segura, la migración no se activa.
+6. No se considera suficiente escribir `activeDataModel=V2` en una base si el código puede continuar leyendo otra base o una pestaña antigua puede escribir en el modelo previo. El protocolo de activación debe coordinar pestañas, cerrar conexiones incompatibles, bloquear comandos durante el cambio y verificar la generación/esquema al reabrir.
+7. Antes de `COMMITTED`, la aplicación continúa usando íntegramente el modelo previo o entra en modo de recuperación de solo lectura. Nunca combina registros operativos del modelo anterior con registros parciales del destino.
+8. `COMMITTED` solo puede registrarse después de que el selector activo apunte al destino validado y el arranque de la aplicación confirme que está leyendo ese mismo destino y versión. El marcador no debe preceder a la activación efectiva.
+9. Si la activación falla, el destino aislado se conserva para diagnóstico y el modelo previo permanece íntegro y activo. No se ejecuta rollback destructivo ni se borra staging automáticamente.
+10. La decisión entre base paralela y staging externo, el mecanismo concreto del selector y su atomicidad quedan **PENDIENTES DE PROTOTIPO Y PRUEBA**. Esta enmienda fija el contrato de aislamiento, no inventa una garantía técnica aún no demostrada.
+
+## B.3 Identidad canónica de lotes de migración
+
+1. `migrationBatches.batchId` es la clave primaria estable del lote.
+2. Se define un índice compuesto único `migrationId_batchNumber` para impedir dos lotes con el mismo número dentro de una misma migración.
+3. `batchId` identifica el lote en recibos, checkpoints, reanudación y referencias desde `migrationRecords`; `migrationId` identifica el proceso contenedor.
+4. No usar indistintamente `migrationId + batchId` como clave primaria compuesta. La pareja puede utilizarse como referencia lógica, pero la identidad física primaria es `batchId`.
+5. Cualquier diseño dependiente debe usar estos nombres y semántica. La compatibilidad de `migrationRecords` con la identidad del lote debe validarse contra el Registro antes de aprobar implementación.
+
+## B.4 Contrato explícito de `meta` y `dataGeneration`
+
+1. Las matrices de transacciones de cada gestor deben incluir `meta` en la lista de stores readwrite cuando la operación modifica datos cubiertos.
+2. La transacción incrementa `dataGeneration` en el mismo commit que los cambios de dominio y el recibo idempotente correspondiente.
+3. Las lecturas puras no incrementan `dataGeneration`.
+4. El alcance exacto de las transacciones de mantenimiento, restauración, importación, migración, compactación y recuperación debe declararse por operación. No asumir que todas siguen el mismo patrón si modifican un destino aislado que aún no es activo.
+5. Para escrituras en staging aislado, usar generación/checkpoint propio del destino; no incrementar la generación del modelo activo por escrituras que no alteran sus datos. La activación deberá registrar la transición de generación/modelo mediante el protocolo aprobado.
+6. Quedan pendientes de medición y prueba el coste de serialización por `meta` y la estrategia de recuperación de `recoveryEpoch`. No relajar el requisito por intuición o conveniencia.
+
+## B.5 Corrección normativa: ventas de prueba actuales
+
+1. El usuario confirmó que todas las ventas registradas en la instalación PWA actual eran datos de prueba y que ya las eliminó desde la aplicación.
+2. Los snapshots o backups anteriores que aún contengan esas ventas y sus líneas deben preservarse íntegros como evidencia de origen, con procedencia, fecha de captura y hash cuando estén disponibles. No editar el snapshot para borrar esos registros.
+3. Esas ventas y líneas se clasifican como `EXCLUDED_TEST_DATA` y quedan excluidas del modelo operativo V2.
+4. Está prohibido convertirlas en ventas u órdenes históricas, piezas `SOLD`, cálculos operativos o movimientos de inventario. No crear `MIGRATED_SALE`, `SALE_ISSUE`, `OUT` ni recepción/ingreso derivado de ellas.
+5. Esta regla específica prevalece sobre la regla general de migración de ventas comerciales históricas verificadas definida en decisiones funcionales anteriores y en la sección de migración. La regla general solo aplica a registros cuya naturaleza comercial real esté verificada y que no estén clasificados como datos de prueba.
+6. El perfilado debe comprobar el estado de cada fuente seleccionada. Si una fuente contiene las ventas de prueba, debe registrarlas en el informe de exclusión y conservar su snapshot; no reintroducirlas en el modelo operativo. Si la fuente actual está vacía, no reconstruir esas ventas desde backups.
+7. No inferir catálogos, compradores, piezas, mediciones o stock a partir de ventas excluidas. Un catálogo u otro registro solo puede migrarse si existe como entidad independiente en la fuente y supera su propia validación.
+8. La exclusión no autoriza borrar backups ni snapshots. La preservación documental y la exclusión operativa son obligaciones simultáneas.
+
+## B.6 Conciliaciones y pruebas adicionales obligatorias
+
+- Conteo de ventas/líneas comerciales elegibles: excluir explícitamente `EXCLUDED_TEST_DATA` del universo migrable.
+- Conteo de ventas/líneas excluidas: reportar por fuente, identificador y fingerprint; no generar entidades operativas.
+- Cero ventas/órdenes históricas, piezas `SOLD`, cálculos operativos o movimientos de inventario derivados de registros excluidos.
+- Verificar que los snapshots fuente que contienen datos de prueba conservan hash/contenido original.
+- Verificar que el catálogo físico y las claves/indexes del destino coinciden exactamente con RCS v0.3.
+- Verificar que cada lote tiene `batchId` PK estable y unicidad `migrationId_batchNumber`.
+- Verificar que cada transacción mutante declara explícitamente `meta` y actualiza `dataGeneration` según su alcance.
+- Probar interrupciones antes/durante/después de conversión y activación; en ningún punto deben exponerse datos parciales.
+- Probar pestañas antiguas, selector activo, cierre/reapertura y fallo de activación en navegadores objetivo.
+
+## B.7 Estado, límites y autorización
+
+- A2 es una enmienda documental; no es aprobación de arquitectura final ni de implementación.
+- No se modifican código, motor matemático, `index.html`, `sw.js`, datos locales, backups ni `main`.
+- No se ejecuta migración ni restauración.
+- La rama de trabajo sigue siendo `feature/pwa-v2-motor-matematico`.
+- Permanecen abiertos el prototipo de staging/activación, el coste de `meta`, la política de retención, la versión exacta del esquema y otros pendientes RCS.
+- La siguiente auditoría debe comprobar consistencia normativa y trazabilidad, no declarar implementación lista.
