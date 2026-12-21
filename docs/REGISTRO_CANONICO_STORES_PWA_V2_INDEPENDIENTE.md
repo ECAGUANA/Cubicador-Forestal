@@ -561,7 +561,8 @@ La autenticación individual local/offline ya fue aprobada para el MVP mediante 
 | RCS-N09 | Definir backup/restauración y metadatos no restaurables. | Crítico |
 | RCS-N10 | Definir el catálogo inicial de especies y si comienza vacío. | Medio |
 | RCS-N11 | Definir el formato de JSON histórico y sus límites. | Medio |
-| RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |\n| RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta y relación usuario/rol conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir índices/transacciones. | Crítico |
+| RCS-N12 | Definir qué eventos aumentan dataGeneration y si meta readwrite en todas las mutaciones causa contención aceptable. | Alto |
+| RCS-N13 | Diseñar persistencia local de usuarios, verificadores de credenciales, estado de cuenta y relación usuario/rol conforme a IAM-PWA-V2-001; decidir store dedicado o alternativa y definir índices/transacciones. | Crítico |
 
 **No congelar schemaVersion 1 mientras existan cuestiones críticas RCS-N03, N04, N05 o N09 sin resolución documentada. RCS-N01 queda resuelta conceptualmente por COM-PWA-V2-001; su reflejo técnico debe completarse y auditarse.**
 
@@ -612,4 +613,5 @@ Este RCS podrá proponerse para aprobación cuando:
 | 0.2 | 2026-12-21 | Incorpora `sales` y `saleLines`, separa la orden de la venta confirmada y alinea estados y transacciones con COM-PWA-V2-001. | Propuesta histórica |
 | 0.3 | 2026-12-21 | Completa stores de validación y cancelación reservada; incorpora unicidad de línea de origen y sincroniza la matriz transaccional. | Propuesta histórica |
 | 0.4 | 2026-12-21 | Alinea commandReceipts con el gestor de transacciones, agrega reservedByOrderId, quantity discreta 1, referencia de operación por tipo e índices únicos de líneas. | Propuesta histórica |
-| 0.5 | 2026-12-21 | Completa el registro singleton de mantenimiento y alinea sus campos/estados con el gestor de concurrencia. | Histórico |\n| 0.6 | 2026-12-21 | Reconoce la autenticación individual local/offline aprobada para el MVP; retira users de la lista de extensiones futuras y abre RCS-N13 para diseñar su persistencia sin aprobar aún un store. | Pendiente de auditoría
+| 0.5 | 2026-12-21 | Completa el registro singleton de mantenimiento y alinea sus campos/estados con el gestor de concurrencia. | Histórico |
+| 0.6 | 2026-12-21 | Reconoce la autenticación individual local/offline aprobada para el MVP; retira users de la lista de extensiones futuras y abre RCS-N13 para diseñar su persistencia sin aprobar aún un store. | Pendiente de auditoría
