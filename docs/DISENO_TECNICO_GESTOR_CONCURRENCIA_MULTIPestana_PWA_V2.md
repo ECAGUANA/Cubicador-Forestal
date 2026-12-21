@@ -2,7 +2,7 @@
 
 **Estado:** propuesta de diseño para revisión; no implementada ni aprobada para producción  
 **Ámbito:** exclusivamente Cubicador Forestal PWA V2 independiente  
-**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.4; los catálogos históricos de migración no definen el alcance de stores de esta instalación. Las secciones 9.1 (barrera A3 entre bases) y 10 (migración V1→V2) se conservan solo como antecedentes históricos y no son protocolos operativos de esta PWA independiente.
+**RCS aplicable:** `RCS-PWA-V2-INDEPENDIENTE` v0.4; los catálogos históricos de migración no definen el alcance de stores de esta instalación. El apartado «Protocolo histórico A3» y la sección 10 (migración V1→V2) se conservan solo como antecedentes históricos y no son protocolos operativos de esta PWA independiente.
 **Rama objetivo:** `architecture/pwa-v2-independent`  
 **Documentos relacionados:** gestor IndexedDB, gestor de transacciones/idempotencia, gestor de respaldos/restauración, motor de migración V1 → V2 y especificación técnica A1.  
 **Restricciones:** no modificar `main`, código de aplicación, `index.html`, motor matemático ni datos locales. Android queda fuera del alcance.
@@ -225,7 +225,6 @@ Si dos comandos se confirman secuencialmente, cada uno observa/actualiza el marc
 ## 9. Exclusión de tareas de mantenimiento
 
 Algunas tareas no son comandos ordinarios y necesitan una ventana coordinada:
-- migración V1 → V2 y activación;
 - restauración productiva;
 - backup que requiera pausar escrituras para capturar snapshot consistente;
 - upgrade estructural de IndexedDB;
@@ -289,7 +288,7 @@ El backup puede solicitar una pausa breve de comandos nuevos, capturar snapshot 
 
 Si se adopta un esquema por `dataGeneration), se puede evaluar captura por lotes; no afirmar consistencia sin demostrar que todas las lecturas corresponden a una misma generación.
 
-## 9.1 Barrera de activación entre bases (A3)
+### 9.6 Protocolo histórico A3 — NO APLICABLE A LA PWA INDEPENDIENTE
 
 El protocolo de activación A3 usa una base de control separada y una base de dominio destino aislada. No existe transacción IndexedDB atómica entre ambas bases. Por tanto, la coordinación es fail-closed:
 
@@ -305,9 +304,9 @@ BroadcastChannel solo acelera notificaciones; no es barrera ni prueba de cierre.
 
 **Prerequisito de compatibilidad legado:** el shell V1 actualmente instalado no debe presumirse capaz de consultar el registro de control ni de validar `RETIRED_READ_ONLY`. Antes de migración real se requiere una versión puente de PWA/Service Worker que implemente el gate de control. Debe verificarse que no quedan clientes offline, suspendidos o con caché antigua capaces de escribir sin el gate. Si no se puede demostrarlo, la migración se bloquea; BroadcastChannel o un cambio de versión IndexedDB no sustituyen esta garantía.
 
-## 10. Coordinación con migración V1 → V2
+## 10. Protocolo histórico de migración V1 → V2 — NO APLICABLE
 
-La migración requiere exclusión global y bloqueo de comandos de negocio.
+La PWA V2 independiente inicia vacía y no ejecuta migración comercial V1→V2. El contenido restante de esta sección se conserva únicamente como antecedente histórico; no debe implementarse ni ejecutarse.
 
 Condiciones:
 - selección explícita de fuente;
