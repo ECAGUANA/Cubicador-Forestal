@@ -97,7 +97,7 @@ La operación y su línea deben ser semánticamente compatibles. No se permite, 
 **inventoryOperations**
 - `id`, `type`, `status`;
 - `createdAt`, `occurredAt`;
-- `referenceType`, `referenceId` (obligatorios según tipo: `ORDER/orderId` para `RESERVE` y `RELEASE`; `SALE/saleId` para `SALE_ISSUE`; referencia específica para `RECEIPT`, `ADJUSTMENT`, `VOID` y `REVERSAL);
+- `referenceType`, `referenceId` (obligatorios según tipo: `ORDER/orderId` para `RESERVE` y `RELEASE`; `SALE/saleId` para `SALE_ISSUE`; referencia específica para `RECEIPT`, `ADJUSTMENT`, `VOID` y `REVERSAL`);
 - `reasonCode`, `reasonText` cuando aplique;
 - `commandId`, `createdByInstallationId`;
 - `reversesOperationId` cuando aplique;
@@ -297,6 +297,8 @@ Dos pestañas que intenten reservar/vender la misma pieza deben serializarse por
 | `PERSISTENCE_UNAVAILABLE` | IndexedDB no puede confirmar durablemente. |
 
 ## 13. Matriz mínima de transacciones
+
+Toda fila mutante incluye `meta` en `readwrite`, valida estado operativo/mantenimiento y escribe auditoría y recibo idempotente en la misma transacción.
 
 | Comando | Stores mínimos | Resultado atómico |
 |---|---|---|
