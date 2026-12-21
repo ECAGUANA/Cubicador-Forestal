@@ -290,7 +290,7 @@ La separación lógica requiere reflejo físico explícito. La propuesta de stor
 
 La unicidad de una venta por orden y la exclusividad comercial de una pieza deben imponerse con restricciones/validaciones transaccionales; un índice no único no basta. Si IndexedDB permite expresar el índice único propuesto para `sales.orderId`, debe utilizarse además de las validaciones de dominio.
 
-El Registro Canónico v0.2 ya incorpora `sales` y `saleLines`; la auditoría debe verificar que sus relaciones, índices y transacciones sigan alineados con este contrato.
+El Registro Canónico independiente v0.3 ya incorpora `sales` y `saleLines`; la auditoría debe verificar que sus relaciones, índices y transacciones sigan alineados con este contrato.
 
 ## 13. Matriz mínima de transacciones
 
@@ -367,7 +367,7 @@ Estas pruebas están definidas como requisitos; no han sido ejecutadas.
 | COM-P03 | Devoluciones, anulaciones pre-despacho y parciales | Contrato específico pendiente |
 | COM-P04 | Moneda, impuestos, precisión y redondeo monetario | Contrato financiero/comercial pendiente |
 | COM-P05 | Política de precio después de reservar | Definir si se permite editar con liberación o exige cancelación/recreación |
-| COM-P06 | Restricciones únicas e índices exactos en IndexedDB | Propuesta definida en RCS v0.3 (`byOrderPiece` único, `sales.byOrder` único y `saleLines.bySourceOrderLine` único); falta prueba en IndexedDB real. |
+| COM-P06 | Restricciones únicas e índices exactos en IndexedDB | Propuesta definida en RCS-PWA-V2-INDEPENDIENTE v0.3 (`byOrderPiece` único, `sales.byOrder` único y `saleLines.bySourceOrderLine` único); falta prueba en IndexedDB real. |
 | COM-P07 | Datos mínimos obligatorios de cliente y snapshots | Alinear con diccionario de datos |
 | COM-P08 | Secuencia durable por pieza en libro de inventario | Resolver en contrato de inventario; no se resuelve aquí |
 
