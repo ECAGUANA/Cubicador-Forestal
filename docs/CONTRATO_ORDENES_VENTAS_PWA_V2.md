@@ -89,7 +89,8 @@ Estados propuestos:
 
 - `OPEN`: orden creada y editable conforme a las reglas.
 - `RESERVED`: una o más piezas han sido reservadas explícitamente para esa orden; la reserva debe ser consistente con el conjunto de líneas.
-- `CONVERTED`: orden convertida en una venta confirmada; estado terminal e inmutable.\n- `CANCELLED`: orden cancelada; no puede confirmarse.
+- `CONVERTED`: orden convertida en una venta confirmada; estado terminal e inmutable.
+- `CANCELLED`: orden cancelada; no puede confirmarse.
 
 La confirmación comercial debe registrarse en la entidad `Sale`. No se utilizará `SalesOrder.CONFIRMED` como sustituto de la venta. La orden podrá adoptar un estado terminal de conversión, por ejemplo `CONVERTED`, para indicar que originó una venta. El estado canónico del MVP es `CONVERTED`, alineado con el Registro Canónico. No sustituye a la entidad `Sale`.
 
@@ -386,4 +387,6 @@ La propuesta del Registro Canónico ya incorpora `sales` y `saleLines` y sustitu
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |\n| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS v0.2. | Pendiente de auditoría |\n| 0.3 | 2026-12-21 | Completa referencias de inventario y matrices de transacción para validación de referencias y cancelación de órdenes reservadas. | Pendiente de auditoría |
+| 0.1 | 2026-12-21 | Contrato inicial; formaliza la separación orden/venta confirmada por el usuario y define entidades, transacciones, snapshots y pruebas. | Pendiente de auditoría |
+| 0.2 | 2026-12-21 | Cierra `CONVERTED` como estado terminal de orden y alinea el contrato con RCS v0.2. | Pendiente de auditoría |
+| 0.3 | 2026-12-21 | Completa referencias de inventario y matrices de transacción para validación de referencias y cancelación de órdenes reservadas. | Pendiente de auditoría |
